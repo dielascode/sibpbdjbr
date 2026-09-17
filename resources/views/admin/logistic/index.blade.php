@@ -125,7 +125,7 @@
         <div class="page-header">
             <div>
                 <h3>Daftar Logistik</h3>
-                <p>Kelola data persediaan dan logistik gudang.</p>
+                <p>Kelola data persediaan dan logistik gudang BPBD Jember.</p>
             </div>
             <div class="">
                 <a href="{{ route('logistik.create') }}" class="btn btn-primary btn-add">+ Tambah Logistik</a>
