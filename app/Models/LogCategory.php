@@ -10,4 +10,9 @@ class LogCategory extends Model
     use HasFactory;
     protected $table = 'log_categories';
     protected $fillable = ['name'];
+
+    public function logistics()
+    {
+        return $this->hasMany(Logistic::class, 'category_id');
+    }
 }

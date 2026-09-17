@@ -6,5 +6,5 @@ use Illuminate\Http\Request;
 
 class LogCategoryController extends Controller
 {
-    //
+
 }

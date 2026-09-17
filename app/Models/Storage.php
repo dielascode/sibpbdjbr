@@ -10,4 +10,9 @@ class Storage extends Model
     use HasFactory;
     protected $table = 'storages';
     protected $fillable = ['location_name'];
+
+    public function logistics()
+    {
+        return $this->hasMany(Logistic::class, 'storage_id');
+    }
 }

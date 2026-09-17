@@ -33,7 +33,8 @@
             </div>
             {{-- /loginproses --}}
             <div class="card-body">
-                <form action="" method="post">
+                <form action="/loginproses" method="post">
+                    @csrf
                     <div class="mb-3">
                         <label for="email" class="form-label">email</label>
                         <input type="text" name="email" id="email" class="form-control">
