@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthLoginController;
+use App\Http\Controllers\DisasterReportController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogisticController;
 use App\Http\Controllers\UserController;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 // Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
 Route::prefix('adminlogistik')->group(function(){
-    Route::resource('logistik', LogisticController::class)->except(['show']);
+    // Route::resource('logistik', LogisticController::class)->except(['show']);
     // Route::resource('user', User::class)->except(['show']);
     // Route::get('/user/index', function () {
     //     return view('admin.users.index', ['title' => 'Users']);
@@ -24,6 +25,8 @@ Route::prefix('adminlogistik')->group(function(){
 Route::prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('logistik', LogisticController::class)->except(['show']);
+    Route::resource('reports', DisasterReportController::class)->except(['show']);
+
 
 });
 
