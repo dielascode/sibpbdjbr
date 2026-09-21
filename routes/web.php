@@ -3,6 +3,9 @@
 use App\Http\Controllers\AuthLoginController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogisticController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserController as ControllersUserController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('/', function () {
@@ -11,9 +14,17 @@ use Illuminate\Support\Facades\Route;
 
 // Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
-// Route::prefix('adminlogistik')->group(function(){
-//     Route::resource('logistik', LogisticController::class)->except(['show']);
-// });
+Route::prefix('adminlogistik')->group(function(){
+    Route::resource('logistik', LogisticController::class)->except(['show']);
+    // Route::resource('user', User::class)->except(['show']);
+    // Route::get('/user/index', function () {
+    //     return view('admin.users.index', ['title' => 'Users']);
+    // })->name('admin.users.index');
+});
+Route::prefix('superadmin')->group(function(){
+    Route::resource('user', UserController::class)->except(['show']);
+});
+
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 use App\Http\Controllers\DashboardController;
@@ -97,3 +108,8 @@ Route::get('/image', function () {
 Route::get('/videos', function () {
     return view('pages.ui-elements.videos', ['title' => 'Videos']);
 })->name('videos');
+
+
+Route::get('/user/index', function () {
+    return view('admin.users.index', ['title' => 'Users']);
+})->name('users.index');
