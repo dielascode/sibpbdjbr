@@ -23,6 +23,8 @@ Route::prefix('adminlogistik')->group(function(){
 });
 Route::prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
+    Route::resource('logistik', LogisticController::class)->except(['show']);
+
 });
 
 // Locale Switch Route
@@ -108,8 +110,3 @@ Route::get('/image', function () {
 Route::get('/videos', function () {
     return view('pages.ui-elements.videos', ['title' => 'Videos']);
 })->name('videos');
-
-
-Route::get('/user/index', function () {
-    return view('admin.users.index', ['title' => 'Users']);
-})->name('users.index');

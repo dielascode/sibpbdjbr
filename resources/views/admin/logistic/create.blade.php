@@ -1,81 +1,109 @@
-@extends('admin.index')
-@section('title', 'Tambah Logistik')
-@section('style')
-    <style>
-        * {
-            font-family: 'Poppins', serif;
-        }
+@extends('layouts.app')
 
-        .container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .card {
-            width: 500px;
-        }
-
-        .card-header {
-            background-color: #0d6efd;
-            color: white;
-            text-align: center;
-        }
-
-        .card-header h5 {
-            margin: 0;
-        }
-    </style>
-@endsection
 @section('content')
-    <div class="container">
-        <div class="card">
-            <div class="card-header">
-                <h5>Tambah Logistik</h5>
-            </div>
-            <div class="card-body">
-                <form action="{{ route('logistik.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Nama Barang</label>
-                        <input type="text" name="name" id="name" class="form-control">
-                    </div>
-                    <div class="mb-3" class="form-label">
-                        <label for="">Kategori</label>
-                        <select name="category_id" id="category_id" class="form-control">
-                            <option value="">-- Pilih Kategori --</option>
+    <x-common.page-breadcrumb pageTitle="Tambah Barang" />
 
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3" class="form-label">
-                        <label for="">Posisi Gudang</label>
-                        <select name="storage_id" id="storage_id" class="form-control">
-                            <option value="">-- Pilih Gudang --</option>
+    <x-common.component-card title="Tambah Barang">
+        <form action="{{ route('logistik.store') }}" method="POST">
+            @csrf
 
-                            @foreach ($storages as $storage)
-                                <option value="{{ $storage->id }}">
-                                    {{ $storage->location_name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3" class="form-label">
-                        <label for="">Stok</label>
-                        <input type="number" name="stock" id="stock" class="form-control">
-                    </div>
-                    <div class="mb-3" class="form-label">
-                        <label for="">Tanggal Kadaluarsa</label>
-                        <input type="date" name="expired_date" id="expired_date" class="form-control">
-                    </div>
-                    <button type="submit" class="btn btn-primary mt-3">+ Tambah Logistik</button>
-                </form>
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                {{-- Nama --}}
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Nama Barang
+                    </label>
+                    <input type="text" name="name" value="{{ old('name') }}" required maxlength="255"
+                        placeholder="Masukkan nama barang"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    @error('name')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Email --}}
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Stok
+                    </label>
+                    <input type="number" name="stock" value="{{ old('stock') }}" required maxlength="255"
+                        placeholder="Contoh: 25"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    @error('stock')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Password --}}
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Tanggal Kadaluarsa
+                    </label>
+                    <input type="date" name="expired_date" required minlength="8"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    @error('expired_date')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Kategori
+                    </label>
+
+                    <select name="category_id" required
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        <option value="">Pilih Kategori Barang</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('category_id')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Posisi Gudang
+                    </label>
+
+                    <select name="storage_id" required
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        <option value="">-- Pilih Gudang --</option>
+
+                        @foreach ($storages as $storage)
+                            <option value="{{ $storage->id }}">
+                                {{ $storage->location_name }}
+                            </option>
+                        @endforeach
+
+
+                    </select>
+
+                    @error('category_id')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
             </div>
-        </div>
-    </div>
+
+            {{-- Button --}}
+            <div class="flex justify-end gap-3 mt-6">
+                <a href="{{ route('logistik.index') }}"
+                    class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
+                    Batal
+                </a>
+
+                <button type="submit"
+                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </x-common.component-card>
 @endsection

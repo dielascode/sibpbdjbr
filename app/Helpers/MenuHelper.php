@@ -75,19 +75,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Data Barang',
-                        'path' => '/logistik',
-                    ],
-                    [
-                        'name' => 'Barang Masuk',
-                        'path' => '/logistik/masuk',
-                    ],
-                    [
-                        'name' => 'Barang Keluar',
-                        'path' => '/logistik/keluar',
-                    ],
-                    [
-                        'name' => 'Stok Gudang',
-                        'path' => '/logistik/stok',
+                        'path' => route('logistik.index'),
                     ],
                 ],
             ],
