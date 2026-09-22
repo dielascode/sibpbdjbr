@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthLoginController;
 use App\Http\Controllers\DisasterReportController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogisticController;
+use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserController as ControllersUserController;
 use App\Models\User;
@@ -26,7 +27,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('logistik', LogisticController::class)->except(['show']);
     Route::resource('reports', DisasterReportController::class)->except(['show']);
-
+    Route::resource('tools', ToolsController::class)->except(['show']);
 
 });
 
