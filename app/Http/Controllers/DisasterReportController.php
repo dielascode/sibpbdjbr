@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Storage;
+
 use App\Models\Disaster;
 use App\Models\ReportFile;
 use App\Models\Disaster_Report;
@@ -9,6 +9,7 @@ use App\Models\SubDistrict;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class DisasterReportController extends Controller
 {
@@ -168,15 +169,15 @@ class DisasterReportController extends Controller
     {
         $report = Disaster_Report::with('report_files')->findOrFail($id);
 
-        // Hapus semua file dokumentasi dari storage
         foreach ($report->report_files as $reportFile) {
 
-            if ($reportFile->file && \Storage::disk('public')->exists($reportFile->file)) {
-                \Storage::disk('public')->delete($reportFile->file);
+            if ($reportFile->file && Storage::disk('public')->exists($reportFile->file)) {
+                Storage::disk('public')->delete($reportFile->file);
             }
 
             $reportFile->delete();
         }
+
         $report->delete();
 
         return redirect()
