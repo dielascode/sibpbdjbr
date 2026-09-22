@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Users" />
+    <x-common.page-breadcrumb pageTitle="Disaster Reports" />
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
@@ -19,7 +19,7 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 
                 <!-- Search -->
-                <form method="GET" action="{{ route('logistik.index') }}">
+                <form method="GET" action="{{ route('reports.index') }}">
                     <div class="relative">
                         <button type="submit" class="absolute -translate-y-1/2 ltr:left-4 rtl:right-4 top-1/2">
                             <svg class="fill-gray-500 dark:fill-gray-400" width="20" height="20" viewBox="0 0 20 20"
@@ -36,7 +36,7 @@
                 </form>
 
                 <!-- Add User -->
-                <a href="{{ route('logistik.create') }}"
+                <a href="{{ route('reports.create') }}"
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
@@ -44,7 +44,7 @@
                             stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
 
-                    Tambah Logistik Masuk
+                    Tambah Laporan Masuk
                 </a>
 
             </div>
@@ -61,14 +61,11 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                 #
                             </th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kategori</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Posisi Gudang</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Stok</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Expired</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Input Terakhir</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Diinput Oleh</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kategori Bencana</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kecamatan</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Desa</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Lokasi</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal</th>
 
 
                             <th class="relative px-4 py-3">
@@ -80,7 +77,7 @@
 
                     <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
 
-                        @forelse ($logistic as $item)
+                        @forelse ($reports as $item)
                             <tr>
 
                                 <!-- No -->
@@ -103,7 +100,7 @@
 
                                         <div class="ltr:ml-4 rtl:mr-4">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
-                                                {{ $item->name }}
+                                                {{ $item->disaster->name ?? '-' }}
                                             </div>
                                         </div>
 
@@ -113,41 +110,22 @@
                                 <!-- Email -->
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->category->name ?? '-' }}
+                                        {{ $item->sub_district->name ?? '-' }}
                                     </div>
                                 </td>
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->storage->location_name ?? '-' }}
+                                        {{ $item->village->name ?? '-' }}
                                     </div>
                                 </td>
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        <span class="stock-number">{{ $item->stock }}
+                                        <span class="stock-number">{{ $item->address }}
                                     </div>
                                 </td>
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->expired_date }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        @if ($item->stock > 0)
-                                        <span class="badge-status">Tersedia</span>
-                                    @else
-                                        <span class="badge bg-danger">Habis</span>
-                                    @endif
-                                    </div>
-                                </td>
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->updated_at->format('d-m-Y H:i') }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->user->name ?? '-' }}
+                                        {{ $item->date_time }}
                                     </div>
                                 </td>
 
@@ -175,17 +153,21 @@
 
                                             <x-slot name="content">
 
-                                                <a href="{{ route('logistik.edit', $item) }}"
+                                                <a href="{{ route('reports.edit', $item) }}"
                                                     class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                     Edit
                                                 </a>
+                                                <a href="{{ route('reports.edit', $item) }}"
+                                                    class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                    Detail
+                                                </a>
 
-                                                <form action="{{ route('logistik.destroy', $item) }}" method="POST">
+                                                <form action="{{ route('reports.destroy', $item) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
 
                                                     <button type="submit"
-                                                        onclick="return confirm('Yakin ingin menghapus logistik ini?')"
+                                                        onclick="return confirm('Yakin ingin menghapus reports ini?')"
                                                         class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                         Delete
                                                     </button>
@@ -205,7 +187,7 @@
 
                             <tr>
                                 <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                                    Belum ada data user.
+                                    Belum ada data Bencana.
                                 </td>
                             </tr>
                         @endforelse
