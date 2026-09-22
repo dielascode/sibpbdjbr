@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,8 +8,6 @@ class Pestana extends Model
 {
     use HasFactory;
 
-    protected $table = 'pestanas';
-
     protected $fillable = [
         'subdistrict_id',
         'village_id',
@@ -19,21 +16,15 @@ class Pestana extends Model
         'contact',
         'desc',
         'status',
-        'category_id',
     ];
+
+    public function subdistrict()
+    {
+        return $this->belongsTo(SubDistrict::class);
+    }
 
     public function village()
     {
-        return $this->belongsTo(Village::class);
-    }
-
-    public function subDistrict()
-    {
-        return $this->belongsTo(SubDistrict::class, 'subdistrict_id');
-    }
-
-    public function category()
-    {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Village::class, 'village_id');
     }
 }

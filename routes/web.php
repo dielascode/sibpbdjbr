@@ -9,6 +9,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserController as ControllersUserController;
 use App\Models\User;
 use App\Http\Controllers\DestanaController;
+use App\Http\Controllers\PestanaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\NewsController;
@@ -33,6 +34,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('reports', DisasterReportController::class);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
+    Route::resource('pestana', PestanaController::class)->except(['show']);
     Route::resource('News', NewsController::class)->except(['show']);
 
     Route::resource('tools', ToolsController::class)->except(['show']);
