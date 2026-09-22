@@ -8,6 +8,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserController as ControllersUserController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\Prabencana\DestanaController;
+
 
 // Route::get('/', function () {
 //     return view('admin.auth.login');
@@ -26,6 +28,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('logistik', LogisticController::class)->except(['show']);
     Route::resource('reports', DisasterReportController::class)->except(['show']);
+    Route::resource('destana', DestanaController::class)->except(['show']);
 
 
 });
