@@ -2,6 +2,8 @@ import { createPopper } from '@popperjs/core';
 import './bootstrap';
 import Alpine from 'alpinejs';
 import ApexCharts from 'apexcharts';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 // flatpickr
 import flatpickr from 'flatpickr';
@@ -10,7 +12,7 @@ import 'flatpickr/dist/flatpickr.min.css';
 import { Calendar } from 'fullcalendar';
 
 
-
+window.L = L;
 window.Alpine = Alpine;
 window.createPopper = createPopper;
 window.ApexCharts = ApexCharts;

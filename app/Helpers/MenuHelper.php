@@ -71,15 +71,20 @@ class MenuHelper
 
             [
                 'icon' => 'box',
-                'name' => 'Logistik',
+                'name' => 'Gudang',
                 'subItems' => [
                     [
-                        'name' => 'Data Barang',
+                        'name' => 'Logistik',
                         'path' => route('logistik.index'),
                     ],
+                    [
+                        'name' => 'Peralatan',
+                        'path' => '/peralatan',
+                    ]
                 ],
             ],
 
+     
             [
                 'icon' => 'report',
                 'name' => 'Laporan',
