@@ -85,7 +85,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Berita',
-                        'path' => route('logistik.index'),
+                        'path' => route('News.index'),
                     ],
                     [
                         'name' => 'Edukasi',
@@ -118,11 +118,6 @@ class MenuHelper
             //     ],
             // ],
             
-            [
-                'icon' => 'news',
-                'name' => 'Berita',
-                'path' => route('News.index'),
-            ],
         ];
     }
 
@@ -285,33 +280,6 @@ class MenuHelper
                     <path d="M8 12H16M8 16H16"
                         stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round"/>
-                </svg>
-            ',
-
-            // News / Berita
-            'news' => '
-                <svg width="24" height="24" viewBox="0 0 24 24"
-                    fill="none" xmlns="http://www.w3.org/2000/svg">
-
-                    <rect x="4" y="4" width="16" height="16" rx="2"
-                        stroke="currentColor"
-                        stroke-width="1.5"/>
-
-                    <path d="M8 8H16"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"/>
-
-                    <path d="M8 12H16"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"/>
-
-                    <path d="M8 16H13"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"/>
-
                 </svg>
             ',
         ];
