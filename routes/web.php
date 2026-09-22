@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthLoginController;
+use App\Http\Controllers\CallCenterController;
 use App\Http\Controllers\DisasterReportController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LogisticController;
@@ -38,8 +39,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('pestana', PestanaController::class)->except(['show']);
     Route::resource('News', NewsController::class)->except(['show']);
     Route::resource('edukasi', EducationController::class)->except(['show']);
-    
-
+    Route::resource('call_centers', CallCenterController::class)->except(['show']);
     Route::resource('tools', ToolsController::class)->except(['show']);
 
 });

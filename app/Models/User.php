@@ -33,4 +33,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Disaster_Report::class, 'user_id');
     }
+    public function user()
+    {
+        return $this->hasMany(CallCenter::class, 'user_id');
+    }
 }
