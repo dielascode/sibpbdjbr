@@ -77,9 +77,14 @@ class MenuHelper
                         'name' => 'Logistik',
                         'path' => route('logistik.index'),
                     ],
+                    [
+                        'name' => 'Peralatan',
+                        'path' => '/peralatan',
+                    ]
                 ],
             ],
 
+     
             [
                 'icon' => 'report',
                 'name' => 'Laporan',
