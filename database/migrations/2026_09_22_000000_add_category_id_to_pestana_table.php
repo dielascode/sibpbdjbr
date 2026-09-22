@@ -6,18 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Jalankan migration.
-     *
-     * Catatan: sesuaikan nama tabel ('pestana') dan tabel referensi
-     * ('categories') jika di project kamu penamaannya berbeda.
-     */
     public function up(): void
     {
         Schema::table('pestanas', function (Blueprint $table) {
             $table->foreignId('category_id')
                 ->nullable()
-                ->after('subdistrict_id')
+                ->after('desc')
                 ->constrained('categories')
                 ->nullOnDelete();
         });
