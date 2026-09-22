@@ -56,15 +56,27 @@
     @mouseenter="if (!$store.sidebar.isExpanded) $store.sidebar.setHovered(true)"
     @mouseleave="$store.sidebar.setHovered(false)">
     <!-- Logo Section -->
-    <div class="pt-8 pb-7 flex items-center gap-2" :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'justify-center' : 'justify-between'">
-        <a href="/">
+    <div class="pt-8 pb-7 flex items-center gap-2"
+        :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ?
+        'justify-center' :
+        'justify-between'">
+
+        <a href="/" class="flex items-center">
+            <!-- Logo ketika sidebar diperbesar -->
             <div class="hidden [.sidebar-expanded_&]:block">
-                <img class="dark:hidden" src="/images/logo/logo.svg" alt="Logo" width="150" height="40" />
-                <img class="hidden dark:block" src="/images/logo/logo-dark.svg" alt="Logo" width="150" height="40" />
-                {{-- disini logo --}}
+                <span class="text-2xl font-bold text-gray-800 dark:text-white">
+                    SI-BPBD
+                </span>
             </div>
-            <img class="block [.sidebar-expanded_&]:hidden" src="/images/logo/logo-icon.svg" alt="Logo" width="32" height="32" />
+
+            <!-- Tampilan ketika sidebar mengecil -->
+            <div class="block [.sidebar-expanded_&]:hidden">
+                <span class="text-xl font-bold text-gray-800 dark:text-white">
+                    SI
+                </span>
+            </div>
         </a>
+
     </div>
 
     <!-- Navigation Menu -->
@@ -81,9 +93,13 @@
                                 x-if="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen">
                                 <span>{{ __($menuGroup['title']) }}</span>
                             </template>
-                            <template x-if="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M4.25 12C4.25 11.5858 4.58579 11.25 5 11.25H19C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H5C4.58579 12.75 4.25 12.4142 4.25 12Z" fill="currentColor"/>
+                            <template
+                                x-if="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                        d="M4.25 12C4.25 11.5858 4.58579 11.25 5 11.25H19C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H5C4.58579 12.75 4.25 12.4142 4.25 12Z"
+                                        fill="currentColor" />
                                 </svg>
                             </template>
                         </h2>
@@ -100,14 +116,16 @@
                                                 isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
                                                 'menu-item-active' :
                                                 'menu-item-inactive',
-                                                (!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ?
+                                                (!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store
+                                                    .sidebar.isMobileOpen) ?
                                                 'xl:justify-center' :
                                                 'xl:justify-start'
                                             ]">
                                             <!-- Left Icon -->
-                                            <span :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
-                                                'menu-item-icon-active' :
-                                                'menu-item-icon-inactive'">
+                                            <span
+                                                :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
+                                                    'menu-item-icon-active' :
+                                                    'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
                                             </span>
 
@@ -153,7 +171,8 @@
                                                                 'menu-dropdown-item-active' :
                                                                 'menu-dropdown-item-inactive'">
                                                             {{ __($subItem['name']) }}
-                                                            <span class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
+                                                            <span
+                                                                class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
                                                                 @if (!empty($subItem['new']))
                                                                     <span
                                                                         :class="isActive('{{ $subItem['path'] }}') ?
@@ -182,14 +201,16 @@
                                             :class="[
                                                 isActive('{{ $item['path'] }}') ? 'menu-item-active' :
                                                 'menu-item-inactive',
-                                                (!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ?
+                                                (!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store
+                                                    .sidebar.isMobileOpen) ?
                                                 'xl:justify-center' :
                                                 'xl:justify-start'
                                             ]">
                                             <!-- Left Icon -->
-                                            <span :class="isActive('{{ $item['path'] }}') ?
-                                                'menu-item-icon-active' :
-                                                'menu-item-icon-inactive'">
+                                            <span
+                                                :class="isActive('{{ $item['path'] }}') ?
+                                                    'menu-item-icon-active' :
+                                                    'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
                                             </span>
 
