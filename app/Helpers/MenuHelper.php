@@ -49,7 +49,7 @@ class MenuHelper
                     ],
                     [
                         'name' => 'SPAB',
-                        'path' => '/spab',
+                        'path' => route('spab.index')
                     ],
                 ],
             ],
