@@ -45,7 +45,7 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Pestana',
-                        'path' => '/pestana',
+                        'path' => route('pestana.index'),
                     ],
                     [
                         'name' => 'SPAB',
