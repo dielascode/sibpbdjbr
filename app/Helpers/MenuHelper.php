@@ -89,7 +89,7 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Edukasi',
-                        'path' => route('tools.index'),
+                        'path' => route('edukasi.index'),
                     ],
                     [
                         'name' => 'Call Center',

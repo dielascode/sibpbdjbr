@@ -14,7 +14,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pestana', function (Blueprint $table) {
+        Schema::table('pestanas', function (Blueprint $table) {
             $table->foreignId('category_id')
                 ->nullable()
                 ->after('subdistrict_id')
@@ -25,7 +25,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('pestana', function (Blueprint $table) {
+        Schema::table('pestanas', function (Blueprint $table) {
             $table->dropForeign(['category_id']);
             $table->dropColumn('category_id');
         });
