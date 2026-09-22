@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController as ControllersUserController;
 use App\Models\User;
 use App\Http\Controllers\DestanaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KencanaController;
 
 
 // Route::get('/', function () {
@@ -30,6 +31,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('logistik', LogisticController::class)->except(['show']);
     Route::resource('reports', DisasterReportController::class)->except(['show']);
     Route::resource('destana', DestanaController::class)->except(['show']);
+    Route::resource('kencana', KencanaController::class)->except(['show']);
 
     Route::resource('tools', ToolsController::class)->except(['show']);
 
