@@ -37,7 +37,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Destana',
-                        'path' => '/destana',
+                        'path' => route('destana.index'),
                     ],
                     [
                         'name' => 'Kencana',
@@ -59,12 +59,8 @@ class MenuHelper
                 'name' => 'Pusdalops',
                 'subItems' => [
                     [
-                        'name' => 'Data Kejadian',
-                        'path' => '/kejadian',
-                    ],
-                    [
                         'name' => 'Laporan Masuk',
-                        'path' => '/laporan-masuk',
+                        'path' => route('reports.index'),
                     ],
                 ],
             ],
@@ -79,30 +75,30 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Peralatan',
-                        'path' => '/peralatan',
+                        'path' => route('tools.index'),
                     ]
                 ],
             ],
 
      
-            [
-                'icon' => 'report',
-                'name' => 'Laporan',
-                'subItems' => [
-                    [
-                        'name' => 'Rekap Kejadian',
-                        'path' => '/laporan/kejadian',
-                    ],
-                    [
-                        'name' => 'Rekap Logistik',
-                        'path' => '/laporan/logistik',
-                    ],
-                    [
-                        'name' => 'Laporan Tahunan',
-                        'path' => '/laporan/tahunan',
-                    ],
-                ],
-            ],
+            // [
+            //     'icon' => 'report',
+            //     'name' => 'Laporan',
+            //     'subItems' => [
+            //         [
+            //             'name' => 'Rekap Kejadian',
+            //             'path' => '/laporan/kejadian',
+            //         ],
+            //         [
+            //             'name' => 'Rekap Logistik',
+            //             'path' => '/laporan/logistik',
+            //         ],
+            //         [
+            //             'name' => 'Laporan Tahunan',
+            //             'path' => '/laporan/tahunan',
+            //         ],
+            //     ],
+            // ],
         ];
     }
 

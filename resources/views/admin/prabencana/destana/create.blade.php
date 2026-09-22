@@ -4,7 +4,7 @@
 <x-common.page-breadcrumb pageTitle="Tambah Destana" />
 
 <x-common.component-card title="Tambah Destana (Desa Tangguh Bencana)">
-    <form action="{{ route('admin.prabencana.destana.store') }}" method="POST">
+    <form action="{{ route('destana.store') }}" method="POST">
         @csrf
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -18,7 +18,7 @@
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                     <option value="">-- Pilih Desa --</option>
                     {{-- Asumsi data $villages dikirim dari DestanaController --}}
-                    @foreach ($villages as$village)
+                    @foreach ($villages as $village)
                         <option value="{{ $village->id }}" {{ old('village_id') == $village->id ? 'selected' : '' }}>
                             {{ $village->name }}
                         </option>
@@ -76,7 +76,7 @@
 
         {{-- Button --}}
         <div class="flex justify-end gap-3 mt-6">
-            <a href="{{ route('admin.prabencana.destana.index') }}"
+            <a href="{{ route('destana.index') }}"
                 class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
                 Batal
             </a>

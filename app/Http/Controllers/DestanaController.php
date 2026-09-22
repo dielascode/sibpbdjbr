@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin\Prabencana;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
 use App\Models\Destana;
 use App\Models\Village;
-use Illuminate\Http\Request;
 
 class DestanaController extends Controller
 {

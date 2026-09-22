@@ -8,8 +8,8 @@ use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserController as ControllersUserController;
 use App\Models\User;
+use App\Http\Controllers\DestanaController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\Prabencana\DestanaController;
 
 
 // Route::get('/', function () {
