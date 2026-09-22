@@ -79,6 +79,24 @@ class MenuHelper
                     ]
                 ],
             ],
+            [
+                'icon' => 'others',
+                'name' => 'Others',
+                'subItems' => [
+                    [
+                        'name' => 'Berita',
+                        'path' => route('logistik.index'),
+                    ],
+                    [
+                        'name' => 'Edukasi',
+                        'path' => route('tools.index'),
+                    ],
+                    [
+                        'name' => 'Call Center',
+                        'path' => route('tools.index'),
+                    ]
+                ],
+            ],
 
      
             // [
