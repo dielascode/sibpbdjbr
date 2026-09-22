@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Disaster;
+use App\Models\ReportFile;
 use App\Models\Disaster_Report;
 use App\Models\SubDistrict;
 use App\Models\Village;
@@ -61,13 +62,28 @@ class DisasterReportController extends Controller
                 'required',
                 'in:menunggu, diproses, selesai',
             ],
+            'files' => 'nullable|array',
+            'files.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
 
         ]);
 
         // $validated['user_id'] = Auth::user();
         $validated['user_id'] = 2;
 
-        Disaster_Report::create($validated);
+        $report = Disaster_Report::create($validated);
+
+        if ($request->hasFile('files')) {
+
+        foreach ($request->file('files') as $file) {
+
+            $path = $file->store('report_files', 'public');
+
+            ReportFile::create([
+                'report_id' => $report->id,
+                'file' => $path,
+            ]);
+        }
+    }
 
         return redirect()
             ->route('reports.index')

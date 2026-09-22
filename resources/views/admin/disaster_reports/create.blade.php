@@ -4,7 +4,7 @@
     <x-common.page-breadcrumb pageTitle="Tambah Laporan Bencana" />
 
     <x-common.component-card title="Tambah Laporan Bencana">
-        <form action="{{ route('reports.store') }}" method="POST">
+        <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -98,7 +98,6 @@
                         <label class="mb-1.5 block text-sm font-medium text-gray-700">
                             Longitude
                         </label>
-
                         <input type="text" id="longitude" name="longitude" value="{{ old('longitude') }}" readonly
                             class="h-11 w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm">
                     </div>
@@ -114,6 +113,22 @@
                         placeholder="Masukkan Alamat Lengkap"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                     @error('address')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                        Dokumentasi Bencana
+                    </label>
+
+                    <input type="file" name="files[]" multiple accept="image/*"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+
+                    @error('files')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+
+                    @error('files.*')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -206,42 +221,42 @@
     </x-common.component-card>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
 
-        const map = L.map('map').setView([-8.1724, 113.7009], 12);
+            const map = L.map('map').setView([-8.1724, 113.7009], 12);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
 
-        let marker = null;
+            let marker = null;
 
-        map.on('click', function (e) {
+            map.on('click', function(e) {
 
-            const latitude = e.latlng.lat;
-            const longitude = e.latlng.lng;
+                const latitude = e.latlng.lat;
+                const longitude = e.latlng.lng;
 
-            document.getElementById('latitude').value = latitude;
-            document.getElementById('longitude').value = longitude;
+                document.getElementById('latitude').value = latitude;
+                document.getElementById('longitude').value = longitude;
 
-            if (marker) {
-                marker.setLatLng(e.latlng);
-            } else {
-                marker = L.marker(e.latlng).addTo(map);
-            }
+                if (marker) {
+                    marker.setLatLng(e.latlng);
+                } else {
+                    marker = L.marker(e.latlng).addTo(map);
+                }
 
-            marker.bindPopup(
-                `<b>Lokasi Kejadian</b><br>
+                marker.bindPopup(
+                    `<b>Lokasi Kejadian</b><br>
                 Latitude: ${latitude}<br>
                 Longitude: ${longitude}`
-            ).openPopup();
+                ).openPopup();
+            });
+
+            setTimeout(function() {
+                map.invalidateSize();
+            }, 200);
+
         });
-
-        setTimeout(function () {
-            map.invalidateSize();
-        }, 200);
-
-    });
-</script>
+    </script>
 @endsection
