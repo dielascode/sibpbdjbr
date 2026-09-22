@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\EducationController;
+use App\Http\Controllers\SpabController;
 
 
 // Route::get('/', function () {
@@ -36,6 +37,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
     Route::resource('pestana', PestanaController::class)->except(['show']);
+    Route::resource('spab', SpabController::class);
     Route::resource('News', NewsController::class)->except(['show']);
     Route::resource('edukasi', EducationController::class)->except(['show']);
     
