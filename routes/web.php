@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Http\Controllers\DestanaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KencanaController;
+use App\Http\Controllers\NewsController;
 
 
 // Route::get('/', function () {

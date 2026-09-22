@@ -121,7 +121,7 @@ class MenuHelper
             [
                 'icon' => 'news',
                 'name' => 'Berita',
-                'path' => route('news.index'),
+                'path' => route('News.index'),
             ],
         ];
     }

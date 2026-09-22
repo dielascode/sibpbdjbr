@@ -22,7 +22,7 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 
             <!-- Search -->
-            <form method="GET" action="{{ route('news.index') }}">
+            <form method="GET" action="{{ route('News.index') }}">
 
                 <div class="relative">
 
