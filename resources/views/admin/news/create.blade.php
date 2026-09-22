@@ -5,7 +5,7 @@
     <x-common.page-breadcrumb pageTitle="Tambah Berita" />
 
     <x-common.component-card title="Tambah Berita">
-        <form action="{{ route('news.store') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('News.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -93,7 +93,7 @@
             {{-- Button --}}
             <div class="flex justify-end gap-3 mt-6">
 
-                <a href="{{ route('news.index') }}"
+                <a href="{{ route('News.index') }}"
                     class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
                     Batal
                 </a>
