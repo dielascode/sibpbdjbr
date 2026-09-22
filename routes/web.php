@@ -32,6 +32,7 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('reports', DisasterReportController::class)->except(['show']);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
+    Route::resource('News', NewsController::class)->except(['show']);
 
     Route::resource('tools', ToolsController::class)->except(['show']);
 
