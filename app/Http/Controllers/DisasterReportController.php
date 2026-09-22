@@ -90,13 +90,65 @@ class DisasterReportController extends Controller
             ->with('success', 'User berhasil ditambahkan.');
     }
 
-    public function edit()
+    public function edit($id)
     {
         $subdistrict = SubDistrict::all();
         $village = Village::all();
         $disaster = Disaster::all();
 
+        $report = Disaster_Report::with('report_files')->findOrFail($id);
 
-        return view('admin.disaster_reports.edit', compact('subdistrict', 'village', 'disaster'));
+        return view(
+            'admin.disaster_reports.edit',
+            compact('subdistrict', 'village', 'disaster', 'report')
+        );
+    }
+
+    public function update(Request $request, $id)
+    {
+        $report = Disaster_Report::findOrFail($id);
+
+        $validated = $request->validate([
+            'disaster_id' => 'required',
+            'subdistrict_id' => 'required',
+            'village_id' => 'required',
+
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
+
+            'address' => 'nullable|string|max:255',
+
+            'chronology' => 'required|string',
+
+            'date_time' => 'required|date',
+
+            'magnitude' => 'nullable|numeric',
+
+            'duration' => 'nullable|string|max:100',
+
+            'status' => 'required|in:menunggu,diproses,selesai',
+
+            'files' => 'nullable|array',
+            'files.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $report->update($validated);
+
+        if ($request->hasFile('files')) {
+
+            foreach ($request->file('files') as $file) {
+
+                $path = $file->store('report_files', 'public');
+
+                ReportFile::create([
+                    'report_id' => $report->id,
+                    'file' => $path,
+                ]);
+            }
+        }
+
+        return redirect()
+            ->route('reports.index')
+            ->with('success', 'Laporan bencana berhasil diperbarui.');
     }
 }
