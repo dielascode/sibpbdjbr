@@ -157,12 +157,12 @@
                                                     class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                     Edit
                                                 </a>
-                                                <a href="{{ route('reports.edit', $item) }}"
+                                                <a href="{{ route('reports.show', $item->id) }}"
                                                     class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                     Detail
                                                 </a>
 
-                                                <form action="{{ route('reports.destroy', $item) }}" method="POST">
+                                                <form action="{{ route('reports.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
 

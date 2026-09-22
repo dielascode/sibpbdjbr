@@ -31,7 +31,7 @@ Route::prefix('adminlogistik')->group(function(){
 Route::prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('logistik', LogisticController::class)->except(['show']);
-    Route::resource('reports', DisasterReportController::class)->except(['show']);
+    Route::resource('reports', DisasterReportController::class);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
     Route::resource('News', NewsController::class)->except(['show']);
