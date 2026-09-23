@@ -36,7 +36,7 @@ class SpabController extends Controller
     {
         $validated = $request->validate([
             'name'            => 'required|string|max:200',
-            'sub_district_id'  => 'required|exists:sub_districts,id',
+            'subdistrict_id'  => 'required|exists:sub_districts,id',
             'village_id'      => 'required|exists:villages,id',
             'institution'     => 'required|in:dispendikprov,kemenag,dispendikkab',
             'level_education' => 'required|in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
