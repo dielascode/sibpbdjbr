@@ -78,7 +78,7 @@
 
         {{-- Button --}}
         <div class="flex justify-end gap-3 mt-6">
-            <a href="{{ route('destana.index') }}"
+            <a href="{{ route('pestana.index') }}"
                 class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
                 Batal
             </a>
