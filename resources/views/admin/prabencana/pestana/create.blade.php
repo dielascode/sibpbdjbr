@@ -4,7 +4,7 @@
     <x-common.page-breadcrumb pageTitle="Tambah Pestana" />
 
     <x-common.component-card title="Tambah Pestana (Pesantren Tangguh Bencana)">
-        <form action="{{ route('destana.store') }}" method="POST">
+        <form action="{{ route('pestana.store') }}" method="POST">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
