@@ -35,7 +35,7 @@
                         Kategori Berita
                     </label>
 
-                    <select name="id_category"
+                    <select name="category_id"
                         required
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
@@ -43,14 +43,14 @@
 
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}"
-                                {{ old('id_category') == $category->id ? 'selected' : '' }}>
+                                {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                 {{ $category->name }}
                             </option>
                         @endforeach
 
                     </select>
 
-                    @error('id_category')
+                    @error('category_id')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -61,13 +61,13 @@
                         Deskripsi Berita
                     </label>
 
-                    <textarea name="description"
+                    <textarea name="desc"
                         required
                         rows="5"
                         placeholder="Masukkan deskripsi berita"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">{{ old('description') }}</textarea>
 
-                    @error('description')
+                    @error('desc')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>

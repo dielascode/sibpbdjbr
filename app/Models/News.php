@@ -12,15 +12,15 @@ class News extends Model
     protected $table = 'news';
 
     protected $fillable = [
-        'id_category',
+        'category_id',
         'user_id',
         'title',
-        'description',
+        'desc',
     ];
 
     public function category()
     {
-        return $this->belongsTo(Category::class, 'id_category');
+        return $this->belongsTo(Category::class, 'category_id');
     }
 
     public function user()
@@ -30,6 +30,6 @@ class News extends Model
 
     public function files()
     {
-        return $this->hasMany(NewsFile::class, 'id_news');
+        return $this->hasMany(NewsFile::class, 'news_id');
     }
 }

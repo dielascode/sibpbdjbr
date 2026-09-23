@@ -21,7 +21,7 @@ class NewsController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
+                    ->orWhere('desc', 'like', '%' . $search . '%')
                     ->orWhereHas('category', function ($category) use ($search) {
                         $category->where('name', 'like', '%' . $search . '%');
                     });
@@ -42,19 +42,16 @@ class NewsController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'id_category' => 'required|exists:categories,id',
-            'description' => 'required|string',
+            'category_id' => 'required',
+            'desc' => 'required|string',
             'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
         ]);
 
-        $news = News::create([
-            'title' => $request->title,
-            'id_category' => $request->id_category,
-            'user_id' => Auth::id(),
-            'description' => $request->description,
-        ]);
+        $validated['user_id'] = 2;
+
+        $news = News::create($validated);
 
         // Upload file berita jika ada
         if ($request->hasFile('file')) {
@@ -65,13 +62,13 @@ class NewsController extends Controller
             $file->storeAs('news', $fileName, 'public');
 
             NewsFile::create([
-                'id_news' => $news->id,
+                'news_id' => $news->id,
                 'file' => $fileName,
             ]);
         }
 
         return redirect()
-            ->route('news.index')
+            ->route('News.index')
             ->with('success', 'Berita berhasil ditambahkan.');
     }
 
@@ -91,8 +88,8 @@ class NewsController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'id_category' => 'required|exists:category,id',
-            'description' => 'required|string',
+            'category_id' => 'required|exists:category,id',
+            'desc' => 'required|string',
             'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
         ]);
 
@@ -100,8 +97,8 @@ class NewsController extends Controller
 
         $news->update([
             'title' => $request->title,
-            'id_category' => $request->id_category,
-            'description' => $request->description,
+            'category_id' => $request->id_category,
+            'desc' => $request->description,
         ]);
 
         // Jika ada file baru
