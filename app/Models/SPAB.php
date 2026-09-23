@@ -10,28 +10,25 @@ class Spab extends Model
 {
     use HasFactory;
 
-    protected $table = 'spabs';
+    protected $table = 'spabs'; // Sesuai dengan nama tabel di phpMyAdmin
 
-    /**
-     * Kolom yang dapat diisi secara massal (mass assignment).
-     */
     protected $fillable = [
-        'subdistrict_id',
-        'village_id',
         'name',
-        'address',
-        'desc',
+        'subdistrict_id', // Tanpa garis bawah
+        'village_id',
         'institution',
         'level_education',
         'status',
+        'address',
+        'desc',
     ];
 
     /**
-     * Relasi ke model Subdistrict (Kecamatan)
+     * Relasi ke model SubDistrict (Kecamatan)
      */
     public function subdistrict(): BelongsTo
     {
-        return $this->belongsTo(Subdistrict::class);
+        return $this->belongsTo(SubDistrict::class);
     }
 
     /**
