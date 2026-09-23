@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Tambah Destana" />
+    <x-common.page-breadcrumb pageTitle="Tambah Pestana" />
 
     <x-common.component-card title="Tambah Pestana (Pesantren Tangguh Bencana)">
         <form action="{{ route('destana.store') }}" method="POST">
