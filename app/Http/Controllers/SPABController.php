@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Spab;
-use App\Models\Subdistrict;
+use App\Models\SubDistrict;
 use App\Models\Village;
 use Illuminate\Http\Request;
 
@@ -23,7 +23,7 @@ class SpabController extends Controller
      */
     public function create()
     {
-        $subdistricts = Subdistrict::all();
+        $subdistricts = SubDistrict::all();
         $villages = Village::all();
 
         return view('admin.prabencana.spab.create', compact('subdistricts', 'villages'));
@@ -36,7 +36,7 @@ class SpabController extends Controller
     {
         $validated = $request->validate([
             'name'            => 'required|string|max:200',
-            'subdistrict_id'  => 'required|exists:subdistricts,id',
+            'sub_district_id'  => 'required|exists:sub_districts,id',
             'village_id'      => 'required|exists:villages,id',
             'institution'     => 'required|in:dispendikprov,kemenag,dispendikkab',
             'level_education' => 'required|in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
@@ -64,7 +64,7 @@ class SpabController extends Controller
      */
     public function edit(Spab $spab)
     {
-        $subdistricts = Subdistrict::all();
+        $subdistricts = SubDistrict::all();
         $villages = Village::all();
 
         return view('admin.prabencana.spab.edit', compact('spab', 'subdistricts', 'villages'));
@@ -77,7 +77,7 @@ class SpabController extends Controller
     {
         $validated = $request->validate([
             'name'            => 'required|string|max:200',
-            'subdistrict_id'  => 'required|exists:subdistricts,id',
+            'sub_district_id' => 'required|exists:sub_districts,id',
             'village_id'      => 'required|exists:villages,id',
             'institution'     => 'required|in:dispendikprov,kemenag,dispendikkab',
             'level_education' => 'required|in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
