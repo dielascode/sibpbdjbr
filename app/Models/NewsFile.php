@@ -9,15 +9,15 @@ class NewsFile extends Model
 {
     use HasFactory;
 
-    protected $table = 'news_file';
+    protected $table = 'news_files';
 
     protected $fillable = [
-        'id_news',
+        'news_id',
         'file',
     ];
 
     public function news()
     {
-        return $this->belongsTo(News::class, 'id_news');
+        return $this->belongsTo(News::class, 'news_id');
     }
 }
