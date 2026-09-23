@@ -16,20 +16,20 @@ class MenuHelper
                 'path' => '/',
             ],
 
-            [
-                'icon' => 'building',
-                'name' => 'Profil BPBD',
-                'subItems' => [
-                    [
-                        'name' => 'Profil Instansi',
-                        'path' => '/profil',
-                    ],
-                    [
-                        'name' => 'Struktur Organisasi',
-                        'path' => '/struktur-organisasi',
-                    ],
-                ],
-            ],
+            // [
+            //     'icon' => 'building',
+            //     'name' => 'Profil BPBD',
+            //     'subItems' => [
+            //         [
+            //             'name' => 'Profil Instansi',
+            //             'path' => '/profil',
+            //         ],
+            //         [
+            //             'name' => 'Struktur Organisasi',
+            //             'path' => '/struktur-organisasi',
+            //         ],
+            //     ],
+            // ],
 
             [
                 'icon' => 'shield',
@@ -93,12 +93,12 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Call Center',
-                        'path' => route('tools.index'),
+                        'path' => route('call_centers.index'),
                     ]
                 ],
             ],
 
-     
+
             // [
             //     'icon' => 'report',
             //     'name' => 'Laporan',
@@ -117,7 +117,7 @@ class MenuHelper
             //         ],
             //     ],
             // ],
-            
+
         ];
     }
 
