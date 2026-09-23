@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('address', 500);
             $table->string('contact', 20);
-            $table->text('desc');
+            $table->text('description');
             $table->string('status', 30);
 
             $table->timestamps();
@@ -35,6 +35,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pestanas');
+        //
     }
 };

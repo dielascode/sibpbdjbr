@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Pestana extends Model
 {
     use HasFactory;
-
+    protected $table = 'pestanas';
     protected $fillable = [
         'subdistrict_id',
         'village_id',
@@ -20,7 +20,7 @@ class Pestana extends Model
 
     public function subdistrict()
     {
-        return $this->belongsTo(SubDistrict::class);
+        return $this->belongsTo(SubDistrict::class, 'subdistrict_id');
     }
 
     public function village()

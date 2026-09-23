@@ -55,7 +55,7 @@ class PestanaController extends Controller
     {
         // Validasi input dari form
         $validated = $request->validate([
-            'subdistrict_id' => 'required|exists:subdistricts,id',
+            'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
             'name'           => 'required|string|max:150',
             'address'        => 'required|string|max:500',
