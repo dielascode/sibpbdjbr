@@ -74,7 +74,7 @@ class DisasterReportController extends Controller
 
             'status' => [
                 'required',
-                'in:menunggu, diproses, selesai',
+                'in:menunggu,diproses,selesai',
             ],
             'files' => 'nullable|array',
             'files.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',

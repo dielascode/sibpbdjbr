@@ -41,7 +41,7 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Kencana',
-                        'path' => '/kencana',
+                        'path' => route('kencana.index'),
                     ],
                     [
                         'name' => 'Pestana',
