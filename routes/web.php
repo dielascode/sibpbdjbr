@@ -17,6 +17,7 @@ use App\Http\Controllers\SpabController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
+use App\Http\Controllers\ItemController;
 
 // Route::get('/', function () {
 //     return view('admin.auth.login');
@@ -24,14 +25,14 @@ use App\Http\Controllers\TypeOfSpotsController;
 
 // Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
-Route::prefix('adminlogistik')->group(function(){
+Route::prefix('adminlogistik')->group(function () {
     // Route::resource('logistik', LogisticController::class)->except(['show']);
     // Route::resource('user', User::class)->except(['show']);
     // Route::get('/user/index', function () {
     //     return view('admin.users.index', ['title' => 'Users']);
     // })->name('admin.users.index');
 });
-Route::prefix('superadmin')->group(function(){
+Route::prefix('superadmin')->group(function () {
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
@@ -47,10 +48,12 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('events', TypeOfEventController::class)->except(['show']);
     Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
+    Route::resource('items', ItemController::class)->except(['show']);
 });
 
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+
 use App\Http\Controllers\DashboardController;
 
 // dashboard pages
