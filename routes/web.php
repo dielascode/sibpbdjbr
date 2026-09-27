@@ -14,24 +14,28 @@ use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\SpabController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LogisticController;
 
 
 Route::get('/', function () {
-    return view('admin.auth.login');
+    return view('pages.auth.signin', ['title' => 'Sign In']);
 })->name('login');
 
 Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
 Route::middleware(['auth', 'role:admin_gudang'])->prefix('admingudang')->group(function(){
-     Route::resource('logistik', LogisticController::class)->except(['show']);
      Route::resource('peralatan', ToolsController::class)->except(['show']);
-     Route::resource('user', User::class)->except(['show']);
+     
+     // UBAH User::class MENJADI UserController::class
+     Route::resource('user', UserController::class)->except(['show']); 
+     
      Route::get('/user/index', function () {
          return view('admin.users.index', ['title' => 'Users']);
      })->name('admin.users.index');
 });
 
-Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->group(function(){
+Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
@@ -45,10 +49,10 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->group(func
 
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
-use App\Http\Controllers\DashboardController;
+
 
 // dashboard pages
-Route::get('/', function () {
+Route::get('/dashboard', function () {
     return view('pages.dashboard.ecommerce', ['title' => 'E-commerce Dashboard']);
 })->name('dashboard');
 
@@ -94,10 +98,6 @@ Route::get('/bar-chart', function () {
 
 
 // authentication pages
-Route::get('/signin', function () {
-    return view('pages.auth.signin', ['title' => 'Sign In']);
-})->name('signin');
-
 Route::get('/signup', function () {
     return view('pages.auth.signup', ['title' => 'Sign Up']);
 })->name('signup');

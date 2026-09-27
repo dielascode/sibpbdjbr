@@ -1,8 +1,6 @@
 <?php
 
-namespace database\Seeder;
-
-use Illuminate\database\Seeder;
+use Illuminate\Database\Seeder;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -10,26 +8,30 @@ class UserSeeder Extends Seeder {
     public function run():void {
         User::create([
             'name'=>'Super Admin',
-            'email'=>'superadmin@gmail',
+            'email'=>'superadmin@gmail.com',
             'password'=>Hash::make('superadmin123'),
+            'role'=>'super_admin',
         ]);
 
         User::create([
             'name'=>'Admin Pusdalop',
-            'email'=>'pusdaladmin@gmail',
+            'email'=>'pusdaladmin@gmail.com',
             'password'=>Hash::make('pusdalopsadmin123'),
+            'role'=>'admin_pusdalop',
         ]);
 
         User::create([
             'name'=>'Admin Prabencana',
-            'email'=>'prabenadmin@gmail',
+            'email'=>'prabenadmin@gmail.com',
             'password'=>Hash::make('prabencanaadmin123'),
+            'role'=>'admin_praben',
         ]);
 
         User::create([
             'name'=>'Admin Gudang',
-            'email'=>'gudadmin@gmail',
+            'email'=>'gudadmin@gmail.com',
             'password'=>Hash::make('gudangadmin123'),
+            'role'=>'admin_gudang',
         ]);
     }
 }
