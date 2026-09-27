@@ -17,6 +17,9 @@ use App\Http\Controllers\SpabController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LogisticController;
 
+use App\Http\Controllers\TypeOfEventController;
+use App\Http\Controllers\TypeOfIncidentController;
+use App\Http\Controllers\TypeOfSpotsController;
 
 Route::get('/', function () {
     return view('pages.auth.signin', ['title' => 'Sign In']);
@@ -45,6 +48,12 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->group(fun
     Route::resource('edukasi', EducationController::class)->except(['show']);
     Route::resource('call_centers', CallCenterController::class)->except(['show']);
     Route::resource('tools', ToolsController::class)->except(['show']);
+
+
+    //new
+    Route::resource('events', TypeOfEventController::class)->except(['show']);
+    Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
+    Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
 });
 
 // Locale Switch Route
@@ -126,3 +135,5 @@ Route::get('/image', function () {
 Route::get('/videos', function () {
     return view('pages.ui-elements.videos', ['title' => 'Videos']);
 })->name('videos');
+
+

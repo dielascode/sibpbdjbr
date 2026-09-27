@@ -60,7 +60,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Laporan Masuk',
-                        'path' => route('dashboard'),
+                        'path' => route('events.index'),
                     ],
                 ],
             ],

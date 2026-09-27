@@ -11,10 +11,7 @@ class SubDistrict extends Model
     protected $table = 'sub_districts';
     protected $fillable = ['name'];
 
-    public function disaster_reports()
-    {
-        return $this->hasMany(Disaster_Report::class, 'subdistrict_id');
-    }
+    
 
     public function villages()
     {
