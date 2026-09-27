@@ -2,329 +2,346 @@
 
 @section('content')
 
-<x-common.page-breadcrumb pageTitle="News" />
+    {{-- CSS khusus halaman News --}}
+    <style>
+        html,
+        body {
+            overflow-x: hidden !important;
+            max-width: 100% !important;
+            background-color: #101828 !important;
+        }
 
-<div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
+        .news-page {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
 
-    <!-- Header -->
-    <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        .news-card {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
 
-        <div>
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-                News Management
-            </h3>
+        .news-table-wrapper {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
 
-            <p class="text-sm text-gray-500 dark:text-gray-400">
-                Kelola data berita sistem SIBPBD.
-            </p>
-        </div>
+        .news-table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: fixed;
+        }
+    </style>
 
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 
-            <!-- Search -->
-            <form method="GET" action="{{ route('News.index') }}">
+    <div class="news-page">
 
-                <div class="relative">
+        <x-common.page-breadcrumb pageTitle="Berita" />
 
-                    <button type="submit"
-                        class="absolute -translate-y-1/2 ltr:left-4 rtl:right-4 top-1/2">
 
-                        <svg class="fill-gray-500 dark:fill-gray-400"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 20 20"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
+        <x-common.component-card
+            title="News Management"
+            desc="Kelola data berita sistem SIBPBD."
+            class="news-card"
+        >
 
-                            <path fill-rule="evenodd"
-                                clip-rule="evenodd"
-                                d="M3.04199 9.37381C3.04199 5.87712 5.87735 3.04218 9.37533 3.04218C12.8733 3.04218 15.7087 5.87712 15.7087 9.37381C15.7087 12.8705 12.8733 15.7055 9.37533 15.7055C5.87735 15.7055 3.04199 12.8705 3.04199 9.37381ZM9.37533 1.54218C5.04926 1.54218 1.54199 5.04835 1.54199 9.37381C1.54199 13.6993 5.04926 17.2055 9.37533 17.2055C11.2676 17.2055 13.0032 16.5346 14.3572 15.4178L17.1773 18.2381C17.4702 18.531 17.945 18.5311 18.2379 18.2382C18.5308 17.9453 18.5309 17.4704 18.2379 17.1775L15.4182 14.3575C16.5367 13.0035 17.2087 11.2671 17.2087 9.37381C17.2087 5.04835 13.7014 1.54218 9.37533 1.54218Z"
-                                fill="" />
+            {{-- Tombol Tambah --}}
+            <div class="mb-5 flex justify-end">
 
-                        </svg>
+                <a
+                    href="{{ route('News.create') }}"
+                    class="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+                >
+                    + Tambah Berita
+                </a>
 
-                    </button>
+            </div>
 
-                    <input type="text"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Search news..."
-                        class="h-[42px] w-full rounded-lg border border-gray-300 bg-transparent py-2.5 ltr:pl-[42px] ltr:pr-4 rtl:pr-[42px] rtl:pl-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800 xl:w-[250px]" />
 
-                </div>
+            {{-- Tabel --}}
+            <div class="news-table-wrapper">
 
-            </form>
+                <table class="news-table text-left text-sm">
 
-            <!-- Add News -->
-            <a href="{{ route('News.create') }}"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
+                    <colgroup>
 
-                <svg width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg">
+                        <col style="width: 5%;">
 
-                    <path d="M10 4.16669V15.8334M4.16667 10H15.8333"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round" />
+                        <col style="width: 13%;">
 
-                </svg>
+                        <col style="width: 15%;">
 
-                Tambah Berita
+                        <col style="width: 18%;">
 
-            </a>
+                        <col style="width: 20%;">
 
-        </div>
+                        <col style="width: 12%;">
 
-    </div>
+                        <col style="width: 8%;">
 
-    <!-- Table -->
-    <div class="overflow-hidden">
+                        <col style="width: 15%;">
 
-        <div class="max-w-full px-5 overflow-x-auto">
+                    </colgroup>
 
-            <table class="w-full min-w-full">
 
-                <thead>
-
-                    <tr class="border-gray-200 border-y dark:border-gray-700">
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            #
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            Judul
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            Kategori
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            Deskripsi
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            File
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            Tanggal Input
-                        </th>
-
-                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                            Diinput Oleh
-                        </th>
-
-                        <th class="relative px-4 py-3">
-                            <span class="sr-only">Actions</span>
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-
-                    @forelse ($news as $item)
+                    {{-- Header --}}
+                    <thead class="border-b border-gray-200 dark:border-gray-700">
 
                         <tr>
 
-                            <!-- No -->
-                            <td class="px-4 py-4 whitespace-nowrap">
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                #
+                            </th>
 
-                                <div class="text-sm text-gray-500 dark:text-gray-400">
-                                    {{ $loop->iteration }}
-                                </div>
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                Judul
+                            </th>
 
-                            </td>
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                Kategori
+                            </th>
 
-                            <!-- Title -->
-                            <td class="px-4 py-4 whitespace-nowrap">
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                Deskripsi
+                            </th>
 
-                                <div class="flex items-center">
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                File
+                            </th>
 
-                                    <div class="shrink-0 w-8 h-8">
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                Tanggal Input
+                            </th>
 
-                                        <div class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                            <th class="px-3 py-4 font-medium text-gray-500">
+                                Diinput Oleh
+                            </th>
 
-                                            {{ strtoupper(substr($item->title, 0, 1)) }}
+                            <th class="px-3 py-4 text-center font-medium text-gray-500">
+                                Aksi
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    {{-- Data --}}
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+
+                        @forelse ($news as $index => $item)
+
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
+
+                                {{-- No --}}
+                                <td class="px-3 py-4 text-gray-700 dark:text-gray-300">
+                                    {{ $index + 1 }}
+                                </td>
+
+
+                                {{-- Judul --}}
+                                <td class="px-3 py-4">
+
+                                    <p
+                                        class="truncate font-medium text-gray-800 dark:text-white"
+                                        title="{{ $item->title }}"
+                                    >
+                                        {{ $item->title }}
+                                    </p>
+
+                                </td>
+
+
+                                {{-- Kategori --}}
+                                <td class="px-3 py-4">
+
+                                    <p
+                                        class="truncate text-gray-700 dark:text-gray-300"
+                                        title="{{ $item->category->name ?? '-' }}"
+                                    >
+                                        {{ $item->category->name ?? '-' }}
+                                    </p>
+
+                                </td>
+
+
+                                {{-- Deskripsi --}}
+                                <td class="px-3 py-4">
+
+                                    <p
+                                        class="truncate text-gray-600 dark:text-gray-400"
+                                        title="{{ $item->desc }}"
+                                    >
+                                        {{ $item->desc }}
+                                    </p>
+
+                                </td>
+
+
+                                {{-- File --}}
+                                <td class="px-3 py-4">
+
+                                    @forelse ($item->files as $file)
+
+                                        @php
+
+                                            $extension = strtolower(
+                                                pathinfo(
+                                                    $file->file,
+                                                    PATHINFO_EXTENSION
+                                                )
+                                            );
+
+                                            $fileName = basename($file->file);
+
+                                        @endphp
+
+
+                                        <div class="flex min-w-0 max-w-full items-center gap-2">
+
+                                            {{-- Gambar --}}
+                                            @if (
+                                                in_array(
+                                                    $extension,
+                                                    [
+                                                        'jpg',
+                                                        'jpeg',
+                                                        'png',
+                                                        'gif',
+                                                        'webp'
+                                                    ]
+                                                )
+                                            )
+
+                                                <img
+                                                    src="{{ asset('storage/' . $file->file) }}"
+                                                    alt="{{ $fileName }}"
+                                                    class="h-9 w-9 shrink-0 rounded object-cover"
+                                                >
+
+                                            @else
+
+                                                <div
+                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-gray-200 text-[9px] font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                                                >
+                                                    {{ strtoupper($extension) }}
+                                                </div>
+
+                                            @endif
+
+
+                                            {{-- Nama file --}}
+                                            <span
+                                                class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
+                                                title="{{ $fileName }}"
+                                            >
+                                                {{ $fileName }}
+                                            </span>
 
                                         </div>
 
-                                    </div>
+                                    @empty
 
-                                    <div class="ltr:ml-4 rtl:mr-4">
+                                        <span class="text-xs text-gray-400">
+                                            Tidak ada file
+                                        </span>
 
-                                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                    @endforelse
 
-                                            {{ $item->title }}
+                                </td>
 
-                                        </div>
 
-                                    </div>
+                                {{-- Tanggal --}}
+                                <td class="px-3 py-4">
 
-                                </div>
+                                    <p class="truncate whitespace-nowrap text-gray-700 dark:text-gray-300">
 
-                            </td>
+                                        {{ $item->created_at
+                                            ? $item->created_at->format('d-m-Y H:i')
+                                            : '-'
+                                        }}
 
-                            <!-- Category -->
-                            <td class="px-4 py-4 whitespace-nowrap">
+                                    </p>
 
-                                <div class="text-sm text-gray-500 dark:text-gray-400">
+                                </td>
 
-                                    {{ $item->category->name ?? '-' }}
 
-                                </div>
+                                {{-- User --}}
+                                <td class="px-3 py-4">
 
-                            </td>
+                                    <p
+                                        class="truncate text-gray-700 dark:text-gray-300"
+                                        title="{{ $item->user->name ?? '-' }}"
+                                    >
+                                        {{ $item->user->name ?? '-' }}
+                                    </p>
 
-                            <!-- Description -->
-                            <td class="px-4 py-4">
+                                </td>
 
-                                <div class="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
 
-                                    {{ \Illuminate\Support\Str::limit($item->description, 60) }}
+                                {{-- Aksi --}}
+                                <td class="px-3 py-4">
 
-                                </div>
+                                    <div class="flex items-center justify-center gap-1">
 
-                            </td>
+                                        <a
+                                            href="{{ route('News.edit', $item->id) }}"
+                                            class="rounded-lg bg-blue-500 px-2.5 py-2 text-xs font-medium text-white hover:bg-blue-600"
+                                        >
+                                            Edit
+                                        </a>
 
-                            <!-- File -->
-                            <td class="px-4 py-4 whitespace-nowrap">
 
-                                <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        <form
+                                            action="{{ route('News.destroy', $item->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus berita ini?')"
+                                        >
 
-                                    @if ($item->files->count() > 0)
+                                            @csrf
+                                            @method('DELETE')
 
-                                        {{ $item->files->first()->file }}
-
-                                    @else
-
-                                        -
-
-                                    @endif
-
-                                </div>
-
-                            </td>
-
-                            <!-- Date -->
-                            <td class="px-4 py-4 whitespace-nowrap">
-
-                                <div class="text-sm text-gray-500 dark:text-gray-400">
-
-                                    {{ $item->created_at->format('d-m-Y H:i') }}
-
-                                </div>
-
-                            </td>
-
-                            <!-- User -->
-                            <td class="px-4 py-4 whitespace-nowrap">
-
-                                <div class="text-sm text-gray-500 dark:text-gray-400">
-
-                                    {{ $item->user->name ?? '-' }}
-
-                                </div>
-
-                            </td>
-
-                            <!-- Actions -->
-                            <td class="px-4 py-4 text-sm font-medium text-right whitespace-nowrap">
-
-                                <div class="flex justify-center relative">
-
-                                    <x-common.table-dropdown>
-
-                                        <x-slot name="button">
-
-                                            <button type="button"
-                                                aria-haspopup="true"
-                                                aria-expanded="false"
-                                                class="text-gray-500 dark:text-gray-400">
-
-                                                <svg class="fill-current"
-                                                    width="24"
-                                                    height="24"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
-
-                                                    <path fill-rule="evenodd"
-                                                        clip-rule="evenodd"
-                                                        d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 11.995V12.005C19.749 12.9715 18.9655 13.755 17.999 13.755C17.0325 13.755 16.249 12.9715 16.249 12.005V11.995C16.249 11.0285 17.0325 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"
-                                                        fill="currentColor" />
-
-                                                </svg>
-
+                                            <button
+                                                type="submit"
+                                                class="rounded-lg bg-red-500 px-2.5 py-2 text-xs font-medium text-white hover:bg-red-600"
+                                            >
+                                                Hapus
                                             </button>
 
-                                        </x-slot>
+                                        </form>
 
-                                        <x-slot name="content">
+                                    </div>
 
-                                            <a href="{{ route('News.edit', $item) }}"
-                                                class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                </td>
 
-                                                Edit
+                            </tr>
 
-                                            </a>
+                        @empty
 
-                                            <form action="{{ route('News.destroy', $item) }}"
-                                                method="POST">
+                            <tr>
 
-                                                @csrf
-                                                @method('DELETE')
+                                <td
+                                    colspan="8"
+                                    class="px-5 py-10 text-center text-gray-500"
+                                >
+                                    Belum ada data berita.
+                                </td>
 
-                                                <button type="submit"
-                                                    onclick="return confirm('Yakin ingin menghapus berita ini?')"
-                                                    class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                            </tr>
 
-                                                    Delete
+                        @endforelse
 
-                                                </button>
+                    </tbody>
 
-                                            </form>
+                </table>
 
-                                        </x-slot>
+            </div>
 
-                                    </x-common.table-dropdown>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-
-                            <td colspan="8"
-                                class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-
-                                Belum ada data berita.
-
-                            </td>
-
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
+        </x-common.component-card>
 
     </div>
-
-</div>
 
 @endsection

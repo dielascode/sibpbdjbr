@@ -17,6 +17,9 @@ class Category extends Model
 
     public function news()
     {
-        return $this->hasMany(News::class, 'id_category');
+        return $this->hasMany(
+            News::class,
+            'category_id'
+        );
     }
 }

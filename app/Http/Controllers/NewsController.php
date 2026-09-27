@@ -2,36 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\News;
+use App\Models\Category;
 use App\Models\NewsFile;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class NewsController extends Controller
 {
-    public function index(Request $request)
+    /*
+    |--------------------------------------------------------------------------
+    | INDEX
+    |--------------------------------------------------------------------------
+    */
+
+    public function index()
     {
-        $query = News::with(['category', 'user', 'files']);
-
-        // Search
-        if ($request->filled('search')) {
-            $search = $request->search;
-
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', '%' . $search . '%')
-                    ->orWhere('desc', 'like', '%' . $search . '%')
-                    ->orWhereHas('category', function ($category) use ($search) {
-                        $category->where('name', 'like', '%' . $search . '%');
-                    });
-            });
-        }
-
-        $news = $query->latest()->get();
+        $news = News::with([
+            'category',
+            'user',
+            'files'
+        ])->get();
 
         return view('admin.news.index', compact('news'));
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE
+    |--------------------------------------------------------------------------
+    */
 
     public function create()
     {
@@ -40,119 +43,274 @@ class NewsController extends Controller
         return view('admin.news.create', compact('categories'));
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | STORE
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
+            'category_id' => 'required|exists:categories,id',
             'title' => 'required|string|max:255',
-            'category_id' => 'required',
             'desc' => 'required|string',
+
             'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+        ], [
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'title.required' => 'Judul berita wajib diisi.',
+            'desc.required' => 'Deskripsi wajib diisi.',
+            'file.file' => 'File yang diupload tidak valid.',
+            'file.mimes' => 'Format file hanya JPG, JPEG, PNG, PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
-        $validated['user_id'] = 2;
 
-        $news = News::create($validated);
+        /*
+        |--------------------------------------------------------------------------
+        | Ambil User yang sedang login
+        |--------------------------------------------------------------------------
+        */
 
-        // Upload file berita jika ada
+        $userId = Auth::id();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Jika Auth::id() kosong, cari admin_logistik
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$userId) {
+
+            $user = User::where('role', 'admin_logistik')->first();
+
+            if ($user) {
+                $userId = $user->id;
+            }
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Jika user tidak ditemukan
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$userId) {
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'User belum tersedia. Silakan login terlebih dahulu.'
+                );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Simpan Data Berita
+        |--------------------------------------------------------------------------
+        */
+
+        $news = News::create([
+            'category_id' => $request->category_id,
+            'user_id' => $userId,
+            'title' => $request->title,
+            'desc' => $request->desc,
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Simpan File Berita
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->hasFile('file')) {
 
             $file = $request->file('file');
-            $fileName = time() . '_' . $file->getClientOriginalName();
 
-            $file->storeAs('news', $fileName, 'public');
+            $path = $file->store('news', 'public');
 
             NewsFile::create([
                 'news_id' => $news->id,
-                'file' => $fileName,
+                'file' => $path,
             ]);
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Redirect
+        |--------------------------------------------------------------------------
+        */
+
         return redirect()
             ->route('News.index')
-            ->with('success', 'Berita berhasil ditambahkan.');
+            ->with(
+                'success',
+                'Berita berhasil ditambahkan.'
+            );
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT
+    |--------------------------------------------------------------------------
+    */
 
     public function edit($id)
     {
-        $news = News::with('files')->findOrFail($id);
+        $news = News::with([
+            'category',
+            'files',
+            'user'
+        ])->findOrFail($id);
 
         $categories = Category::all();
 
-        return view('admin.news.edit', compact(
-            'news',
-            'categories'
-        ));
+        return view(
+            'admin.news.edit',
+            compact(
+                'news',
+                'categories'
+            )
+        );
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE
+    |--------------------------------------------------------------------------
+    */
 
     public function update(Request $request, $id)
     {
         $request->validate([
+            'category_id' => 'required|exists:categories,id',
             'title' => 'required|string|max:255',
-            'category_id' => 'required|exists:category,id',
             'desc' => 'required|string',
+
             'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+        ], [
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'title.required' => 'Judul berita wajib diisi.',
+            'desc.required' => 'Deskripsi wajib diisi.',
+            'file.file' => 'File yang diupload tidak valid.',
+            'file.mimes' => 'Format file hanya JPG, JPEG, PNG, PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Cari Berita
+        |--------------------------------------------------------------------------
+        */
 
         $news = News::findOrFail($id);
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Data Berita
+        |--------------------------------------------------------------------------
+        */
+
         $news->update([
+            'category_id' => $request->category_id,
             'title' => $request->title,
-            'category_id' => $request->id_category,
-            'desc' => $request->description,
+            'desc' => $request->desc,
         ]);
 
-        // Jika ada file baru
+
+        /*
+        |--------------------------------------------------------------------------
+        | Tambahkan File Baru
+        |
+        | File lama TIDAK dihapus
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->hasFile('file')) {
 
-            // Hapus file lama
-            foreach ($news->files as $oldFile) {
-
-                if ($oldFile->file) {
-                    Storage::disk('public')->delete(
-                        'news/' . $oldFile->file
-                    );
-                }
-
-                $oldFile->delete();
-            }
-
-            // Simpan file baru
             $file = $request->file('file');
-            $fileName = time() . '_' . $file->getClientOriginalName();
 
-            $file->storeAs('news', $fileName, 'public');
+            $path = $file->store('news', 'public');
 
             NewsFile::create([
-                'id_news' => $news->id,
-                'file' => $fileName,
+                'news_id' => $news->id,
+                'file' => $path,
             ]);
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Redirect
+        |--------------------------------------------------------------------------
+        */
+
         return redirect()
-            ->route('news.index')
-            ->with('success', 'Berita berhasil diperbarui.');
+            ->route('News.index')
+            ->with(
+                'success',
+                'Berita berhasil diperbarui.'
+            );
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DESTROY
+    |--------------------------------------------------------------------------
+    */
 
     public function destroy($id)
     {
         $news = News::with('files')->findOrFail($id);
 
-        // Hapus file berita
-        foreach ($news->files as $newsFile) {
 
-            if ($newsFile->file) {
-                Storage::disk('public')->delete(
-                    'news/' . $newsFile->file
-                );
+        /*
+        |--------------------------------------------------------------------------
+        | Hapus File
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($news->files as $file) {
+
+            if (
+                Storage::disk('public')
+                    ->exists($file->file)
+            ) {
+
+                Storage::disk('public')
+                    ->delete($file->file);
             }
 
-            $newsFile->delete();
+            $file->delete();
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Hapus Berita
+        |--------------------------------------------------------------------------
+        */
 
         $news->delete();
 
+
         return redirect()
-            ->route('news.index')
-            ->with('success', 'Berita berhasil dihapus.');
+            ->route('News.index')
+            ->with(
+                'success',
+                'Berita berhasil dihapus.'
+            );
     }
 }
