@@ -23,6 +23,7 @@ class PestanaController extends Controller
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('contact', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
                     ->orWhereHas('subdistrict', function ($q) use ($search) {
                         $q->where('name', 'like', "%{$search}%");
                     })
@@ -60,7 +61,7 @@ class PestanaController extends Controller
             'name'           => 'required|string|max:150',
             'address'        => 'required|string|max:500',
             'contact'        => 'required|string|max:20',
-            'desc'           => 'required|string',
+            'description'    => 'required|string',
             'status'         => 'required|string|max:30',
         ], [
             'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
@@ -68,7 +69,7 @@ class PestanaController extends Controller
             'name.required'           => 'Nama Pestana wajib diisi.',
             'address.required'        => 'Alamat wajib diisi.',
             'contact.required'        => 'Kontak wajib diisi.',
-            'desc.required'           => 'Deskripsi wajib diisi.',
+            'description.required'    => 'Deskripsi wajib diisi.',
             'status.required'         => 'Status wajib dipilih.',
         ]);
 
@@ -103,12 +104,12 @@ class PestanaController extends Controller
     {
         // Validasi input form edit
         $validated = $request->validate([
-            'subdistrict_id' => 'required|exists:subdistricts,id',
+            'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
             'name'           => 'required|string|max:150',
             'address'        => 'required|string|max:500',
             'contact'        => 'required|string|max:20',
-            'desc'           => 'required|string',
+            'description'    => 'required|string',
             'status'         => 'required|string|max:30',
         ], [
             'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
@@ -116,7 +117,7 @@ class PestanaController extends Controller
             'name.required'           => 'Nama Pestana wajib diisi.',
             'address.required'        => 'Alamat wajib diisi.',
             'contact.required'        => 'Kontak wajib diisi.',
-            'desc.required'           => 'Deskripsi wajib diisi.',
+            'description.required'    => 'Deskripsi wajib diisi.',
             'status.required'         => 'Status wajib dipilih.',
         ]);
 

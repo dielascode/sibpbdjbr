@@ -14,7 +14,7 @@ class Pestana extends Model
         'name',
         'address',
         'contact',
-        'desc',
+        'description',
         'status',
     ];
 

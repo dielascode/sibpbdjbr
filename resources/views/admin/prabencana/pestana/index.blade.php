@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Destana" />
+    <x-common.page-breadcrumb pageTitle="Data Pestana" />
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
@@ -145,13 +145,13 @@
                                                 </button>
                                             </x-slot>
                                             <x-slot name="content">
-                                                <a href="{{ route('destana.edit', $item->id) }}" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                <a href="{{ route('pestana.edit', $item->id) }}" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                     Edit
                                                 </a>
-                                                <form action="{{ route('destana.destroy', $item->id) }}" method="POST">
+                                                <form action="{{ route('pestana.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data destana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data pestana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                         Delete
                                                     </button>
                                                 </form>
