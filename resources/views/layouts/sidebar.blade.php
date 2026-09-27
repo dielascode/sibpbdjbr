@@ -18,14 +18,20 @@
             const currentPath = '{{ $currentPath }}';
 
             @foreach ($menuGroups as $groupIndex => $menuGroup)
-                @foreach ($menuGroup['items'] as $itemIndex => $item)
-                    @if (isset($item['subItems']))
-                        // Check if any submenu item matches current path
-                        @foreach ($item['subItems'] as $subItem)
-                            if (currentPath === '{{ ltrim($subItem['path'], '/') }}' ||
-                                window.location.pathname === '{{ $subItem['path'] }}') {
-                                this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
-                            } @endforeach
+    @foreach ($menuGroup['items'] as $itemIndex => $item)
+        @if (isset($item['subItems']))
+
+            @foreach ($item['subItems'] as $subIndex => $subItem)
+
+                @if (isset($subItem['path']))
+                    if (
+                        currentPath === '{{ ltrim($subItem['path'], '/') }}' ||
+                        window.location.pathname === '{{ $subItem['path'] }}'
+                    ) {
+                        this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+                    }
+                @endif @endforeach
+
             @endif
             @endforeach
             @endforeach
@@ -164,35 +170,75 @@
                                         <div x-show="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)"
                                             x-collapse>
                                             <ul class="mt-2 space-y-1 ltr:ml-9 rtl:mr-9">
-                                                @foreach ($item['subItems'] as $subItem)
+
+                                                @foreach ($item['subItems'] as $subIndex => $subItem)
+
                                                     <li>
-                                                        <a href="{{ $subItem['path'] }}" class="menu-dropdown-item"
-                                                            :class="isActive('{{ $subItem['path'] }}') ?
-                                                                'menu-dropdown-item-active' :
-                                                                'menu-dropdown-item-inactive'">
-                                                            {{ __($subItem['name']) }}
-                                                            <span
-                                                                class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
-                                                                @if (!empty($subItem['new']))
-                                                                    <span
-                                                                        :class="isActive('{{ $subItem['path'] }}') ?
-                                                                            'menu-dropdown-badge menu-dropdown-badge-active' :
-                                                                            'menu-dropdown-badge menu-dropdown-badge-inactive'">
-                                                                        {{ __('new') }}
+
+                                                        @if (isset($subItem['subItems']))
+
+                                                            {{-- Nested submenu --}}
+                                                            <div x-data="{ open: false }">
+
+                                                                <button type="button" @click="open = !open"
+                                                                    class="menu-dropdown-item w-full">
+
+                                                                    <span>
+                                                                        {{ __($subItem['name']) }}
                                                                     </span>
-                                                                @endif
-                                                                @if (!empty($subItem['pro']))
-                                                                    <span
-                                                                        :class="isActive('{{ $subItem['path'] }}') ?
-                                                                            'menu-dropdown-badge-pro menu-dropdown-badge-pro-active' :
-                                                                            'menu-dropdown-badge-pro menu-dropdown-badge-pro-inactive'">
-                                                                        {{ __('pro') }}
-                                                                    </span>
-                                                                @endif
-                                                            </span>
-                                                        </a>
+
+                                                                    <svg class="ltr:ml-auto rtl:mr-auto w-4 h-4 transition-transform"
+                                                                        :class="{ 'rotate-180': open }"
+                                                                        viewBox="0 0 20 20" fill="currentColor">
+                                                                        <path fill-rule="evenodd"
+                                                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                                            clip-rule="evenodd" />
+                                                                    </svg>
+
+                                                                </button>
+
+
+                                                                {{-- Level 2 --}}
+                                                                <div x-show="open" x-collapse>
+                                                                    <ul class="mt-1 space-y-1 ltr:ml-4 rtl:mr-4">
+
+                                                                        @foreach ($subItem['subItems'] as $child)
+
+                                                                            <li>
+
+                                                                                <a href="{{ $child['path'] }}"
+                                                                                    class="menu-dropdown-item"
+                                                                                    :class="isActive('{{ $child['path'] }}') ?
+                                                                                        'menu-dropdown-item-active' :
+                                                                                        'menu-dropdown-item-inactive'">
+                                                                                    {{ __($child['name']) }}
+                                                                                </a>
+
+                                                                            </li>
+
+                                                                        @endforeach
+
+                                                                    </ul>
+                                                                </div>
+
+                                                            </div>
+                                                        @else
+                                                            {{-- Menu biasa --}}
+                                                            <a href="{{ $subItem['path'] }}" class="menu-dropdown-item"
+                                                                :class="isActive('{{ $subItem['path'] }}') ?
+                                                                    'menu-dropdown-item-active' :
+                                                                    'menu-dropdown-item-inactive'">
+
+                                                                {{ __($subItem['name']) }}
+
+                                                            </a>
+
+                                                        @endif
+
                                                     </li>
+
                                                 @endforeach
+
                                             </ul>
                                         </div>
                                     @else

@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\EducationController;
+use App\Http\Controllers\IncidentReportController;
+use App\Http\Controllers\SourceController;
 use App\Http\Controllers\SpabController;
+use App\Http\Controllers\StorageController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
@@ -48,7 +51,13 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('events', TypeOfEventController::class)->except(['show']);
     Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
+<<<<<<< HEAD
     Route::resource('items', ItemController::class)->except(['show']);
+=======
+    Route::resource('incident_reports', IncidentReportController::class);
+    Route::resource('sources', SourceController::class);
+    Route::resource('storages', StorageController::class);
+>>>>>>> f799f27a59a09d3f569cc76f09413a70fdf543fe
 });
 
 // Locale Switch Route
