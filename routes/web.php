@@ -2,9 +2,7 @@
 
 use App\Http\Controllers\AuthLoginController;
 use App\Http\Controllers\CallCenterController;
-use App\Http\Controllers\DisasterReportController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\LogisticController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserController as ControllersUserController;
@@ -35,8 +33,6 @@ Route::middleware(['auth', 'role:admin_gudang'])->prefix('admingudang')->group(f
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
-    Route::resource('logistik', LogisticController::class)->except(['show']);
-    Route::resource('reports', DisasterReportController::class);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
     Route::resource('pestana', PestanaController::class)->except(['show']);

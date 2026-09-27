@@ -18,17 +18,17 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'admin@gmail.com',
-        //     'password' => 'admin123',
-        //     'role' => 'admin_logistik'
-        // ]);
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'admin@gmail.com',
+            'password' => 'admin123',
+            'role' => 'admin_logistik'
+        ]);
 
         $this->call([
             SubDistrictSeeder::class,
             VillageSeeder::class,
-            DisasterSeeder::class,
+            // DisasterSeeder::class,
         ]);
     }
 }
