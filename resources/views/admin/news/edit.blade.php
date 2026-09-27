@@ -2,131 +2,234 @@
 
 @section('content')
 
-<x-common.page-breadcrumb pageTitle="Edit Berita" />
+    <x-common.page-breadcrumb pageTitle="Edit Berita" />
 
-<x-common.component-card title="Edit Berita">
+    <x-common.component-card title="Edit Berita">
 
-    <form action="{{ route('news.update', $news->id) }}"
-        method="POST"
-        enctype="multipart/form-data">
+        <form
+            action="{{ route('News.update', $news->id) }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
 
-        @csrf
-        @method('PUT')
+            @csrf
+            @method('PUT')
 
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            {{-- Judul --}}
-            <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Judul Berita
-                </label>
+                {{-- Judul --}}
+                <div>
 
-                <input type="text"
-                    name="title"
-                    value="{{ old('title', $news->title) }}"
-                    required
-                    maxlength="255"
-                    placeholder="Masukkan judul berita"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Judul Berita
+                    </label>
 
-                @error('title')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+                    <input
+                        type="text"
+                        name="title"
+                        value="{{ old('title', $news->title) }}"
+                        required
+                        maxlength="255"
+                        placeholder="Masukkan judul berita"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    >
 
-            {{-- Kategori --}}
-            <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Kategori Berita
-                </label>
+                    @error('title')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-                <select name="id_category"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                </div>
 
-                    <option value="">Pilih Kategori Berita</option>
 
-                    @foreach ($categories as $category)
+                {{-- Kategori --}}
+                <div>
 
-                        <option value="{{ $category->id }}"
-                            {{ old('id_category', $news->id_category) == $category->id ? 'selected' : '' }}>
-                            {{ $category->name }}
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Kategori Berita
+                    </label>
+
+                    <select
+                        name="category_id"
+                        required
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    >
+
+                        <option value="">
+                            Pilih Kategori Berita
                         </option>
 
-                    @endforeach
+                        @foreach ($categories as $category)
 
-                </select>
+                            <option
+                                value="{{ $category->id }}"
+                                {{ old('category_id', $news->category_id) == $category->id ? 'selected' : '' }}
+                            >
+                                {{ $category->name }}
+                            </option>
 
-                @error('id_category')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+                        @endforeach
 
-            {{-- Deskripsi --}}
-            <div class="md:col-span-2">
+                    </select>
 
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Deskripsi Berita
-                </label>
+                    @error('category_id')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-                <textarea name="description"
-                    required
-                    rows="5"
-                    placeholder="Masukkan deskripsi berita"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">{{ old('description', $news->description) }}</textarea>
+                </div>
 
-                @error('description')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
 
-            </div>
+                {{-- Deskripsi --}}
+                <div class="md:col-span-2">
 
-            {{-- File --}}
-            <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Deskripsi Berita
+                    </label>
 
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    File Berita
-                </label>
+                    <textarea
+                        name="desc"
+                        required
+                        rows="5"
+                        placeholder="Masukkan deskripsi berita"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    >{{ old('desc', $news->desc) }}</textarea>
 
-                <input type="file"
-                    name="file"
-                    accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    @error('desc')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-                @if ($news->files->count() > 0)
+                </div>
 
-                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                        File saat ini:
-                        {{ $news->files->first()->file }}
+
+                {{-- File Baru --}}
+                <div class="md:col-span-2">
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        File Berita
+                    </label>
+
+                    <input
+                        type="file"
+                        name="file"
+                        accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    >
+
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Pilih file jika ingin menambahkan file baru. File lama tetap tersimpan.
                     </p>
+
+                    @error('file')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+            </div>
+
+
+            {{-- File Lama --}}
+            <div class="mt-6">
+
+                <label class="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    File yang Sudah Tersimpan
+                </label>
+
+                @if ($news->files && $news->files->count() > 0)
+
+                    <div class="space-y-3">
+
+                        @foreach ($news->files as $file)
+
+                            @php
+                                $extension = strtolower(
+                                    pathinfo($file->file, PATHINFO_EXTENSION)
+                                );
+                            @endphp
+
+                            <div class="flex items-center gap-4 rounded-lg border border-gray-300 p-3 dark:border-gray-700">
+
+                                {{-- Jika gambar --}}
+                                @if (in_array($extension, ['jpg', 'jpeg', 'png']))
+
+                                    <img
+                                        src="{{ asset('storage/' . $file->file) }}"
+                                        alt="{{ basename($file->file) }}"
+                                        class="h-16 w-16 rounded-lg object-cover"
+                                    >
+
+                                @else
+
+                                    {{-- Jika PDF/DOC --}}
+                                    <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-gray-200 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                        {{ strtoupper($extension) }}
+                                    </div>
+
+                                @endif
+
+
+                                {{-- Nama File --}}
+                                <div>
+
+                                    <p class="text-sm font-medium text-gray-800 dark:text-white">
+                                        {{ basename($file->file) }}
+                                    </p>
+
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                                        File tersimpan
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        @endforeach
+
+                    </div>
+
+                @else
+
+                    <div class="rounded-lg border border-gray-300 p-4 dark:border-gray-700">
+
+                        <p class="text-sm text-gray-500">
+                            Belum ada file yang tersimpan.
+                        </p>
+
+                    </div>
 
                 @endif
 
-                @error('file')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
+            </div>
+
+
+            {{-- Button --}}
+            <div class="flex justify-end gap-3 mt-6">
+
+                <a
+                    href="{{ route('News.index') }}"
+                    class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+                >
+                    Batal
+                </a>
+
+                <button
+                    type="submit"
+                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+                >
+                    Update
+                </button>
 
             </div>
 
-        </div>
+        </form>
 
-        {{-- Button --}}
-        <div class="flex justify-end gap-3 mt-6">
-
-            <a href="{{ route('News.index') }}"
-                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
-                Batal
-            </a>
-
-            <button type="submit"
-                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                Update
-            </button>
-
-        </div>
-
-    </form>
-
-</x-common.component-card>
+    </x-common.component-card>
 
 @endsection

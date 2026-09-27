@@ -16,21 +16,9 @@ class MenuHelper
                 'path' => '/',
             ],
 
-            // [
-            //     'icon' => 'building',
-            //     'name' => 'Profil BPBD',
-            //     'subItems' => [
-            //         [
-            //             'name' => 'Profil Instansi',
-            //             'path' => '/profil',
-            //         ],
-            //         [
-            //             'name' => 'Struktur Organisasi',
-            //             'path' => '/struktur-organisasi',
-            //         ],
-            //     ],
-            // ],
-
+            // ==========================================
+            // PRABENCANA
+            // ==========================================
             [
                 'icon' => 'shield',
                 'name' => 'Prabencana',
@@ -49,36 +37,83 @@ class MenuHelper
                     ],
                     [
                         'name' => 'SPAB',
-                        'path' => route('spab.index')
+                        'path' => route('spab.index'),
                     ],
                 ],
             ],
 
+            // ==========================================
+            // PUSDALOPS
+            // ==========================================
             [
                 'icon' => 'alert',
                 'name' => 'Pusdalops',
                 'subItems' => [
                     [
-                        'name' => 'Laporan Masuk',
-                        'path' => route('events.index'),
+                        'name' => 'Kejadian',
+                        'path' => route('incident_reports.index'),
+                    ],
+
+                    [
+                        'name' => 'Master Data',
+                        'subItems' => [
+                            [
+                                'name' => 'Jenis Event',
+                                'path' => route('events.index'),
+                            ],
+                            [
+                                'name' => 'Jenis Kejadian',
+                                'path' => route('incidents.index'),
+
+                            ],
+                            [
+                                'name' => 'Jenis Lokasi',
+                                'path' => route('spots.index'),
+
+                            ],
+                            [
+                                'name' => 'Status Kejadian',
+                                // 'path' => route('incident_statuses.index'),
+                                'path' => '/',
+
+                            ],
+                        ],
                     ],
                 ],
             ],
 
+            // ==========================================
+            // GUDANG
+            // ==========================================
             [
                 'icon' => 'box',
                 'name' => 'Gudang',
                 'subItems' => [
                     [
-                        'name' => 'Logistik',
-                        'path' => route('dashboard'),
+                        'name' => 'Stok Barang',
+                        'path' => '/',
+                        // 'path' => route('stock.index'),
+                    ],
+                    [
+                        'name' => 'Penerimaan Barang',
+                        // 'path' => route('receipts.index'),
+                        'path' => '/',
+                    ],
+                    [
+                        'name' => 'Pengeluaran Barang',
+                        // 'path' => route('expenses.index'),
+                        'path' => '/',
                     ],
                     [
                         'name' => 'Peralatan',
                         'path' => route('tools.index'),
-                    ]
+                    ],
                 ],
             ],
+
+            // ==========================================
+            // OTHERS
+            // ==========================================
             [
                 'icon' => 'others',
                 'name' => 'Others',
@@ -94,35 +129,15 @@ class MenuHelper
                     [
                         'name' => 'Call Center',
                         'path' => route('call_centers.index'),
-                    ]
+                    ],
                 ],
             ],
-
-
-            // [
-            //     'icon' => 'report',
-            //     'name' => 'Laporan',
-            //     'subItems' => [
-            //         [
-            //             'name' => 'Rekap Kejadian',
-            //             'path' => '/laporan/kejadian',
-            //         ],
-            //         [
-            //             'name' => 'Rekap Logistik',
-            //             'path' => '/laporan/logistik',
-            //         ],
-            //         [
-            //             'name' => 'Laporan Tahunan',
-            //             'path' => '/laporan/tahunan',
-            //         ],
-            //     ],
-            // ],
-
         ];
     }
 
+
     /**
-     * Menu lainnya
+     * Menu Pengaturan
      */
     public static function getOthersItems()
     {
@@ -144,6 +159,7 @@ class MenuHelper
         ];
     }
 
+
     /**
      * Semua grup menu
      */
@@ -161,6 +177,7 @@ class MenuHelper
         ];
     }
 
+
     /**
      * Cek apakah menu sedang aktif
      */
@@ -168,6 +185,7 @@ class MenuHelper
     {
         return request()->is(ltrim($path, '/'));
     }
+
 
     /**
      * Icon SVG
@@ -195,7 +213,7 @@ class MenuHelper
                 </svg>
             ',
 
-            // Profil / User
+            // User
             'user-profile' => '
                 <svg width="24" height="24" viewBox="0 0 24 24"
                     fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -204,82 +222,96 @@ class MenuHelper
                         fill="currentColor"/>
                     <path
                         d="M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12Z"
-                        stroke="currentColor" stroke-width="1.5"/>
+                        stroke="currentColor"
+                        stroke-width="1.5"/>
                 </svg>
             ',
 
-            // Gedung / Instansi
-            'building' => '
-                <svg width="24" height="24" viewBox="0 0 24 24"
-                    fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M4 21V4C4 3.44772 4.44772 3 5 3H15C15.5523 3 16 3.44772 16 4V21"
-                        stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M16 8H19C19.5523 8 20 8.44772 20 9V21"
-                        stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M8 7H12M8 11H12M8 15H12M8 19H12"
-                        stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round"/>
-                    <path d="M2 21H22"
-                        stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round"/>
-                </svg>
-            ',
-
-            // Shield / Prabencana
+            // Prabencana
             'shield' => '
                 <svg width="24" height="24" viewBox="0 0 24 24"
                     fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 3L19 6V11.5C19 16.5 15.8 19.7 12 21C8.2 19.7 5 16.5 5 11.5V6L12 3Z"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M12 3L19 6V11.5C19 16.5 15.8 19.7 12 21C8.2 19.7 5 16.5 5 11.5V6L12 3Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linejoin="round"/>
-                    <path d="M9 12L11 14L15 10"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M9 12L11 14L15 10"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linecap="round"
                         stroke-linejoin="round"/>
                 </svg>
             ',
 
-            // Alert / Pusdalops
+            // Pusdalops
             'alert' => '
                 <svg width="24" height="24" viewBox="0 0 24 24"
                     fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 3L21 19H3L12 3Z"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M12 3L21 19H3L12 3Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linejoin="round"/>
-                    <path d="M12 9V13"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M12 9V13"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linecap="round"/>
-                    <path d="M12 16H12.01"
-                        stroke="currentColor" stroke-width="2"
+                    <path
+                        d="M12 16H12.01"
+                        stroke="currentColor"
+                        stroke-width="2"
                         stroke-linecap="round"/>
                 </svg>
             ',
 
-            // Box / Logistik
+            // Gudang
             'box' => '
                 <svg width="24" height="24" viewBox="0 0 24 24"
                     fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linejoin="round"/>
-                    <path d="M4 7L12 11L20 7M12 11V21"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M4 7L12 11L20 7M12 11V21"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linejoin="round"/>
                 </svg>
             ',
 
-            // Report / Laporan
+            // Report
             'report' => '
                 <svg width="24" height="24" viewBox="0 0 24 24"
                     fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M6 3H15L19 7V21H6C5.44772 21 5 20.5523 5 20V4C5 3.44772 5.44772 3 6 3Z"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M6 3H15L19 7V21H6C5.44772 21 5 20.5523 5 20V4C5 3.44772 5.44772 3 6 3Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linejoin="round"/>
-                    <path d="M14 3V8H19"
-                        stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M8 12H16M8 16H16"
-                        stroke="currentColor" stroke-width="1.5"
+                    <path
+                        d="M14 3V8H19"
+                        stroke="currentColor"
+                        stroke-width="1.5"/>
+                    <path
+                        d="M8 12H16M8 16H16"
+                        stroke="currentColor"
+                        stroke-width="1.5"
                         stroke-linecap="round"/>
+                </svg>
+            ',
+
+            // Others
+            'others' => '
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12 3L14.78 8.63L21 9.54L16.5 13.92L17.56 20.1L12 17.17L6.44 20.1L7.5 13.92L3 9.54L9.22 8.63L12 3Z"
+                        fill="currentColor"/>
                 </svg>
             ',
         ];
@@ -287,7 +319,8 @@ class MenuHelper
         return $icons[$iconName] ?? '
             <svg width="24" height="24" viewBox="0 0 24 24"
                 fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                <path
+                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
                     fill="currentColor"/>
             </svg>
         ';

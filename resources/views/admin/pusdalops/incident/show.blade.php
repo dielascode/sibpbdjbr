@@ -1,0 +1,562 @@
+@extends('layouts.app')
+@section('content')
+    <x-common.page-breadcrumb pageTitle="Detail Kejadian" />
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">
+                Detail Kejadian
+            </h1>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Informasi lengkap mengenai kejadian dan dampaknya.
+            </p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{{ route('incident_reports.index') }}"
+                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
+                Kembali
+            </a>
+            <a href="{{ route('incident_reports.edit', $incident->id) }}"
+                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
+                Edit
+            </a>
+        </div>
+    </div>
+    <x-common.component-card title="Informasi Kejadian">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Tanggal Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ \Carbon\Carbon::parse($incident->date)->format('d F Y') }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Jenis Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->event?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Jenis Insiden
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->incident?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Lokasi Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->spot?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Status
+                </p>
+                <div class="mt-1">
+                    @if ($incident->status?->name)
+                        <span
+                            class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
+                            {{ $incident->status->name }}
+                        </span>
+                    @else
+                        <span class="text-gray-400">-</span>
+                    @endif
+                </div>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Dicatat Oleh
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->user?->name ?? '-' }}
+                </p>
+            </div>
+        </div>
+    </x-common.component-card>
+    <div class="mt-6">
+        <x-common.component-card title="Lokasi Kejadian">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Kecamatan
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->subdistrict?->name ?? '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Desa
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->village?->name ?? '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Dusun
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->hamlet ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Jalan
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->street ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        RT
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->rt ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        RW
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->rw ?: '-' }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Latitude
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->latitude }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Longitude
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->longitude }}
+                    </p>
+                </div>
+            </div>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Titik Lokasi">
+            <div id="map" class="h-[400px] w-full rounded-lg border border-gray-300 dark:border-gray-700"></div>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Deskripsi Kejadian">
+            <p class="whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">
+                {{ $incident->desc ?: 'Tidak ada deskripsi.' }}
+            </p>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Dampak Rumah">
+            @if ($incident->houseImpact)
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Ringan
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+                            {{ $incident->houseImpact->light_damaged }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Sedang
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+                            {{ $incident->houseImpact->medium_damaged }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Berat
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+                            {{ $incident->houseImpact->heavy_damaged }}
+                        </p>
+                    </div>
+                </div>
+                @if ($incident->houseImpact->desc)
+                    <div class="mt-5">
+                        <p class="text-sm text-gray-500">
+                            Keterangan
+                        </p>
+                        <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                            {{ $incident->houseImpact->desc }}
+                        </p>
+                    </div>
+                @endif
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak rumah.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Dampak Penduduk">
+            @if ($incident->populationImpact)
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <div>
+                        <p class="text-sm text-gray-500">KK Terdampak</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->affected_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Terdampak</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->affected_people }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Lansia</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->elderly }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Balita</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->toddler }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Ibu Hamil</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->pregnant }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Berisiko</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->risk_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Mengungsi</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->evacuated_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Mengungsi</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->evacuated_people }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Tertangani</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->handled_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Tertangani</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->handled_people }}
+                        </p>
+                    </div>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak penduduk.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Data Korban">
+            @if ($incident->victim)
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Luka-luka
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
+                            {{ $incident->victim->wound }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Meninggal
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
+                            {{ $incident->victim->died }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Hilang
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
+                            {{ $incident->victim->missing }}
+                        </p>
+                    </div>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data korban.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Dampak Infrastruktur">
+            @if ($incident->infrastructureImpacts->count())
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Infrastruktur
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Jumlah
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Luas
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Ringan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Sedang
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Berat
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Keterangan
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($incident->infrastructureImpacts as $impact)
+                                <tr class="border-b border-gray-100 dark:border-gray-800">
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->infrastructure?->name ?? '-' }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->qty }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->wide }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->light_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->medium_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->heavy_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->desc ?? '-' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak infrastruktur.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Dampak Lainnya">
+            @if ($incident->otherImpacts->count())
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Nama
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Satuan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Jumlah
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Ringan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Sedang
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Berat
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Luas
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Keterangan
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($incident->otherImpacts as $impact)
+                                <tr class="border-b border-gray-100 dark:border-gray-800">
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->name }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->unit }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->qty }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->light_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->medium_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->heavy_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->wide }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->desc ?? '-' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak lainnya.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Dokumen Kejadian">
+            @if ($incident->incidentDocs->count())
+                <div class="space-y-3">
+                    @foreach ($incident->incidentDocs as $doc)
+                        <div
+                            class="flex items-center justify-between rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-white">
+                                    {{ basename($doc->file_path) }}
+                                </p>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Diunggah oleh:
+                                    {{ $doc->user?->name ?? '-' }}
+                                </p>
+                            </div>
+                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank"
+                                class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
+                                Lihat
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada dokumen.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Riwayat Penanganan">
+            @if ($incident->handlingHistories->count())
+                <div class="space-y-5">
+                    @foreach ($incident->handlingHistories->sortByDesc('date') as $history)
+                        <div class="border-l-2 border-brand-500 pl-5">
+                            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                <p class="font-medium text-gray-800 dark:text-white">
+                                    {{ $history->action }}
+                                </p>
+                                <span class="text-sm text-gray-500">
+                                    {{ \Carbon\Carbon::parse($history->date)->format('d F Y') }}
+                                </span>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Status:
+                                <span class="font-medium">
+                                    {{ $history->status?->name ?? '-' }}
+                                </span>
+                            </p>
+                            <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                                {{ $history->desc ?: '-' }}
+                            </p>
+                            <p class="mt-2 text-xs text-gray-400">
+                                Dicatat oleh:
+                                {{ $history->user?->name ?? '-' }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada riwayat penanganan.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    @push('styles')
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    @endpush
+    @push('scripts')
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const latitude = {{ $incident->latitude ?? 'null' }};
+                const longitude = {{ $incident->longitude ?? 'null' }};
+                if (latitude === null || longitude === null) {
+                    return;
+                }
+                const map = L.map('map').setView(
+                    [latitude, longitude],
+                    15
+                );
+                L.tileLayer(
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }
+                ).addTo(map);
+                L.marker([
+                        latitude,
+                        longitude
+                    ])
+                    .addTo(map)
+                    .bindPopup(`
+                        <strong>Lokasi Kejadian</strong><br>
+                        Latitude: ${latitude}<br>
+                        Longitude: ${longitude}
+                    `)
+                    .openPopup();
+            });
+        </script>
+    @endpush
+@endsection
