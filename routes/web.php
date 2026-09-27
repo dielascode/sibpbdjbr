@@ -51,13 +51,12 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('events', TypeOfEventController::class)->except(['show']);
     Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
-<<<<<<< HEAD
+
     Route::resource('items', ItemController::class)->except(['show']);
-=======
+
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
->>>>>>> f799f27a59a09d3f569cc76f09413a70fdf543fe
 });
 
 // Locale Switch Route
