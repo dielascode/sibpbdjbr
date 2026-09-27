@@ -60,7 +60,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Laporan Masuk',
-                        'path' => route('reports.index'),
+                        'path' => route('events.index'),
                     ],
                 ],
             ],
@@ -71,7 +71,7 @@ class MenuHelper
                 'subItems' => [
                     [
                         'name' => 'Logistik',
-                        'path' => route('logistik.index'),
+                        'path' => route('events.index'),
                     ],
                     [
                         'name' => 'Peralatan',

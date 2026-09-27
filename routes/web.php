@@ -14,7 +14,7 @@ use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\SpabController;
-
+use App\Http\Controllers\TypeOfEventController;
 
 // Route::get('/', function () {
 //     return view('admin.auth.login');
@@ -40,6 +40,9 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('call_centers', CallCenterController::class)->except(['show']);
     Route::resource('tools', ToolsController::class)->except(['show']);
 
+
+    //new
+    Route::resource('events', TypeOfEventController::class)->except(['show']);
 });
 
 // Locale Switch Route
