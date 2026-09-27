@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthLoginController extends Controller
 {
@@ -22,16 +23,22 @@ class AuthLoginController extends Controller
             return back()->with('error', 'Email tidak ditemukan.');
         }
 
-        if ($request->password !== $user->password) {
+        if (!Hash::check($request->password, $user->password)) {
             return back()->with('error', 'Password salah.');
         }
-        if ($user->role === 'admin_logistik') {
-            Auth::login($user);
+
+        Auth::login($user);
+
+        if ($user->role === 'admin_gudang') {
             return redirect()->route('logistik.index');
             // return "halo";
-        } else {
-            Auth::login($user);
-            return redirect()->back();
+        } elseif ($user->role === 'admin_pusdalop') {
+            return redirect()->route('');
+        } elseif ($user->role === 'admin_prabencana') {
+            return redirect()->route('');
+        } elseif ($user->role === 'superadmin') {
+            return redirect()->route('');
+            
         }
     }
 }

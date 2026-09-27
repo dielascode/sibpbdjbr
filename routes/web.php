@@ -18,20 +18,22 @@ use App\Http\Controllers\EducationController;
 use App\Http\Controllers\SpabController;
 
 
-// Route::get('/', function () {
-//     return view('admin.auth.login');
-// })->name('login');
+Route::get('/', function () {
+    return view('admin.auth.login');
+})->name('login');
 
-// Route::post('/loginproses', [AuthLoginController::class, 'login']);
+Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
-Route::prefix('adminlogistik')->group(function(){
-    // Route::resource('logistik', LogisticController::class)->except(['show']);
-    // Route::resource('user', User::class)->except(['show']);
-    // Route::get('/user/index', function () {
-    //     return view('admin.users.index', ['title' => 'Users']);
-    // })->name('admin.users.index');
+Route::middleware(['auth', 'role:admin_gudang'])->prefix('admingudang')->group(function(){
+     Route::resource('logistik', LogisticController::class)->except(['show']);
+     Route::resource('peralatan', ToolsController::class)->except(['show']);
+     Route::resource('user', User::class)->except(['show']);
+     Route::get('/user/index', function () {
+         return view('admin.users.index', ['title' => 'Users']);
+     })->name('admin.users.index');
 });
-Route::prefix('superadmin')->group(function(){
+
+Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->group(function(){
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('logistik', LogisticController::class)->except(['show']);
     Route::resource('reports', DisasterReportController::class);
@@ -43,7 +45,6 @@ Route::prefix('superadmin')->group(function(){
     Route::resource('edukasi', EducationController::class)->except(['show']);
     Route::resource('call_centers', CallCenterController::class)->except(['show']);
     Route::resource('tools', ToolsController::class)->except(['show']);
-
 });
 
 // Locale Switch Route
