@@ -15,6 +15,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\SpabController;
 use App\Http\Controllers\TypeOfEventController;
+use App\Http\Controllers\TypeOfIncidentController;
 
 // Route::get('/', function () {
 //     return view('admin.auth.login');
@@ -43,6 +44,7 @@ Route::prefix('superadmin')->group(function(){
 
     //new
     Route::resource('events', TypeOfEventController::class)->except(['show']);
+    Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
 });
 
 // Locale Switch Route

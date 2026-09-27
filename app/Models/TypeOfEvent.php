@@ -10,4 +10,9 @@ class TypeOfEvent extends Model
     use HasFactory;
     protected $table= 'type_of_events';
     protected $fillable = ['name'];
+
+    public function incidents()
+    {
+        return $this->hasMany(TypeOfIncident::class, 'event_id');
+    }
 }
