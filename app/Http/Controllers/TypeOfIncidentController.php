@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TypeOfEvent;
+use App\Models\TypeOfIncident;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-use App\Models\TypeOfIncident;
+use App\Models\TypeOfEvent;
 
 class TypeOfIncidentController extends Controller
 {
