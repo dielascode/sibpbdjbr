@@ -6,6 +6,7 @@ use App\Models\Disaster;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use UserSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,13 +17,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+      
         User::factory()->create([
             'name' => 'Test User',
-            'email' => 'admin@gmail.com',
-            'password' => 'admin123',
-            'role' => 'admin_logistik'
+            'email' => 'gudadmin@gmail.com',
+            'password' => 'gudangadmin123',
+            'role' => 'admin_gudang',
+        ]);
+
+         User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'pusdaladmin@gmail.com',
+            'password' => 'pusdaladmin123',
+            'role' => 'admin_pusdalop',
         ]);
 
         $this->call([

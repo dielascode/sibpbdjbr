@@ -7,55 +7,57 @@ use Illuminate\Http\Request;
 
 class SourceController extends Controller
 {
-    public function store(Request $request)
-    {
-        // Validasi input dari user
-        $validatedData = $request->validate([
-            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab',
-            // Validasi Regex: Hanya huruf, angka, dan spasi yang diizinkan
-            'description' => ['nullable', 'string', 'regex:/^[a-zA-Z0-9\s]+$/'],
-        ], [
-            'name.required' => 'Sumber barang wajib dipilih.',
-            'name.in' => 'Pilihan sumber barang tidak valid.',
-            'description.regex' => 'Keterangan tidak boleh mengandung karakter spesial atau simbol.'
-        ]);
-
-        // Simpan ke database
-        Source::create($validatedData);
-
-        // Kembalikan user ke halaman index
-        return redirect()->route('sources.index')->with('success', 'Data sumber barang berhasil ditambahkan!');
-    }
-// Menampilkan halaman utama (Tabel Data)
     public function index()
     {
-        // Mengambil semua data sumber barang dari terbaru
         $sources = Source::latest()->get(); 
         return view('admin.logistic.masterdata.sources_item.index', compact('sources'));
     }
 
-    // Menampilkan halaman form edit
+    public function create()
+    {
+        return view('admin.logistic.masterdata.sources_item.create');
+    }
+
+    public function store(Request $request)
+    {
+        // Menambahkan aturan 'unique:sources,name' untuk mencegah duplikat saat Create
+        $validatedData = $request->validate([
+            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab|unique:sources,name',
+        ], [
+            'name.required' => 'Sumber barang wajib dipilih.',
+            'name.in' => 'Pilihan sumber barang tidak valid.',
+            'name.unique' => 'Sumber barang ini sudah terdaftar di sistem. Tidak boleh ada data ganda.'
+        ]);
+
+        Source::create($validatedData);
+
+        return redirect()->route('sources.index')->with('success', 'Data sumber barang berhasil ditambahkan!');
+    }
+
     public function edit(Source $source)
     {
         return view('admin.logistic.masterdata.sources_item.edit', compact('source'));
     }
 
-    // Memproses perubahan data dari form edit
     public function update(Request $request, Source $source)
     {
-        // Validasi tetap sama ketatnya dengan proses Create
+        // Menambahkan aturan unique dengan pengecualian ID saat ini agar bisa di-update
         $validatedData = $request->validate([
-            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab',
-            'description' => ['nullable', 'string', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab|unique:sources,name,' . $source->id,
         ], [
             'name.required' => 'Sumber barang wajib dipilih.',
             'name.in' => 'Pilihan sumber barang tidak valid.',
-            'description.regex' => 'Keterangan tidak boleh mengandung karakter spesial atau simbol.'
+            'name.unique' => 'Sumber barang ini sudah terdaftar di sistem. Tidak boleh ada data ganda.'
         ]);
 
-        // Melakukan update data ke database
         $source->update($validatedData);
 
         return redirect()->route('sources.index')->with('success', 'Data sumber barang berhasil diperbarui!');
+    }
+
+    public function destroy(Source $source)
+    {
+        $source->delete();
+        return redirect()->route('sources.index')->with('success', 'Data sumber barang berhasil dihapus!');
     }
 }

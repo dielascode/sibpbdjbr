@@ -64,7 +64,27 @@
                                     <span class="bg-white p-2 text-gray-400 sm:px-5 sm:py-2 dark:bg-gray-900">Or</span>
                                 </div>
                             </div>
-                            <form>
+                            
+                            <!-- Penampil Error dari Controller -->
+                            @if(session('error'))
+                                <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+
+                            <!-- Penampil Error Validasi Kosong -->
+                            @if($errors->any())
+                                <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50">
+                                    <ul class="list-disc pl-5">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <form action="{{ url('/loginproses') }}" method="POST">
+                                @csrf
                                 <div class="space-y-5">
                                     <!-- Email -->
                                     <div>
@@ -81,6 +101,8 @@
                                         </label>
                                         <div x-data="{ showPassword: false }" class="relative">
                                             <input :type="showPassword ? 'text' : 'password'"
+                                                name="password"
+                                                id="password"
                                                 placeholder="Enter your password"
                                                 class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-11 pl-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
                                             <span @click="showPassword = !showPassword"
@@ -122,7 +144,7 @@
                                     </div>
                                     <!-- Button -->
                                     <div>
-                                        <button
+                                        <button type="submit"
                                             class="bg-brand-500 shadow-theme-xs hover:bg-brand-600 flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white transition">
                                             Sign In
                                         </button>

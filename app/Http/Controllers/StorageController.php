@@ -4,36 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Models\Storage;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Logistic\SourceController;
-use App\Http\Controllers\StorageController;
 
 class StorageController extends Controller
 {
-    // Menampilkan halaman tabel data Gudang
     public function index()
     {
         $storages = Storage::latest()->get();
         return view('admin.logistic.masterdata.storage.index', compact('storages'));
     }
 
-    // Menampilkan form tambah data
     public function create()
     {
         return view('admin.logistic.masterdata.storage.create');
     }
 
-    // Memproses penyimpanan data baru
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            // Hanya huruf, angka, dan spasi
-            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s]+$/'],
-            // Mengizinkan huruf, angka, spasi, titik, koma, dan strip untuk alamat
-            'location' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\,\.\-]+$/'],
+            // Aturan 'unique' dicabut, sehingga nama gudang boleh sama
+            'name' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'position' => ['nullable', 'string', 'max:50', 'regex:/^(?!.*\d{2})[a-zA-Z0-9\s\,\.\-]+$/'],
+            'desc' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\,\.\-]+$/'],
         ], [
             'name.required' => 'Nama Gudang wajib diisi.',
-            'name.regex' => 'Nama Gudang hanya boleh berisi huruf dan angka (tanpa simbol).',
-            'location.regex' => 'Lokasi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.'
+            'name.regex' => 'Nama Gudang hanya boleh berisi huruf dan angka.',
+            'name.max' => 'Nama Gudang maksimal 50 karakter.',
+            'position.regex' => 'Posisi hanya boleh menggunakan maksimal 1 digit angka (contoh: Lantai 5). Tidak boleh puluhan/ratusan.',
+            'position.max' => 'Posisi maksimal 50 karakter.',
+            'desc.regex' => 'Keterangan hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
+            'desc.max' => 'Keterangan maksimal 100 karakter.'
         ]);
 
         Storage::create($validatedData);
@@ -41,22 +40,26 @@ class StorageController extends Controller
         return redirect()->route('storages.index')->with('success', 'Data gudang berhasil ditambahkan!');
     }
 
-    // Menampilkan form edit data
     public function edit(Storage $storage)
     {
         return view('admin.logistic.masterdata.storage.edit', compact('storage'));
     }
 
-    // Memproses perubahan data
     public function update(Request $request, Storage $storage)
     {
         $validatedData = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s]+$/'],
-            'location' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\,\.\-]+$/'],
+            // Aturan 'unique' juga dicabut untuk proses update
+            'name' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'position' => ['nullable', 'string', 'max:50', 'regex:/^(?!.*\d{2})[a-zA-Z0-9\s\,\.\-]+$/'],
+            'desc' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\,\.\-]+$/'],
         ], [
             'name.required' => 'Nama Gudang wajib diisi.',
-            'name.regex' => 'Nama Gudang hanya boleh berisi huruf dan angka (tanpa simbol).',
-            'location.regex' => 'Lokasi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.'
+            'name.regex' => 'Nama Gudang hanya boleh berisi huruf dan angka.',
+            'name.max' => 'Nama Gudang maksimal 50 karakter.',
+            'position.regex' => 'Posisi hanya boleh menggunakan maksimal 1 digit angka (contoh: Lantai 5). Tidak boleh puluhan/ratusan.',
+            'position.max' => 'Posisi maksimal 50 karakter.',
+            'desc.regex' => 'Keterangan hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
+            'desc.max' => 'Keterangan maksimal 100 karakter.'
         ]);
 
         $storage->update($validatedData);
@@ -64,7 +67,6 @@ class StorageController extends Controller
         return redirect()->route('storages.index')->with('success', 'Data gudang berhasil diperbarui!');
     }
 
-    // Memproses penghapusan data
     public function destroy(Storage $storage)
     {
         $storage->delete();

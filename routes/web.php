@@ -17,6 +17,8 @@ use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\SpabController;
 use App\Http\Controllers\StorageController;
+use App\Http\Controllers\InfrastructureController;
+use App\Http\Controllers\IncidentStatusController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
@@ -24,11 +26,11 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryItemController;
 use App\Http\Controllers\UnitController;
 
-// Route::get('/', function () {
-//     return view('admin.auth.login');
-// })->name('login');
+Route::get('/', function () {
+    return view('pages.auth.signin', ['title' => 'Sign In']);
+})->name('login');
 
-// Route::post('/loginproses', [AuthLoginController::class, 'login']);
+Route::post('/loginproses', [AuthLoginController::class, 'login']);
 
 Route::prefix('adminlogistik')->group(function () {
     // Route::resource('logistik', LogisticController::class)->except(['show']);
@@ -53,6 +55,8 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('events', TypeOfEventController::class)->except(['show']);
     Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
+    Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
+    Route::resource('statuses', IncidentStatusController::class)->except(['show']);
 
     Route::resource('items', ItemController::class)->except(['show']);
     Route::resource('category_items', CategoryItemController::class)->except(['show']);
@@ -69,7 +73,7 @@ Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('local
 use App\Http\Controllers\DashboardController;
 
 // dashboard pages
-Route::get('/', function () {
+Route::get('/dashboard', function () {
     return view('pages.dashboard.ecommerce', ['title' => 'E-commerce Dashboard']);
 })->name('dashboard');
 
@@ -115,10 +119,6 @@ Route::get('/bar-chart', function () {
 
 
 // authentication pages
-Route::get('/signin', function () {
-    return view('pages.auth.signin', ['title' => 'Sign In']);
-})->name('signin');
-
 Route::get('/signup', function () {
     return view('pages.auth.signup', ['title' => 'Sign Up']);
 })->name('signup');
@@ -147,3 +147,21 @@ Route::get('/image', function () {
 Route::get('/videos', function () {
     return view('pages.ui-elements.videos', ['title' => 'Videos']);
 })->name('videos');
+
+
+// RUTE BYPASS LOGIN PUSDALOP SEMENTARA
+Route::get('/masuk-pusdalop', function () {
+    // Cari user dengan role admin_pusdalop
+    $user = \App\Models\User::where('role', 'admin_pusdalop')->first();
+    
+    if($user) {
+        // Paksa login
+        \Illuminate\Support\Facades\Auth::login($user);
+        
+        // Arahkan ke halaman dashboard pusdalop atau laporan
+        // (Pastikan nama rute ini sesuai dengan yang kamu pakai)
+        return redirect()->route('pusdalop.laporan.index'); 
+    }
+    
+    return "Akun admin_pusdalop belum ada di database.";
+});
