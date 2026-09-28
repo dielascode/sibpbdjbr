@@ -25,8 +25,14 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin_gudang',
         ]);
 
+         User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'pusdaladmin@gmail.com',
+            'password' => 'pusdaladmin123',
+            'role' => 'admin_pusdalop',
+        ]);
+
         $this->call([
-            UserSeeder::class,
             SubDistrictSeeder::class,
             VillageSeeder::class,
             // DisasterSeeder::class,

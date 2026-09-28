@@ -17,6 +17,8 @@ use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\SpabController;
 use App\Http\Controllers\StorageController;
+use App\Http\Controllers\InfrastructureController;
+use App\Http\Controllers\IncidentStatusController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
@@ -51,6 +53,8 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('events', TypeOfEventController::class)->except(['show']);
     Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
+    Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
+    Route::resource('statuses', IncidentStatusController::class)->except(['show']);
 
     Route::resource('items', ItemController::class)->except(['show']);
 
@@ -141,3 +145,19 @@ Route::get('/videos', function () {
 })->name('videos');
 
 
+// RUTE BYPASS LOGIN PUSDALOP SEMENTARA
+Route::get('/masuk-pusdalop', function () {
+    // Cari user dengan role admin_pusdalop
+    $user = \App\Models\User::where('role', 'admin_pusdalop')->first();
+    
+    if($user) {
+        // Paksa login
+        \Illuminate\Support\Facades\Auth::login($user);
+        
+        // Arahkan ke halaman dashboard pusdalop atau laporan
+        // (Pastikan nama rute ini sesuai dengan yang kamu pakai)
+        return redirect()->route('pusdalop.laporan.index'); 
+    }
+    
+    return "Akun admin_pusdalop belum ada di database.";
+});
