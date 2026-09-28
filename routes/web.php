@@ -21,6 +21,7 @@ use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\CategoryItemController;
 
 // Route::get('/', function () {
 //     return view('admin.auth.login');
@@ -53,6 +54,7 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
 
     Route::resource('items', ItemController::class)->except(['show']);
+    Route::resource('category_items', CategoryItemController::class)->except(['show']);
 
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('sources', SourceController::class);
