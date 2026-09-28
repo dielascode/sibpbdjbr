@@ -3,7 +3,7 @@
 @section('content')
 <div class="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 class="text-title-md2 font-bold text-black dark:text-white">Edit Data Gudang</h2>
+        <h2 class="text-title-md2 font-bold text-black dark:text-white">Edit Data Gudang & Rak</h2>
     </div>
 
     <div class="rounded-sm border border-stroke bg-white shadow-default p-6 max-w-2xl">
@@ -13,16 +13,19 @@
             
             <div class="mb-5">
                 <label class="mb-2 block text-sm font-medium text-black">Nama Gudang <span class="text-red-500">*</span></label>
-                <input type="text" name="name" value="{{ old('name', $storage->name) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600" required>
-                <p class="text-gray-500 text-xs mt-1">Hanya huruf dan angka, tanpa simbol.</p>
+                <!-- Ditambahkan maxlength="25" -->
+                <input type="text" name="name" value="{{ old('name', $storage->name) }}" maxlength="25" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600" required>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf dan angka, tanpa simbol (Maksimal 25 Karakter).</p>
                 @error('name')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="mb-5">
-                <label class="mb-2 block text-sm font-medium text-black">Posisi Gudang (Opsional)</label>
-                <input type="text" name="position" value="{{ old('position', $storage->position) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
+                <label class="mb-2 block text-sm font-medium text-black">Posisi / Nomor Rak (Opsional)</label>
+                <!-- Ditambahkan maxlength="25" -->
+                <input type="text" name="position" value="{{ old('position', $storage->position) }}" maxlength="25" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
+                <p class="text-red-500 text-xs mt-1">Posisi maksimal 1 digit angka (contoh: Rak 5) dan maksimal 25 Karakter.</p>
                 @error('position')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
@@ -30,7 +33,8 @@
 
             <div class="mb-6">
                 <label class="mb-2 block text-sm font-medium text-black">Keterangan / Deskripsi (Opsional)</label>
-                <input type="text" name="desc" value="{{ old('desc', $storage->desc) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
+                <!-- Ditambahkan maxlength="100" -->
+                <input type="text" name="desc" value="{{ old('desc', $storage->desc) }}" maxlength="100" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
                 @error('desc')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
