@@ -12,12 +12,11 @@
             @method('PUT')
             
             <div class="mb-6">
-                <label class="mb-2 block text-sm font-medium text-black">Pilih Sumber Barang <span class="text-red-500">*</span></label>
-                <select name="name" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600" required>
-                    <option value="BPBD Provinsi" {{ (old('name', $source->name) == 'BPBD Provinsi') ? 'selected' : '' }}>1. BPBD Provinsi</option>
-                    <option value="BNPB Pusat" {{ (old('name', $source->name) == 'BNPB Pusat') ? 'selected' : '' }}>2. BNPB Pusat</option>
-                    <option value="APBD Pemkab" {{ (old('name', $source->name) == 'APBD Pemkab') ? 'selected' : '' }}>3. APBD Pemkab</option>
-                </select>
+                <label class="mb-2 block text-sm font-medium text-black">Nama Sumber Barang <span class="text-red-500">*</span></label>
+                <!-- Mengubah Dropdown menjadi Input Text -->
+                <input type="text" name="name" value="{{ old('name', $source->name) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600" required>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf dan angka. Sistem akan otomatis menyesuaikan teks menjadi huruf kapital.</p>
+                
                 @error('name')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror

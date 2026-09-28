@@ -20,14 +20,18 @@ class SourceController extends Controller
 
     public function store(Request $request)
     {
-        // Menambahkan aturan 'unique:sources,name' untuk mencegah duplikat saat Create
+        // 1. Validasi: Wajib diisi, maksimal 100 huruf, anti simbol, dan tidak boleh duplikat
         $validatedData = $request->validate([
-            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab|unique:sources,name',
+            'name' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s]+$/', 'unique:sources,name'],
         ], [
-            'name.required' => 'Sumber barang wajib dipilih.',
-            'name.in' => 'Pilihan sumber barang tidak valid.',
-            'name.unique' => 'Sumber barang ini sudah terdaftar di sistem. Tidak boleh ada data ganda.'
+            'name.required' => 'Nama sumber barang wajib diisi.',
+            'name.unique' => 'Sumber barang ini sudah terdaftar. Hindari duplikasi data.',
+            'name.regex' => 'Sumber barang hanya boleh berisi huruf dan angka (tanpa simbol).',
+            'name.max' => 'Nama sumber maksimal 100 karakter.'
         ]);
+
+        // 2. Transformasi: Memaksa teks menjadi Huruf Kapital semua (Uppercase) untuk menghindari redudansi
+        $validatedData['name'] = strtoupper($validatedData['name']);
 
         Source::create($validatedData);
 
@@ -41,14 +45,18 @@ class SourceController extends Controller
 
     public function update(Request $request, Source $source)
     {
-        // Menambahkan aturan unique dengan pengecualian ID saat ini agar bisa di-update
+        // 1. Validasi untuk update dengan pengecualian ID yang sedang diedit
         $validatedData = $request->validate([
-            'name' => 'required|in:BPBD Provinsi,BNPB Pusat,APBD Pemkab|unique:sources,name,' . $source->id,
+            'name' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s]+$/', 'unique:sources,name,' . $source->id],
         ], [
-            'name.required' => 'Sumber barang wajib dipilih.',
-            'name.in' => 'Pilihan sumber barang tidak valid.',
-            'name.unique' => 'Sumber barang ini sudah terdaftar di sistem. Tidak boleh ada data ganda.'
+            'name.required' => 'Nama sumber barang wajib diisi.',
+            'name.unique' => 'Sumber barang ini sudah terdaftar. Hindari duplikasi data.',
+            'name.regex' => 'Sumber barang hanya boleh berisi huruf dan angka (tanpa simbol).',
+            'name.max' => 'Nama sumber maksimal 100 karakter.'
         ]);
+
+        // 2. Transformasi: Memaksa teks menjadi Huruf Kapital semua (Uppercase)
+        $validatedData['name'] = strtoupper($validatedData['name']);
 
         $source->update($validatedData);
 
