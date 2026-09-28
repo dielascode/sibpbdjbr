@@ -17,7 +17,7 @@ class ItemController extends Controller
         $items = Item::with(['category', 'unit'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('item_code', 'like', '%' . $request->search . '%');
+                    ->orWhere('item_code', 'like', '%' . $request->search . '%');
             })
             ->latest()
             ->paginate(10)
@@ -47,7 +47,7 @@ class ItemController extends Controller
         Item::create($validated);
 
         return redirect()
-            ->route('admin.logistic.masterdata.item.index')
+            ->route('items.index')
             ->with('success', 'Barang berhasil ditambahkan.');
     }
 
@@ -72,7 +72,7 @@ class ItemController extends Controller
         $item->update($validated);
 
         return redirect()
-            ->route('admin.logistic.masterdata.item.index')
+            ->route('items.index')
             ->with('success', 'Barang berhasil diperbarui.');
     }
 
@@ -84,7 +84,7 @@ class ItemController extends Controller
         $item->delete();
 
         return redirect()
-            ->route('admin.logistic.masterdata.item.index')
+            ->route('items.index')
             ->with('success', 'Barang berhasil dihapus.');
     }
 
