@@ -84,7 +84,9 @@ class CategoryItemController extends Controller
     private function validateCategoryItem(Request $request, $categoryItemId = null)
     {
         return $request->validate([
-            'name' => 'required|string|max:100|unique:category_items,name,' . $categoryItemId,
+            'name' => ['required', 'string', 'max:100', 'regex:/^[\pL\pN\s]+$/u', 'unique:category_items,name,' . $categoryItemId],
+        ], [
+            'name.regex' => 'Nama kategori hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
         ]);
     }
 }
