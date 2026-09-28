@@ -18,14 +18,6 @@
         <form action="{{ route('items.store') }}" method="POST" class="space-y-5">
             @csrf
 
-            <div>
-                <label for="item_code" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Kode Barang
-                </label>
-                <input type="text" name="item_code" id="item_code" value="{{ old('item_code') }}" maxlength="50"
-                    required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
-            </div>
 
             <div>
                 <label for="name" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -65,14 +57,6 @@
                 </select>
             </div>
 
-            <div class="flex items-center gap-2">
-                <input type="checkbox" name="is_active" id="is_active" value="1"
-                    @checked(old('is_active', true))
-                    class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-900" />
-                <label for="is_active" class="text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Aktif
-                </label>
-            </div>
 
             <div class="flex items-center gap-3 pt-2">
                 <button type="submit"

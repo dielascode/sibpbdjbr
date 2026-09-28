@@ -58,10 +58,11 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
     Route::resource('statuses', IncidentStatusController::class)->except(['show']);
 
-    Route::resource('items', ItemController::class)->except(['show']);
+    Route::resource('items', ItemController::class)->except(['show', 'destroy']);
+    Route::patch('items/{item}/toggle-status', [ItemController::class, 'toggleStatus'])->name('items.toggle-status');
     Route::resource('category_items', CategoryItemController::class)->except(['show']);
     Route::resource('units', UnitController::class)->except(['show']);
-    
+
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
@@ -153,15 +154,15 @@ Route::get('/videos', function () {
 Route::get('/masuk-pusdalop', function () {
     // Cari user dengan role admin_pusdalop
     $user = \App\Models\User::where('role', 'admin_pusdalop')->first();
-    
-    if($user) {
+
+    if ($user) {
         // Paksa login
         \Illuminate\Support\Facades\Auth::login($user);
-        
+
         // Arahkan ke halaman dashboard pusdalop atau laporan
         // (Pastikan nama rute ini sesuai dengan yang kamu pakai)
-        return redirect()->route('pusdalop.laporan.index'); 
+        return redirect()->route('pusdalop.laporan.index');
     }
-    
+
     return "Akun admin_pusdalop belum ada di database.";
 });

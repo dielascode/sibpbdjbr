@@ -24,6 +24,30 @@ class Item extends Model
     ];
 
     /**
+     * Isi kode barang otomatis saat data baru dibuat.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Item $item) {
+            if (empty($item->item_code)) {
+                $item->item_code = static::generateItemCode();
+            }
+        });
+    }
+
+    /**
+     * Buat kode barang: awalan BR + 6 digit angka acak, dicek agar tidak ada yang sama.
+     */
+    public static function generateItemCode(): string
+    {
+        do {
+            $code = 'BR' . str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        } while (static::where('item_code', $code)->exists());
+
+        return $code;
+    }
+
+    /**
      * Relasi ke kategori barang (tabel category_items).
      * Sesuaikan nama model CategoryItem jika model yang sudah ada
      * di project Anda memakai nama lain.

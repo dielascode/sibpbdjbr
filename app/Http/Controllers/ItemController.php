@@ -16,8 +16,10 @@ class ItemController extends Controller
     {
         $items = Item::with(['category', 'unit'])
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->search . '%')
+                $query->where(function ($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->search . '%')
                       ->orWhere('item_code', 'like', '%' . $request->search . '%');
+                });
             })
             ->latest()
             ->paginate(10)
@@ -39,10 +41,14 @@ class ItemController extends Controller
 
     /**
      * Simpan barang baru.
+     * Kode barang (BR + angka acak) dibuat otomatis oleh model Item,
+     * dan status langsung aktif.
      */
     public function store(Request $request)
     {
         $validated = $this->validateItem($request);
+
+        $validated['is_active'] = true;
 
         Item::create($validated);
 
@@ -63,11 +69,11 @@ class ItemController extends Controller
     }
 
     /**
-     * Update data barang.
+     * Update data barang (kode barang dan status tidak diubah lewat form ini).
      */
     public function update(Request $request, Item $item)
     {
-        $validated = $this->validateItem($request, $item->id);
+        $validated = $this->validateItem($request);
 
         $item->update($validated);
 
@@ -77,32 +83,28 @@ class ItemController extends Controller
     }
 
     /**
-     * Hapus barang.
+     * Aktifkan / nonaktifkan barang (pengganti hapus).
      */
-    public function destroy(Item $item)
+    public function toggleStatus(Item $item)
     {
-        $item->delete();
+        $item->update(['is_active' => ! $item->is_active]);
 
         return redirect()
             ->route('items.index')
-            ->with('success', 'Barang berhasil dihapus.');
+            ->with('success', $item->is_active
+                ? 'Barang berhasil diaktifkan.'
+                : 'Barang berhasil dinonaktifkan.');
     }
 
     /**
      * Validasi input form barang.
      */
-    private function validateItem(Request $request, $itemId = null)
+    private function validateItem(Request $request)
     {
-        // Checkbox yang tidak dicentang tidak dikirim browser,
-        // jadi kita paksa jadi false agar tetap konsisten.
-        $request->merge(['is_active' => $request->boolean('is_active')]);
-
         return $request->validate([
-            'item_code'   => 'required|string|max:50|unique:items,item_code,' . $itemId,
             'category_id' => 'required|exists:category_items,id',
             'unit_id'     => 'required|exists:units,id',
             'name'        => ['required', 'string', 'max:150', 'regex:/^[\pL\pN\s]+$/u'],
-            'is_active'   => 'boolean',
         ], [
             'name.regex' => 'Nama barang hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
         ]);
