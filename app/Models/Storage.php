@@ -9,5 +9,9 @@ class Storage extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'location', 'is_active'];
-}
+    protected $fillable = [
+        'name',
+        'position',
+        'desc'
+    ];
+} 

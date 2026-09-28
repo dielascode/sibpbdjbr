@@ -1,35 +1,46 @@
-<div class="container mx-auto mt-5">
-    <div class="max-w-2xl mx-auto bg-white p-6 rounded shadow-md">
-        <h2 class="text-xl font-bold mb-4">Edit Data Gudang</h2>
+@extends('layouts.app')
 
+@section('content')
+<div class="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="text-title-md2 font-bold text-black dark:text-white">Edit Data Gudang</h2>
+    </div>
+
+    <div class="rounded-sm border border-stroke bg-white shadow-default p-6 max-w-2xl">
         <form action="{{ route('storages.update', $storage->id) }}" method="POST">
             @csrf
             @method('PUT')
             
-            <div class="mb-4">
-                <label for="name" class="block font-medium text-gray-700">Nama Gudang <span class="text-red-500">*</span></label>
-                <input type="text" name="name" id="name" value="{{ old('name', $storage->name) }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm @error('name') border-red-500 @enderror" required>
-                <small class="text-gray-500">Hanya huruf dan angka (tanpa simbol).</small>
-                
+            <div class="mb-5">
+                <label class="mb-2 block text-sm font-medium text-black">Nama Gudang <span class="text-red-500">*</span></label>
+                <input type="text" name="name" value="{{ old('name', $storage->name) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600" required>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf dan angka, tanpa simbol.</p>
                 @error('name')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="mb-4">
-                <label for="location" class="block font-medium text-gray-700">Lokasi / Keterangan Alamat (Opsional)</label>
-                <input type="text" name="location" id="location" value="{{ old('location', $storage->location) }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm @error('location') border-red-500 @enderror">
-                <small class="text-gray-500">Boleh menggunakan huruf, angka, spasi, titik, koma, dan strip.</small>
-                
-                @error('location')
+            <div class="mb-5">
+                <label class="mb-2 block text-sm font-medium text-black">Posisi Gudang (Opsional)</label>
+                <input type="text" name="position" value="{{ old('position', $storage->position) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
+                @error('position')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="flex justify-end gap-2">
-                <a href="{{ route('storages.index') }}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Batal</a>
-                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Update Data</button>
+            <div class="mb-6">
+                <label class="mb-2 block text-sm font-medium text-black">Keterangan / Deskripsi (Opsional)</label>
+                <input type="text" name="desc" value="{{ old('desc', $storage->desc) }}" class="w-full rounded border border-stroke bg-transparent py-3 px-4 outline-none transition focus:border-blue-600 active:border-blue-600">
+                @error('desc')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <a href="{{ route('storages.index') }}" class="rounded-md border border-stroke py-2 px-6 font-medium text-black hover:shadow-1">Batal</a>
+                <button type="submit" class="rounded-md bg-blue-600 py-2 px-6 font-medium text-white hover:bg-blue-700">Update Data</button>
             </div>
         </form>
     </div>
 </div>
+@endsection
