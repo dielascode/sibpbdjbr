@@ -17,7 +17,7 @@ class ItemController extends Controller
         $items = Item::with(['category', 'unit'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->search . '%')
-                    ->orWhere('item_code', 'like', '%' . $request->search . '%');
+                      ->orWhere('item_code', 'like', '%' . $request->search . '%');
             })
             ->latest()
             ->paginate(10)
@@ -101,8 +101,10 @@ class ItemController extends Controller
             'item_code'   => 'required|string|max:50|unique:items,item_code,' . $itemId,
             'category_id' => 'required|exists:category_items,id',
             'unit_id'     => 'required|exists:units,id',
-            'name'        => 'required|string|max:150',
+            'name'        => ['required', 'string', 'max:150', 'regex:/^[\pL\pN\s]+$/u'],
             'is_active'   => 'boolean',
+        ], [
+            'name.regex' => 'Nama barang hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
         ]);
     }
 }

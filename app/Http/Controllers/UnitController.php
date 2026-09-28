@@ -84,7 +84,9 @@ class UnitController extends Controller
     private function validateUnit(Request $request, $unitId = null)
     {
         return $request->validate([
-            'name' => 'required|string|max:50|unique:units,name,' . $unitId,
+            'name' => ['required', 'string', 'max:50', 'regex:/^[\pL\pN\s]+$/u', 'unique:units,name,' . $unitId],
+        ], [
+            'name.regex' => 'Nama satuan hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
         ]);
     }
 }
