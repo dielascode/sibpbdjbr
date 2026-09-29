@@ -25,6 +25,8 @@ use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryItemController;
+use App\Http\Controllers\ExpenseHistoryController;
+use App\Http\Controllers\ExpenseHistoryDetailController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\InfrastructureImpactController;
@@ -92,7 +94,14 @@ Route::prefix('superadmin')->group(function () {
     Route::get('/stocks/{id}', [BatchStockController::class, 'show'])
         ->name('stocks.show');
 
+    Route::resource('expenses', ExpenseHistoryController::class)
+        ->except(['destroy']);
 
+    Route::resource('expenses.details', ExpenseHistoryDetailController::class)
+        ->only([
+            'create',
+            'store',
+        ]);
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');

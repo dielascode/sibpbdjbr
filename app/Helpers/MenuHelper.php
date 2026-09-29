@@ -101,8 +101,8 @@ class MenuHelper
                     ],
                     [
                         'name' => 'Pengeluaran Barang',
-                        // 'path' => route('expenses.index'),
-                        'path' => '/',
+                        'path' => route('expenses.index'),
+                        // 'path' => '/',
                     ],
                     [
                         'name' => 'Master Data',
