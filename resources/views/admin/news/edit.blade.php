@@ -4,6 +4,15 @@
 
     <x-common.page-breadcrumb pageTitle="Edit Berita" />
 
+    @if (session('error'))
+        <div class="mb-4 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+            <svg class="h-5 w-5 shrink-0 fill-current" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
     <x-common.component-card title="Edit Berita">
 
         <form
@@ -12,21 +21,13 @@
             enctype="multipart/form-data"
             id="newsForm"
         >
-
             @csrf
-
             @method('PUT')
-
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-
-                {{-- ===================================================== --}}
                 {{-- JUDUL --}}
-                {{-- ===================================================== --}}
-
                 <div>
-
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Judul Berita
                     </label>
@@ -43,31 +44,20 @@
                     >
 
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        Judul 10-150 karakter. Gunakan judul yang jelas dan sesuai isi berita.
+                        Judul 10-150 karakter. Wajib mengandung huruf dan hanya menggunakan tanda baca berita yang wajar.
                     </p>
 
-                    <p
-                        id="title-warning"
-                        class="mt-1 hidden text-sm text-yellow-500"
-                    ></p>
+                    <p id="title-warning" class="mt-1 hidden text-sm text-red-500"></p>
 
                     @error('title')
-
                         <p class="mt-1 text-sm text-red-500">
                             {{ $message }}
                         </p>
-
                     @enderror
-
                 </div>
 
-
-                {{-- ===================================================== --}}
                 {{-- KATEGORI --}}
-                {{-- ===================================================== --}}
-
                 <div>
-
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Kategori Berita
                     </label>
@@ -77,41 +67,28 @@
                         required
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                     >
-
                         <option value="">
                             Pilih Kategori Berita
                         </option>
-
                         @foreach ($categories as $category)
-
                             <option
                                 value="{{ $category->id }}"
                                 {{ old('category_id', $news->category_id) == $category->id ? 'selected' : '' }}
                             >
                                 {{ $category->name }}
                             </option>
-
                         @endforeach
-
                     </select>
 
                     @error('category_id')
-
                         <p class="mt-1 text-sm text-red-500">
                             {{ $message }}
                         </p>
-
                     @enderror
-
                 </div>
 
-
-                {{-- ===================================================== --}}
                 {{-- DESKRIPSI --}}
-                {{-- ===================================================== --}}
-
                 <div class="md:col-span-2">
-
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Deskripsi Berita
                     </label>
@@ -130,30 +107,19 @@
                         Deskripsi minimal 20 karakter dan maksimal 5.000 karakter.
                     </p>
 
-                    <p
-                        id="desc-warning"
-                        class="mt-1 hidden text-sm text-yellow-500"
-                    ></p>
+                    <p id="desc-warning" class="mt-1 hidden text-sm text-red-500"></p>
 
                     @error('desc')
-
                         <p class="mt-1 text-sm text-red-500">
                             {{ $message }}
                         </p>
-
                     @enderror
-
                 </div>
 
-
-                {{-- ===================================================== --}}
-                {{-- FILE BARU --}}
-                {{-- ===================================================== --}}
-
+                {{-- TAMBAH FILE BARU --}}
                 <div class="md:col-span-2">
-
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Tambah File Berita
+                        Ganti File Berita (Opsional)
                     </label>
 
                     <input
@@ -165,101 +131,61 @@
                     >
 
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        Format gambar: JPG, JPEG, PNG, WEBP, GIF, BMP. Maksimal 20 MB. Jika tidak memilih file baru, gambar lama tetap tersimpan.
+                        Format gambar: JPG, JPEG, PNG, WEBP, GIF, BMP. Maksimal 20 MB. Biarkan kosong jika tidak ingin mengubah gambar tersimpan.
                     </p>
 
-                    <p
-                        id="file-error"
-                        class="mt-1 hidden text-sm text-red-500"
-                    ></p>
+                    <p id="file-error" class="mt-1 hidden text-sm text-red-500"></p>
 
                     @error('file')
-
                         <p class="mt-1 text-sm text-red-500">
                             {{ $message }}
                         </p>
-
                     @enderror
-
                 </div>
 
-
-                {{-- ===================================================== --}}
                 {{-- FILE LAMA --}}
-                {{-- ===================================================== --}}
-
                 <div class="md:col-span-2">
-
                     <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         File Gambar yang Sudah Tersimpan
                     </label>
 
-
                     @if ($news->files->count() > 0)
-
                         <div class="space-y-3">
-
                             @foreach ($news->files as $file)
-
                                 @php
-
                                     $fileName = basename($file->file);
-
                                 @endphp
 
-
                                 <div class="flex items-center gap-4 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-
-                                    {{-- Preview --}}
                                     <img
                                         src="{{ asset('storage/' . $file->file) }}"
                                         alt="{{ $fileName }}"
-                                        class="h-16 w-16 rounded-lg object-cover"
+                                        class="h-16 w-16 rounded-lg object-cover border border-gray-300 dark:border-gray-600"
                                     >
-
-
-                                    {{-- Nama File --}}
                                     <div class="min-w-0">
-
                                         <p class="truncate text-sm font-medium text-gray-800 dark:text-white">
                                             {{ $fileName }}
                                         </p>
-
                                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                                            File gambar tersimpan
+                                            File gambar aktif
                                         </p>
-
                                     </div>
-
                                 </div>
-
                             @endforeach
-
                         </div>
-
                     @else
-
                         <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-
                             <p class="text-sm text-gray-500 dark:text-gray-400">
                                 Belum ada gambar yang tersimpan.
                             </p>
-
                         </div>
-
                     @endif
-
                 </div>
 
             </div>
 
-
-            {{-- ===================================================== --}}
             {{-- BUTTON --}}
-            {{-- ===================================================== --}}
-
             <div class="mt-6 flex justify-end gap-3">
-
                 <a
                     href="{{ route('News.index') }}"
                     class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
@@ -269,576 +195,104 @@
 
                 <button
                     type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+                    class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition"
                 >
-                    Update
+                    Perbarui
                 </button>
-
             </div>
 
         </form>
 
     </x-common.component-card>
 
-
-    {{-- ============================================================= --}}
-    {{-- JAVASCRIPT VALIDASI --}}
-    {{-- ============================================================= --}}
-
     <script>
-
         document.addEventListener('DOMContentLoaded', function () {
-
             const title = document.getElementById('title');
             const titleWarning = document.getElementById('title-warning');
-
             const desc = document.getElementById('desc');
             const descWarning = document.getElementById('desc-warning');
-
             const file = document.getElementById('file');
             const fileError = document.getElementById('file-error');
-
             const newsForm = document.getElementById('newsForm');
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI JUDUL
-            |--------------------------------------------------------------------------
-            */
+            function validateTitle(value) {
+                if (value.length > 0 && value.length < 10) {
+                    return 'Judul terlalu pendek. Minimal 10 karakter.';
+                }
+                if (value.length >= 10 && !/[a-zA-Z]/.test(value)) {
+                    return 'Judul berita wajib mengandung huruf (tidak boleh hanya angka/simbol).';
+                }
+                if (!/^[a-zA-Z0-9\s.,:\-\'"!?\/%()]+$/u.test(value)) {
+                    return 'Judul mengandung simbol yang tidak lazim. Hanya gunakan huruf, angka, dan tanda baca umum (.,:;!?\'"()-%/).';
+                }
+                if (/https?:\/\/|www\./i.test(value)) {
+                    return 'Judul tidak boleh berisi link atau alamat website.';
+                }
+                if (/<[^>]*>/i.test(value)) {
+                    return 'Judul tidak boleh berisi kode HTML atau script.';
+                }
+                if (/([!?.,:\-])\1{2,}/.test(value)) {
+                    return 'Hindari tanda baca berulang (seperti !!! atau ???).';
+                }
+                return '';
+            }
 
             title.addEventListener('input', function () {
-
-                const value = title.value.trim();
-
-                titleWarning.classList.add('hidden');
-                titleWarning.textContent = '';
-
-
-                /*
-                | Judul terlalu pendek
-                */
-
-                if (value.length > 0 && value.length < 10) {
-
-                    titleWarning.textContent =
-                        'Peringatan: judul terlalu pendek. Minimal 10 karakter.';
-
+                const val = title.value.trim();
+                const error = validateTitle(val);
+                if (error) {
+                    titleWarning.textContent = error;
                     titleWarning.classList.remove('hidden');
-
+                } else {
+                    titleWarning.classList.add('hidden');
+                    titleWarning.textContent = '';
                 }
-
-
-                /*
-                | Judul menggunakan huruf kapital semua
-                */
-
-                if (
-                    value.length >= 10 &&
-                    value === value.toUpperCase() &&
-                    /[A-Z]/.test(value)
-                ) {
-
-                    titleWarning.textContent =
-                        'Peringatan: hindari menulis seluruh judul dengan huruf kapital.';
-
-                    titleWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | URL
-                */
-
-                if (/https?:\/\/|www\./i.test(value)) {
-
-                    titleWarning.textContent =
-                        'Judul tidak boleh berisi URL atau alamat website.';
-
-                    titleWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | HTML / Script
-                */
-
-                if (/<[^>]*>/i.test(value)) {
-
-                    titleWarning.textContent =
-                        'Judul tidak boleh berisi kode HTML atau script.';
-
-                    titleWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | Tanda baca berulang
-                */
-
-                if (/([!?.,:;])\1{2,}/.test(value)) {
-
-                    titleWarning.textContent =
-                        'Hindari penggunaan tanda baca berulang seperti !!!! atau ????';
-
-                    titleWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | Simbol yang tidak diperbolehkan
-                */
-
-                if (/[_@#$^&*+=|~`{}\[\]\\]{2,}/.test(value)) {
-
-                    titleWarning.textContent =
-                        'Judul mengandung simbol yang tidak diperbolehkan.';
-
-                    titleWarning.classList.remove('hidden');
-
-                }
-
             });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI DESKRIPSI
-            |--------------------------------------------------------------------------
-            */
-
-            desc.addEventListener('input', function () {
-
-                const value = desc.value.trim();
-
-                descWarning.classList.add('hidden');
-                descWarning.textContent = '';
-
-
-                /*
-                | Deskripsi terlalu pendek
-                */
-
-                if (value.length > 0 && value.length < 20) {
-
-                    descWarning.textContent =
-                        'Peringatan: deskripsi terlalu pendek. Minimal 20 karakter.';
-
-                    descWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | HTML / Script
-                */
-
-                if (/<[^>]*>/i.test(value)) {
-
-                    descWarning.textContent =
-                        'Deskripsi tidak boleh berisi kode HTML atau script.';
-
-                    descWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | URL
-                */
-
-                if (/https?:\/\/|www\./i.test(value)) {
-
-                    descWarning.textContent =
-                        'Deskripsi tidak boleh berisi URL atau alamat website.';
-
-                    descWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | Tanda baca berulang
-                */
-
-                if (/([!?.,:;])\1{2,}/.test(value)) {
-
-                    descWarning.textContent =
-                        'Hindari penggunaan tanda baca berulang seperti !!!! atau ????';
-
-                    descWarning.classList.remove('hidden');
-
-                }
-
-
-                /*
-                | Simbol yang tidak diperbolehkan
-                */
-
-                if (/[_@#$^&*+=|~`{}\[\]\\]{2,}/.test(value)) {
-
-                    descWarning.textContent =
-                        'Deskripsi mengandung simbol yang tidak diperbolehkan.';
-
-                    descWarning.classList.remove('hidden');
-
-                }
-
-            });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI FILE GAMBAR
-            |--------------------------------------------------------------------------
-            */
 
             file.addEventListener('change', function () {
-
                 fileError.classList.add('hidden');
                 fileError.textContent = '';
-
-
-                /*
-                | Tidak memilih file
-                */
-
-                if (!file.files.length) {
-                    return;
-                }
-
+                if (!file.files.length) return;
 
                 const selectedFile = file.files[0];
-
-                const fileName =
-                    selectedFile.name.toLowerCase();
-
-                const fileSize =
-                    selectedFile.size;
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | FORMAT YANG DIPERBOLEHKAN
-                |--------------------------------------------------------------------------
-                */
-
-                const allowedExtensions = [
-                    '.jpg',
-                    '.jpeg',
-                    '.png',
-                    '.webp',
-                    '.gif',
-                    '.bmp'
-                ];
-
-
-                const validExtension =
-                    allowedExtensions.some(
-                        extension => fileName.endsWith(extension)
-                    );
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | CEK FORMAT FILE
-                |--------------------------------------------------------------------------
-                */
+                const fileName = selectedFile.name.toLowerCase();
+                const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'];
+                const validExtension = allowedExtensions.some(ext => fileName.endsWith(ext));
 
                 if (!validExtension) {
-
-                    fileError.textContent =
-                        'File tidak valid. Format yang diperbolehkan: JPG, JPEG, PNG, WEBP, GIF, dan BMP.';
-
+                    fileError.textContent = 'Format tidak didukung. Gunakan file JPG, JPEG, PNG, WEBP, GIF, atau BMP.';
                     fileError.classList.remove('hidden');
-
                     file.value = '';
-
                     return;
                 }
 
-
-                /*
-                |--------------------------------------------------------------------------
-                | CEK UKURAN FILE
-                |--------------------------------------------------------------------------
-                */
-
-                if (fileSize > 20 * 1024 * 1024) {
-
-                    fileError.textContent =
-                        'Ukuran gambar terlalu besar. Maksimal 20 MB.';
-
+                if (selectedFile.size > 20 * 1024 * 1024) {
+                    fileError.textContent = 'Ukuran gambar melebihi batas 20 MB.';
                     fileError.classList.remove('hidden');
-
                     file.value = '';
-
-                    return;
                 }
-
             });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI SEBELUM FORM DIKIRIM
-            |--------------------------------------------------------------------------
-            |
-            | JavaScript memberikan peringatan kepada user.
-            | Validasi utama tetap dilakukan oleh Laravel.
-            |--------------------------------------------------------------------------
-            */
 
             newsForm.addEventListener('submit', function (event) {
+                const titleVal = title.value.trim();
+                const titleErr = validateTitle(titleVal);
 
-                const titleValue =
-                    title.value.trim();
-
-                const descValue =
-                    desc.value.trim();
-
-
-                /*
-                | Cek judul
-                */
-
-                if (titleValue.length < 10) {
-
+                if (titleErr) {
                     event.preventDefault();
-
-                    titleWarning.textContent =
-                        'Judul berita minimal 10 karakter.';
-
+                    titleWarning.textContent = titleErr;
                     titleWarning.classList.remove('hidden');
-
                     title.focus();
-
                     return;
                 }
 
-
-                /*
-                | Cek karakter judul
-                */
-
-                if (!/^[\p{L}\p{N}\s.,:;!?'"()\-\/%]+$/u.test(titleValue)) {
-
+                if (desc.value.trim().length < 20) {
                     event.preventDefault();
-
-                    titleWarning.textContent =
-                        'Judul berita mengandung simbol atau karakter yang tidak diperbolehkan.';
-
-                    titleWarning.classList.remove('hidden');
-
-                    title.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek URL judul
-                */
-
-                if (/https?:\/\/|www\./i.test(titleValue)) {
-
-                    event.preventDefault();
-
-                    titleWarning.textContent =
-                        'Judul tidak boleh berisi URL atau alamat website.';
-
-                    titleWarning.classList.remove('hidden');
-
-                    title.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek HTML judul
-                */
-
-                if (/<[^>]*>/i.test(titleValue)) {
-
-                    event.preventDefault();
-
-                    titleWarning.textContent =
-                        'Judul tidak boleh berisi kode HTML atau script.';
-
-                    titleWarning.classList.remove('hidden');
-
-                    title.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek tanda baca berulang pada judul
-                */
-
-                if (/([!?.,:;])\1{2,}/.test(titleValue)) {
-
-                    event.preventDefault();
-
-                    titleWarning.textContent =
-                        'Judul mengandung tanda baca berulang yang tidak diperbolehkan.';
-
-                    titleWarning.classList.remove('hidden');
-
-                    title.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek deskripsi
-                */
-
-                if (descValue.length < 20) {
-
-                    event.preventDefault();
-
-                    descWarning.textContent =
-                        'Deskripsi berita minimal 20 karakter.';
-
+                    descWarning.textContent = 'Deskripsi berita minimal 20 karakter.';
                     descWarning.classList.remove('hidden');
-
                     desc.focus();
-
-                    return;
                 }
-
-
-                /*
-                | Cek HTML deskripsi
-                */
-
-                if (/<[^>]*>/i.test(descValue)) {
-
-                    event.preventDefault();
-
-                    descWarning.textContent =
-                        'Deskripsi tidak boleh berisi kode HTML atau script.';
-
-                    descWarning.classList.remove('hidden');
-
-                    desc.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek URL deskripsi
-                */
-
-                if (/https?:\/\/|www\./i.test(descValue)) {
-
-                    event.preventDefault();
-
-                    descWarning.textContent =
-                        'Deskripsi tidak boleh berisi URL atau alamat website.';
-
-                    descWarning.classList.remove('hidden');
-
-                    desc.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek tanda baca berulang pada deskripsi
-                */
-
-                if (/([!?.,:;])\1{2,}/.test(descValue)) {
-
-                    event.preventDefault();
-
-                    descWarning.textContent =
-                        'Deskripsi mengandung tanda baca berulang yang tidak diperbolehkan.';
-
-                    descWarning.classList.remove('hidden');
-
-                    desc.focus();
-
-                    return;
-                }
-
-
-                /*
-                | Cek file jika user memilih file baru
-                */
-
-                if (file.files.length) {
-
-                    const selectedFile = file.files[0];
-
-                    const fileName =
-                        selectedFile.name.toLowerCase();
-
-                    const fileSize =
-                        selectedFile.size;
-
-
-                    const allowedExtensions = [
-                        '.jpg',
-                        '.jpeg',
-                        '.png',
-                        '.webp',
-                        '.gif',
-                        '.bmp'
-                    ];
-
-
-                    const validExtension =
-                        allowedExtensions.some(
-                            extension => fileName.endsWith(extension)
-                        );
-
-
-                    if (!validExtension) {
-
-                        event.preventDefault();
-
-                        fileError.textContent =
-                            'File tidak valid. Format yang diperbolehkan: JPG, JPEG, PNG, WEBP, GIF, dan BMP.';
-
-                        fileError.classList.remove('hidden');
-
-                        file.focus();
-
-                        return;
-                    }
-
-
-                    if (fileSize > 20 * 1024 * 1024) {
-
-                        event.preventDefault();
-
-                        fileError.textContent =
-                            'Ukuran gambar terlalu besar. Maksimal 20 MB.';
-
-                        fileError.classList.remove('hidden');
-
-                        file.focus();
-
-                        return;
-                    }
-
-                }
-
             });
-
         });
-
     </script>
 
 @endsection

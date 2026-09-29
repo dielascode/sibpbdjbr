@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class NewsController extends Controller
 {
@@ -18,7 +19,7 @@ class NewsController extends Controller
             'category',
             'user',
             'files'
-        ])->get();
+        ])->latest()->get();
 
         return view('admin.news.index', compact('news'));
     }
@@ -42,7 +43,7 @@ class NewsController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | VALIDASI JUDUL
+                | VALIDASI JUDUL BERITA
                 |--------------------------------------------------------------------------
                 */
                 'title' => [
@@ -50,24 +51,22 @@ class NewsController extends Controller
                     'string',
                     'min:10',
                     'max:150',
+                    'unique:news,title', // Mencegah redundansi data berita
 
-                    // Harus mengandung huruf
-                    'regex:/\p{L}/u',
+                    // Wajib mengandung setidaknya satu kata huruf (tidak boleh angka saja seperti 0000000)
+                    'regex:/[a-zA-Z]/',
 
-                    // Hanya karakter yang diperbolehkan
-                    'regex:/^[\p{L}\p{N}\s.,:;!?\'"()\-\/%]+$/u',
+                    // Hanya karakter umum berita: Huruf, Angka, Spasi, tanda baca standar: , . : - ' " ! ? / % ( )
+                    'regex:/^[a-zA-Z0-9\s.,:\-\'"!?\/%()]+$/u',
 
-                    // Tidak boleh HTML
-                    'not_regex:/<[^>]*>/',
-
-                    // Tidak boleh URL
+                    // Larangan URL
                     'not_regex:/https?:\/\/|www\./i',
 
-                    // Tidak boleh tanda baca berulang
-                    'not_regex:/([!?.,:;])\1{2,}/',
+                    // Larangan HTML script
+                    'not_regex:/<[^>]*>/',
 
-                    // Tidak boleh simbol khusus berulang
-                    'not_regex:/[_@#$^&*+=|~`{}\[\]\\\\]{2,}/',
+                    // Larangan tanda baca berulang (contoh: ??? atau !!! atau ...)
+                    'not_regex:/([!?.,:\-])\1{2,}/',
                 ],
 
                 /*
@@ -80,21 +79,10 @@ class NewsController extends Controller
                     'string',
                     'min:20',
                     'max:5000',
-
-                    // Harus mengandung huruf
                     'regex:/\p{L}/u',
-
-                    // Tidak boleh HTML
                     'not_regex:/<[^>]*>/',
-
-                    // Tidak boleh URL
                     'not_regex:/https?:\/\/|www\./i',
-
-                    // Tidak boleh tanda baca berulang
-                    'not_regex:/([!?.,:;])\1{2,}/',
-
-                    // Tidak boleh simbol khusus berulang
-                    'not_regex:/[_@#$^&*+=|~`{}\[\]\\\\]{2,}/',
+                    'not_regex:/([!?.,:;])\1{3,}/',
                 ],
 
                 /*
@@ -105,65 +93,27 @@ class NewsController extends Controller
                 'file' => [
                     'nullable',
                     'file',
-
-                    // Format gambar
                     'mimes:jpg,jpeg,png,webp,gif,bmp',
-
-                    // Maksimal 20 MB
                     'max:20480',
                 ],
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | PESAN VALIDASI
-            |--------------------------------------------------------------------------
-            */
             [
-                'category_id.required' =>
-                    'Kategori berita wajib dipilih.',
-
-                'category_id.exists' =>
-                    'Kategori berita tidak valid.',
-
-                'title.required' =>
-                    'Judul berita wajib diisi.',
-
-                'title.min' =>
-                    'Judul berita minimal 10 karakter.',
-
-                'title.max' =>
-                    'Judul berita maksimal 150 karakter.',
-
-                'title.regex' =>
-                    'Judul berita hanya boleh menggunakan huruf, angka, spasi, dan tanda baca yang sesuai.',
-
-                'title.not_regex' =>
-                    'Judul berita mengandung format atau simbol yang tidak diperbolehkan.',
-
-                'desc.required' =>
-                    'Deskripsi berita wajib diisi.',
-
-                'desc.min' =>
-                    'Deskripsi berita minimal 20 karakter.',
-
-                'desc.max' =>
-                    'Deskripsi berita maksimal 5.000 karakter.',
-
-                'desc.regex' =>
-                    'Deskripsi berita harus berisi tulisan yang valid.',
-
-                'desc.not_regex' =>
-                    'Deskripsi berita mengandung format, URL, atau simbol yang tidak diperbolehkan.',
-
-                'file.file' =>
-                    'File berita tidak valid.',
-
-                'file.mimes' =>
-                    'File berita harus berupa JPG, JPEG, PNG, WEBP, GIF, atau BMP.',
-
-                'file.max' =>
-                    'Ukuran gambar maksimal 20 MB.',
+                'category_id.required' => 'Kategori berita wajib dipilih.',
+                'category_id.exists'   => 'Kategori berita tidak valid.',
+                'title.required'       => 'Judul berita wajib diisi.',
+                'title.min'            => 'Judul berita minimal 10 karakter.',
+                'title.max'            => 'Judul berita maksimal 150 karakter.',
+                'title.unique'         => 'Judul berita ini sudah ada (terjadi duplikasi data). Harap gunakan judul lain.',
+                'title.regex'          => 'Judul berita harus mengandung huruf dan hanya boleh menggunakan tanda baca standar berita (.,:;!?\'"()-%/).',
+                'title.not_regex'      => 'Judul berita tidak boleh berisi format URL, tag HTML, atau pengulangan tanda baca berlebih.',
+                'desc.required'        => 'Deskripsi berita wajib diisi.',
+                'desc.min'             => 'Deskripsi berita minimal 20 karakter.',
+                'desc.max'             => 'Deskripsi berita maksimal 5.000 karakter.',
+                'desc.regex'           => 'Deskripsi berita harus berisi tulisan yang valid.',
+                'desc.not_regex'       => 'Deskripsi berita mengandung format, URL, atau simbol yang tidak diperbolehkan.',
+                'file.file'            => 'File berita tidak valid.',
+                'file.mimes'           => 'File berita harus berupa JPG, JPEG, PNG, WEBP, GIF, atau BMP.',
+                'file.max'             => 'Ukuran gambar maksimal 20 MB.',
             ]
         );
 
@@ -173,63 +123,34 @@ class NewsController extends Controller
                 ->withInput();
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | USER ADMIN PUSDALOP
-        |--------------------------------------------------------------------------
-        */
-        $user = User::where(
-            'role',
-            'admin_pusdalop'
-        )->first();
+        $user = User::where('role', 'admin_pusdalop')->first() ?? auth()->user();
 
         if (!$user) {
             return back()
                 ->withInput()
-                ->with(
-                    'error',
-                    'User admin Pusdalop belum tersedia.'
-                );
+                ->with('error', 'User admin pusdalop / pembuat belum tersedia.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN BERITA
-        |--------------------------------------------------------------------------
-        */
         $news = News::create([
             'category_id' => $request->category_id,
-            'user_id' => $user->id,
-            'title' => $request->title,
-            'desc' => $request->desc,
+            'user_id'     => $user->id,
+            'title'       => trim($request->title),
+            'desc'        => trim($request->desc),
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN GAMBAR
-        |--------------------------------------------------------------------------
-        */
         if ($request->hasFile('file')) {
-
             $file = $request->file('file');
-
-            $path = $file->store(
-                'news',
-                'public'
-            );
+            $path = $file->store('news', 'public');
 
             NewsFile::create([
                 'news_id' => $news->id,
-                'file' => $path,
+                'file'    => $path,
             ]);
         }
 
         return redirect()
             ->route('News.index')
-            ->with(
-                'success',
-                'Berita berhasil ditambahkan.'
-            );
+            ->with('success', 'Berita berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -242,13 +163,7 @@ class NewsController extends Controller
 
         $categories = Category::all();
 
-        return view(
-            'admin.news.edit',
-            compact(
-                'news',
-                'categories'
-            )
-        );
+        return view('admin.news.edit', compact('news', 'categories'));
     }
 
     public function update(Request $request, $id)
@@ -260,30 +175,18 @@ class NewsController extends Controller
                     'required',
                     'exists:categories,id',
                 ],
-
-                /*
-                |--------------------------------------------------------------------------
-                | VALIDASI JUDUL
-                |--------------------------------------------------------------------------
-                */
                 'title' => [
                     'required',
                     'string',
                     'min:10',
                     'max:150',
-                    'regex:/\p{L}/u',
-                    'regex:/^[\p{L}\p{N}\s.,:;!?\'"()\-\/%]+$/u',
-                    'not_regex:/<[^>]*>/',
+                    Rule::unique('news', 'title')->ignore($id), // Mencegah judul duplikat kecuali milik data ini sendiri
+                    'regex:/[a-zA-Z]/',
+                    'regex:/^[a-zA-Z0-9\s.,:\-\'"!?\/%()]+$/u',
                     'not_regex:/https?:\/\/|www\./i',
-                    'not_regex:/([!?.,:;])\1{2,}/',
-                    'not_regex:/[_@#$^&*+=|~`{}\[\]\\\\]{2,}/',
+                    'not_regex:/<[^>]*>/',
+                    'not_regex:/([!?.,:\-])\1{2,}/',
                 ],
-
-                /*
-                |--------------------------------------------------------------------------
-                | VALIDASI DESKRIPSI
-                |--------------------------------------------------------------------------
-                */
                 'desc' => [
                     'required',
                     'string',
@@ -292,15 +195,8 @@ class NewsController extends Controller
                     'regex:/\p{L}/u',
                     'not_regex:/<[^>]*>/',
                     'not_regex:/https?:\/\/|www\./i',
-                    'not_regex:/([!?.,:;])\1{2,}/',
-                    'not_regex:/[_@#$^&*+=|~`{}\[\]\\\\]{2,}/',
+                    'not_regex:/([!?.,:;])\1{3,}/',
                 ],
-
-                /*
-                |--------------------------------------------------------------------------
-                | VALIDASI FILE
-                |--------------------------------------------------------------------------
-                */
                 'file' => [
                     'nullable',
                     'file',
@@ -308,52 +204,23 @@ class NewsController extends Controller
                     'max:20480',
                 ],
             ],
-
             [
-                'category_id.required' =>
-                    'Kategori berita wajib dipilih.',
-
-                'category_id.exists' =>
-                    'Kategori berita tidak valid.',
-
-                'title.required' =>
-                    'Judul berita wajib diisi.',
-
-                'title.min' =>
-                    'Judul berita minimal 10 karakter.',
-
-                'title.max' =>
-                    'Judul berita maksimal 150 karakter.',
-
-                'title.regex' =>
-                    'Judul berita hanya boleh menggunakan huruf, angka, spasi, dan tanda baca yang sesuai.',
-
-                'title.not_regex' =>
-                    'Judul berita mengandung format atau simbol yang tidak diperbolehkan.',
-
-                'desc.required' =>
-                    'Deskripsi berita wajib diisi.',
-
-                'desc.min' =>
-                    'Deskripsi berita minimal 20 karakter.',
-
-                'desc.max' =>
-                    'Deskripsi berita maksimal 5.000 karakter.',
-
-                'desc.regex' =>
-                    'Deskripsi berita harus berisi tulisan yang valid.',
-
-                'desc.not_regex' =>
-                    'Deskripsi berita mengandung format, URL, atau simbol yang tidak diperbolehkan.',
-
-                'file.file' =>
-                    'File berita tidak valid.',
-
-                'file.mimes' =>
-                    'File berita harus berupa JPG, JPEG, PNG, WEBP, GIF, atau BMP.',
-
-                'file.max' =>
-                    'Ukuran gambar maksimal 20 MB.',
+                'category_id.required' => 'Kategori berita wajib dipilih.',
+                'category_id.exists'   => 'Kategori berita tidak valid.',
+                'title.required'       => 'Judul berita wajib diisi.',
+                'title.min'            => 'Judul berita minimal 10 karakter.',
+                'title.max'            => 'Judul berita maksimal 150 karakter.',
+                'title.unique'         => 'Judul berita ini sudah digunakan pada berita lain.',
+                'title.regex'          => 'Judul berita harus mengandung huruf dan hanya boleh menggunakan tanda baca standar berita (.,:;!?\'"()-%/).',
+                'title.not_regex'      => 'Judul berita tidak boleh berisi format URL, tag HTML, atau pengulangan tanda baca berlebih.',
+                'desc.required'        => 'Deskripsi berita wajib diisi.',
+                'desc.min'             => 'Deskripsi berita minimal 20 karakter.',
+                'desc.max'             => 'Deskripsi berita maksimal 5.000 karakter.',
+                'desc.regex'           => 'Deskripsi berita harus berisi tulisan yang valid.',
+                'desc.not_regex'       => 'Deskripsi berita mengandung format, URL, atau simbol yang tidak diperbolehkan.',
+                'file.file'            => 'File berita tidak valid.',
+                'file.mimes'           => 'File berita harus berupa JPG, JPEG, PNG, WEBP, GIF, atau BMP.',
+                'file.max'             => 'Ukuran gambar maksimal 20 MB.',
             ]
         );
 
@@ -363,107 +230,51 @@ class NewsController extends Controller
                 ->withInput();
         }
 
-        $news = News::with('files')
-            ->findOrFail($id);
+        $news = News::with('files')->findOrFail($id);
 
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE DATA BERITA
-        |--------------------------------------------------------------------------
-        */
         $news->update([
             'category_id' => $request->category_id,
-            'title' => $request->title,
-            'desc' => $request->desc,
+            'title'       => trim($request->title),
+            'desc'        => trim($request->desc),
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | JIKA ADA GAMBAR BARU
-        |--------------------------------------------------------------------------
-        |
-        | Gambar lama:
-        | 1. Dihapus dari storage
-        | 2. Dihapus dari news_files
-        |
-        | Kemudian gambar baru disimpan.
-        |
-        |--------------------------------------------------------------------------
-        */
         if ($request->hasFile('file')) {
-
             foreach ($news->files as $oldFile) {
-
-                // Hapus file lama dari storage
-                if (
-                    Storage::disk('public')
-                        ->exists($oldFile->file)
-                ) {
-                    Storage::disk('public')
-                        ->delete($oldFile->file);
+                if (Storage::disk('public')->exists($oldFile->file)) {
+                    Storage::disk('public')->delete($oldFile->file);
                 }
-
-                // Hapus record file lama dari database
                 $oldFile->delete();
             }
 
-            // Simpan file baru
             $file = $request->file('file');
-
-            $path = $file->store(
-                'news',
-                'public'
-            );
+            $path = $file->store('news', 'public');
 
             NewsFile::create([
                 'news_id' => $news->id,
-                'file' => $path,
+                'file'    => $path,
             ]);
         }
 
         return redirect()
             ->route('News.index')
-            ->with(
-                'success',
-                'Berita berhasil diperbarui.'
-            );
+            ->with('success', 'Berita berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
-        $news = News::with('files')
-            ->findOrFail($id);
+        $news = News::with('files')->findOrFail($id);
 
-        /*
-        |--------------------------------------------------------------------------
-        | HAPUS GAMBAR
-        |--------------------------------------------------------------------------
-        */
         foreach ($news->files as $file) {
-
-            if (
-                Storage::disk('public')
-                    ->exists($file->file)
-            ) {
-                Storage::disk('public')
-                    ->delete($file->file);
+            if (Storage::disk('public')->exists($file->file)) {
+                Storage::disk('public')->delete($file->file);
             }
-
             $file->delete();
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | HAPUS BERITA
-        |--------------------------------------------------------------------------
-        */
         $news->delete();
 
         return redirect()
             ->route('News.index')
-            ->with(
-                'success',
-                'Berita berhasil dihapus.'
-            );
+            ->with('success', 'Berita berhasil dihapus.');
     }
 }
