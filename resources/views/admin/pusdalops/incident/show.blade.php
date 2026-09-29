@@ -165,7 +165,26 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Dampak Rumah">
+        <x-common.component-card>
+
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Rumah
+                </h3>
+
+                @if ($incident->houseImpact)
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="{{ route('house_impacts.create', $incident->id) }}"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
+
             @if ($incident->houseImpact)
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                     <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
@@ -208,10 +227,28 @@
                     Belum ada data dampak rumah.
                 </p>
             @endif
+
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Dampak Penduduk">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Penduduk
+                </h3>
+
+                @if ($incident->populationImpact)
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="{{ route('population_impacts.create', $incident->id) }}"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->populationImpact)
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                     <div>
@@ -283,7 +320,24 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Data Korban">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Data Korban
+                </h3>
+
+                @if ($incident->victim)
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="{{ route('incident_reports.victims.create', $incident->id) }}"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->victim)
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
                     <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
@@ -319,7 +373,24 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Dampak Infrastruktur">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Infrastruktur
+                </h3>
+
+                @if ($incident->infrastructureImpacts->count())
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="{{ route('incident_reports.infrastructure_impacts.create', $incident->id) }}"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->infrastructureImpacts->count())
                 <div class="overflow-x-auto">
                     <table class="min-w-full">
@@ -385,7 +456,24 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Dampak Lainnya">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Lainnya
+                </h3>
+
+                @if ($incident->otherImpacts->count())
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="{{ route('other_impacts.create', $incident->id) }}"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->otherImpacts->count())
                 <div class="overflow-x-auto">
                     <table class="min-w-full">
@@ -457,7 +545,24 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Dokumen Kejadian">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dokumen Kejadian
+                </h3>
+
+                @if ($incident->incidentDocs->count())
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="#"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->incidentDocs->count())
                 <div class="space-y-3">
                     @foreach ($incident->incidentDocs as $doc)
@@ -487,7 +592,24 @@
         </x-common.component-card>
     </div>
     <div class="mt-6">
-        <x-common.component-card title="Riwayat Penanganan">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Riwayat Penanganan
+                </h3>
+
+                @if ($incident->handlingHistories->count())
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                    <a href="#"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                @endif
+            </div>
             @if ($incident->handlingHistories->count())
                 <div class="space-y-5">
                     @foreach ($incident->handlingHistories->sortByDesc('date') as $history)

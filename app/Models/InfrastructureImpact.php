@@ -2,11 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class InfrastructureImpact extends Model
 {
+    use HasFactory;
+    protected $table= 'infrastructure_impacts';
+    protected $fillable = ['incident_reports_id', 'infrastructures_id','wide','light_damaged' , 'medium_damaged', 'heavy_damaged' ,'desc'];
 
+    public function incidentReport()
+    {
+        return $this->belongsTo(
+            IncidentReport::class,
+            'incident_reports_id'
+        );
+    }
 
 
     public function infrastructure()
