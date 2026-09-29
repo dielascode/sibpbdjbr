@@ -1,6 +1,38 @@
 @extends('layouts.app')
 
 @section('content')
+        {{-- PESAN BERHASIL --}}
+        @if (session('success'))
+            <div class="mb-5 rounded-lg border border-green-500 bg-green-500/10 px-4 py-3 text-green-500">
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold">
+                        Berhasil!
+                    </span>
+
+                    <span>
+                        {{ session('success') }}
+                    </span>
+                </div>
+            </div>
+        @endif
+
+
+        {{-- PESAN ERROR --}}
+        @if ($errors->any())
+            <div class="mb-5 rounded-lg border border-red-500 bg-red-500/10 px-4 py-3 text-red-500">
+
+                <div class="font-semibold">
+                    Data tidak dapat diproses.
+                </div>
+
+                <ul class="mt-2 list-disc pl-5 text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+
+            </div>
+        @endif
     <x-common.page-breadcrumb pageTitle="Data SPAB" />
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
