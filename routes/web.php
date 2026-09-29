@@ -25,6 +25,8 @@ use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryItemController;
+use App\Http\Controllers\ExpenseHistoryController;
+use App\Http\Controllers\ExpenseHistoryDetailController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\InfrastructureImpactController;
@@ -92,7 +94,39 @@ Route::prefix('superadmin')->group(function () {
     Route::get('/stocks/{id}', [BatchStockController::class, 'show'])
         ->name('stocks.show');
 
+    Route::get('/expenses', [ExpenseHistoryController::class, 'index'])
+        ->name('expenses.index');
 
+    Route::get('/expenses/create', [ExpenseHistoryController::class, 'create'])
+        ->name('expenses.create');
+
+    Route::post('/expenses', [ExpenseHistoryController::class, 'store'])
+        ->name('expenses.store');
+
+    Route::get('/expenses/{id}', [ExpenseHistoryController::class, 'show'])
+        ->name('expenses.show');
+
+    Route::get('/expenses/{id}/edit', [ExpenseHistoryController::class, 'edit'])
+        ->name('expenses.edit');
+
+    Route::put('/expenses/{id}', [ExpenseHistoryController::class, 'update'])
+        ->name('expenses.update');
+
+    Route::get('/expenses/{expense}/details/create', [ExpenseHistoryController::class, 'createDetail'])
+        ->name('expenses.details.create');
+
+    Route::post('/expenses/{expense}/details', [ExpenseHistoryController::class, 'storeDetail'])
+        ->name('expenses.details.store');
+
+    Route::get(
+        '/expenses/{expense}/details/create',
+        [ExpenseHistoryDetailController::class, 'create']
+    )->name('expenses.details.create');
+
+    Route::post(
+        '/expenses/{expense}/details',
+        [ExpenseHistoryDetailController::class, 'store']
+    )->name('expenses.details.store');
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
