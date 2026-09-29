@@ -13,7 +13,13 @@
             
             <div class="mb-4">
                 <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Judul Edukasi</label>
-                <input type="text" name="title" id="title" value="{{ old('title') }}" required class="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2 border">
+                <!-- Tambahan pattern regex untuk validasi frontend dari browser -->
+                <input type="text" name="title" id="title" value="{{ old('title') }}" required 
+                    pattern="[a-zA-Z0-9\s]+" 
+                    title="Hanya huruf dan angka yang diperbolehkan (tanpa simbol)"
+                    placeholder="Contoh: Mitigasi Gempa Bumi"
+                    class="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2 border">
+                <p class="text-xs text-gray-500 mt-1">Hanya gunakan huruf dan angka. Simbol tidak diizinkan.</p>
                 @error('title') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
             </div>
 
@@ -22,6 +28,7 @@
                 <select name="category_id" id="category_id" required class="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2 border">
                     <option value="">-- Pilih Kategori --</option>
                     @foreach($categories as $category)
+                        <!-- Jika ID dari DB bukan 1 atau 2, Controller akan otomatis menolak -->
                         <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                             {{ $category->name }}
                         </option>
@@ -38,7 +45,11 @@
 
             <div class="mb-6">
                 <label for="desc" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Lengkap</label>
-                <textarea name="desc" id="desc" rows="5" required class="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2 border">{{ old('desc') }}</textarea>
+                <!-- Textarea tidak support atribut pattern, jadi kita berikan petunjuk teks dan biarkan Controller yang memblokir -->
+                <textarea name="desc" id="desc" rows="5" required 
+                        placeholder="Masukkan penjelasan detail di sini..."
+                        class="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2 border">{{ old('desc') }}</textarea>
+                <p class="text-xs text-gray-500 mt-1">Hanya gunakan huruf, angka, dan tanda baca dasar (titik, koma, tanda tanya, strip).</p>
                 @error('desc') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
             </div>
 
@@ -49,4 +60,4 @@
         </form>
     </div>
 </div>
-@endsection 
+@endsection
