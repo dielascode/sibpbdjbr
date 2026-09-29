@@ -25,14 +25,16 @@
             <!-- Activity Name -->
             <div class="mb-5">
                 <label for="activity_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Aktivitas <span class="text-red-500">*</span></label>
-                <input type="text" name="activity_name" id="activity_name" value="{{ old('activity_name') }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('activity_name') border-red-500 @enderror" placeholder="Contoh: Simulasi Evakuasi Banjir" required>
+                <input type="text" name="activity_name" id="activity_name" value="{{ old('activity_name') }}" maxlength="100" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('activity_name') border-red-500 @enderror" placeholder="Contoh: Simulasi Evakuasi Banjir" required>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 100 Karakter).</p>
                 @error('activity_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
             <!-- Description -->
             <div class="mb-5">
-                <label for="desc" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
-                <textarea name="desc" id="desc" rows="4" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('desc') border-red-500 @enderror" placeholder="Jelaskan detail aktivitas...">{{ old('desc') }}</textarea>
+                <label for="desc" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
+                <textarea name="desc" id="desc" rows="4" maxlength="255" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('desc') border-red-500 @enderror" placeholder="Jelaskan detail aktivitas...">{{ old('desc') }}</textarea>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 255 Karakter).</p>
                 @error('desc') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
@@ -41,7 +43,6 @@
                 <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
                 <select name="status" id="status" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('status') border-red-500 @enderror" required>
                     <option value="">-- Pilih Status --</option>
-                    <!-- Silakan sesuaikan opsi value status ini dengan kebutuhan bisnis logik Anda -->
                     <option value="Perencanaan" {{ old('status') == 'Perencanaan' ? 'selected' : '' }}>Perencanaan</option>
                     <option value="Sedang Berjalan" {{ old('status') == 'Sedang Berjalan' ? 'selected' : '' }}>Sedang Berjalan</option>
                     <option value="Selesai" {{ old('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>

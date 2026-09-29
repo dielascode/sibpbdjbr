@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Edukasi;
-use App\Models\Category; // Asumsi model untuk kategori
+use App\Models\Category; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,32 +11,36 @@ class EducationController extends Controller
 {
     public function index()
     {
-        // Menggunakan Eager Loading untuk memanggil data pembuat (user) dan kategori
         $edukasis = Edukasi::with(['user', 'category'])->get();
-
         return view('admin.edukasi.index', compact('edukasis'));
     }
 
     public function create()
     {
-        // Mengambil semua data kategori untuk opsi di dropdown
-        $categories = Category::all();
 
+        $categories = Category::all();
         return view('admin.edukasi.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        // Validasi input
+
+        $messages = [
+            'category_id.in'   => 'Kategori yang dipilih tidak valid, pilih antara Video atau Infografis.',
+            'title.regex'      => 'Judul tidak boleh mengandung simbol. Hanya gunakan huruf dan angka.',
+            'desc.regex'       => 'Deskripsi mengandung simbol berbahaya. Hanya gunakan huruf, angka, dan tanda baca dasar (titik, koma).',
+            'link_youtube.url' => 'Format Link YouTube tidak valid.',
+        ];
+
         $request->validate([
-            'category_id'  => 'required|exists:categories,id', // Pastikan tabel kategorinya bernama 'categories'
-            'title'        => 'required|string|max:255',
-            'desc'         => 'required|string',
-            'link_youtube' => 'nullable|url', // Menggunakan validasi url agar format link valid
-        ]);
+            'category_id'  => ['required', 'exists:categories,id', 'in:1,2'], 
+            'title'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'desc'         => ['required', 'string', 'regex:/^[a-zA-Z0-9\s\.,\?!\-\n\r]+$/'],
+            'link_youtube' => ['nullable', 'url'],
+        ], $messages);
 
         Edukasi::create([
-            'user_id'      => Auth::id(), // Menyimpan ID user yang sedang login otomatis
+            'user_id'      => Auth::id(),
             'category_id'  => $request->category_id,
             'title'        => $request->title,
             'desc'         => $request->desc,
@@ -58,12 +62,19 @@ class EducationController extends Controller
 
     public function update(Request $request, $id)
     {
+        $messages = [
+            'category_id.in'   => 'Kategori yang dipilih tidak valid, pilih antara Video atau Infografis.',
+            'title.regex'      => 'Judul tidak boleh mengandung simbol. Hanya gunakan huruf dan angka.',
+            'desc.regex'       => 'Deskripsi mengandung simbol berbahaya. Hanya gunakan huruf, angka, dan tanda baca dasar (titik, koma).',
+            'link_youtube.url' => 'Format Link YouTube tidak valid.',
+        ];
+
         $request->validate([
-            'category_id'  => 'required|exists:categories,id',
-            'title'        => 'required|string|max:255',
-            'desc'         => 'required|string',
-            'link_youtube' => 'nullable|url',
-        ]);
+            'category_id'  => ['required', 'exists:categories,id', 'in:1,2'],
+            'title'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'desc'         => ['required', 'string', 'regex:/^[a-zA-Z0-9\s\.,\?!\-\n\r]+$/'],
+            'link_youtube' => ['nullable', 'url'],
+        ], $messages);
 
         $edukasi = Edukasi::findOrFail($id);
 
@@ -72,7 +83,6 @@ class EducationController extends Controller
             'title'        => $request->title,
             'desc'         => $request->desc,
             'link_youtube' => $request->link_youtube,
-            // user_id biasanya tidak diubah saat update
         ]);
 
         return redirect()
