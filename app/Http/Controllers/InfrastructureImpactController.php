@@ -5,18 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\IncidentReport;
 use App\Models\Infrastructure;
 use App\Models\InfrastructureImpact;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class InfrastructureImpactController extends Controller
 {
     public function create(IncidentReport $incidentReport)
     {
-        if ($incidentReport->infrastructureImpact) {
-            return redirect()
-                ->route('incident_reports.show', $incidentReport->id)
-                ->with('error', 'Dampak infrastruktur untuk kejadian ini sudah tersedia.');
-        }
-
         $infrastructures = Infrastructure::orderBy('name')
             ->get();
 
@@ -28,12 +25,6 @@ class InfrastructureImpactController extends Controller
 
     public function store(Request $request, IncidentReport $incidentReport)
     {
-        if ($incidentReport->infrastructureImpact) {
-            return redirect()
-                ->route('incident_reports.show', $incidentReport->id)
-                ->with('error', 'Dampak infrastruktur untuk kejadian ini sudah tersedia.');
-        }
-
         $validated = $request->validate([
             'infrastructures_id' => [
                 'required',
@@ -110,14 +101,48 @@ class InfrastructureImpactController extends Controller
     }
 
 
-    public function edit(IncidentReport $incidentReport){
-        $infrastructuresImpact = InfrastructureImpact::findOrFail($incidentReport);
+    public function edit(IncidentReport $incidentReport): View
+    {
+        $infrastructureImpacts = $incidentReport->infrastructureImpacts()
+            ->with('infrastructure')
+            ->get();
+
+        abort_if($infrastructureImpacts->isEmpty(), 404);
+
         $infrastructures = Infrastructure::orderBy('name')
             ->get();
 
         return view(
             'admin.pusdalops.incident.infrastructure_impact.edit',
-            compact('incidentReport', 'infrastructures', 'infrastructuresImpact')
+            compact('incidentReport', 'infrastructures', 'infrastructureImpacts')
         );
+    }
+
+    public function update(Request $request, IncidentReport $incidentReport): RedirectResponse
+    {
+        $validated = $request->validate([
+            'impacts' => ['required', 'array', 'min:1'],
+            'impacts.*' => ['required', 'array'],
+            'impacts.*.infrastructures_id' => ['required', 'exists:infrastructures,id'],
+            'impacts.*.qty' => ['required', 'integer', 'min:0'],
+            'impacts.*.wide' => ['nullable', 'numeric', 'min:0'],
+            'impacts.*.light_damaged' => ['required', 'integer', 'min:0'],
+            'impacts.*.medium_damaged' => ['required', 'integer', 'min:0'],
+            'impacts.*.heavy_damaged' => ['required', 'integer', 'min:0'],
+            'impacts.*.desc' => ['nullable', 'string'],
+        ]);
+
+        DB::transaction(function () use ($incidentReport, $validated): void {
+            foreach ($validated['impacts'] as $impactId => $attributes) {
+                $incidentReport->infrastructureImpacts()
+                    ->whereKey($impactId)
+                    ->firstOrFail()
+                    ->update($attributes);
+            }
+        });
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReport->id)
+            ->with('success', 'Dampak infrastruktur berhasil diperbarui.');
     }
 }
