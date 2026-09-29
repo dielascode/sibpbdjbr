@@ -465,17 +465,10 @@
                     Dampak Lainnya
                 </h3>
 
-                @if ($incident->otherImpacts->count())
-                    <a href="#"
-                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
-                        Edit
-                    </a>
-                @else
-                    <a href="{{ route('other_impacts.create', $incident->id) }}"
-                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
-                        Tambah
-                    </a>
-                @endif
+                <a href="{{ route('other_impacts.create', $incident->id) }}"
+                    class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                    Tambah
+                </a>
             </div>
             @if ($incident->otherImpacts->count())
                 <div class="overflow-x-auto">
@@ -506,6 +499,9 @@
                                 <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
                                     Keterangan
                                 </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -535,6 +531,12 @@
                                     <td class="px-4 py-3 text-sm dark:text-white">
                                         {{ $impact->desc ?? '-' }}
                                     </td>
+                                    <td class="px-4 py-3 text-sm">
+                                        <a href="{{ route('other_impacts.edit', [$incident->id, $impact->id]) }}"
+                                            class="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                                            Edit
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -554,23 +556,16 @@
                     Dokumen Kejadian
                 </h3>
 
-                @if ($incident->incidentDocs->count())
-                    <a href="#"
-                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
-                        Edit
-                    </a>
-                @else
-                    <a href="#"
-                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
-                        Tambah
-                    </a>
-                @endif
+                <a href="{{ route('incident_docs.create') }}"
+                    class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                    Tambah
+                </a>
             </div>
             @if ($incident->incidentDocs->count())
                 <div class="space-y-3">
                     @foreach ($incident->incidentDocs as $doc)
                         <div
-                            class="flex items-center justify-between rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                            class="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
                             <div>
                                 <p class="text-sm font-medium text-gray-800 dark:text-white">
                                     {{ basename($doc->file_path) }}
@@ -580,9 +575,13 @@
                                     {{ $doc->user?->name ?? '-' }}
                                 </p>
                             </div>
-                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank"
+                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
                                 class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
                                 Lihat
+                            </a>
+                            <a href="{{ route('incident_docs.edit', $doc->id) }}"
+                                class="ml-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
+                                Edit
                             </a>
                         </div>
                     @endforeach
