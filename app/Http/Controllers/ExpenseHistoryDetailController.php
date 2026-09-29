@@ -62,7 +62,7 @@ class ExpenseHistoryDetailController extends Controller
             'unit_id' => ['nullable', 'exists:units,id'],
         ]);
 
-        // Harus pilih barang atau paket
+
         if (empty($validated['item_id']) && empty($validated['package_id'])) {
             return back()
                 ->withErrors([
@@ -71,17 +71,10 @@ class ExpenseHistoryDetailController extends Controller
                 ->withInput();
         }
 
-        /*
-    |--------------------------------------------------------------------------
-    | PENGELUARAN BARANG
-    |--------------------------------------------------------------------------
-    */
-
         if (!empty($validated['item_id'])) {
 
             $requiredQty = $validated['qty'];
 
-            // Ambil batch yang masih tersedia
             $batches = BatchStock::where(
                 'item_id',
                 $validated['item_id']
@@ -98,10 +91,8 @@ class ExpenseHistoryDetailController extends Controller
                 ->orderBy('date_in', 'asc')
                 ->get();
 
-            // Hitung total stok
             $availableQty = $batches->sum('qty_avb');
 
-            // CEK STOK SEBELUM TRANSACTION
             if ($availableQty < $requiredQty) {
                 return back()
                     ->withInput()
@@ -110,12 +101,6 @@ class ExpenseHistoryDetailController extends Controller
                         "Stok barang tidak mencukupi. Stok tersedia: {$availableQty}, sedangkan yang diminta: {$requiredQty}."
                     );
             }
-
-            /*
-        |--------------------------------------------------------------------------
-        | SIMPAN PENGELUARAN
-        |--------------------------------------------------------------------------
-        */
 
             DB::transaction(function () use (
                 $validated,
@@ -145,14 +130,12 @@ class ExpenseHistoryDetailController extends Controller
                         $batch->qty_avb
                     );
 
-                    // Simpan batch yang digunakan
                     ExpenseHistoryDetailBatch::create([
                         'expense_detail_id' => $detail->id,
                         'batch_id' => $batch->id,
                         'qty' => $usedQty,
                     ]);
 
-                    // Kurangi stok
                     $batch->decrement(
                         'qty_avb',
                         $usedQty
@@ -162,12 +145,6 @@ class ExpenseHistoryDetailController extends Controller
                 }
             });
         }
-
-        /*
-    |--------------------------------------------------------------------------
-    | PENGELUARAN PAKET
-    |--------------------------------------------------------------------------
-    */
 
         if (!empty($validated['package_id'])) {
 
