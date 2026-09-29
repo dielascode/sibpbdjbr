@@ -15,7 +15,7 @@
             </div>
         @endif
 
-        <form action="{{ route('\', $infrastructureImpact->id) }}" method="POST"
+        <form action="#" method="POST"
             class="space-y-5">
             @csrf
             @method('PUT')
@@ -30,7 +30,7 @@
                     <option value="">-- Pilih Laporan Insiden --</option>
                     {{--  @foreach ($incidentReports ?? [] as $report)
                         <option value="{{ $report->id }}"
-                            @selected(old('incident_reports_id', $infrastructureImpact->incident_reports_id) == $report->id)>
+                            @selected(old('incident_reports_id', $infrastructuresImpact->incident_reports_id) == $report->id)>
                             {{ $report->title ?? ('Laporan #' . $report->id) }}
                         </option>
                     @endforeach--}}
@@ -47,7 +47,7 @@
                     <option value="">-- Pilih Infrastruktur --</option>
                     @foreach ($infrastructures ?? [] as $infra)
                         <option value="{{ $infra->id }}"
-                            @selected(old('infrastructures_id', $infrastructureImpact->infrastructures_id) == $infra->id)>
+                            @selected(old('infrastructures_id', $infrastructuresImpact->infrastructures_id) == $infra->id)>
                             {{ $infra->name ?? ('Infrastruktur #' . $infra->id) }}
                         </option>
                     @endforeach
@@ -59,7 +59,7 @@
                     <label for="qty" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Jumlah
                     </label>
-                    <input type="number" name="qty" id="qty" value="{{ old('qty', $infrastructureImpact->qty) }}"
+                    <input type="number" name="qty" id="qty" value="{{ old('qty', $infrastructuresImpact->qty) }}"
                         min="0" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
                 </div>
@@ -68,7 +68,7 @@
                     <label for="wide" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Luas (m²)
                     </label>
-                    <input type="number" name="wide" id="wide" value="{{ old('wide', $infrastructureImpact->wide) }}"
+                    <input type="number" name="wide" id="wide" value="{{ old('wide', $infrastructuresImpact->wide) }}"
                         step="0.01" min="0"
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
                 </div>
@@ -81,7 +81,7 @@
                         Rusak Ringan
                     </label>
                     <input type="number" name="light_damaged" id="light_damaged"
-                        value="{{ old('light_damaged', $infrastructureImpact->light_damaged) }}" min="0" required
+                        value="{{ old('light_damaged', $infrastructuresImpact->light_damaged) }}" min="0" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
                 </div>
 
@@ -91,7 +91,7 @@
                         Rusak Sedang
                     </label>
                     <input type="number" name="medium_damaged" id="medium_damaged"
-                        value="{{ old('medium_damaged', $infrastructureImpact->medium_damaged) }}" min="0" required
+                        value="{{ old('medium_damaged', $infrastructuresImpact->medium_damaged) }}" min="0" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
                 </div>
 
@@ -101,7 +101,7 @@
                         Rusak Berat
                     </label>
                     <input type="number" name="heavy_damaged" id="heavy_damaged"
-                        value="{{ old('heavy_damaged', $infrastructureImpact->heavy_damaged) }}" min="0" required
+                        value="{{ old('heavy_damaged', $infrastructuresImpact->heavy_damaged) }}" min="0" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
                 </div>
             </div>
@@ -111,7 +111,7 @@
                     Keterangan
                 </label>
                 <textarea name="desc" id="desc" rows="4"
-                    class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">{{ old('desc', $infrastructureImpact->desc) }}</textarea>
+                    class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">{{ old('desc', $infrastructuresImpact->desc) }}</textarea>
             </div>
 
             <div class="flex items-center gap-3 pt-2">

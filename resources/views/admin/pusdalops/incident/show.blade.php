@@ -380,7 +380,7 @@
                 </h3>
 
                 @if ($incident->infrastructureImpacts->count())
-                    <a href="#"
+                    <a href="{{ route('incident_reports.infrastructure_impacts.edit', $incident->id) }}"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
                         Edit
                     </a>

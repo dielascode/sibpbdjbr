@@ -73,21 +73,24 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('storages', StorageController::class);
 
 
-    Route::get('incident_reports/{incident_report}/house-impact/create', [HouseImpactController::class, 'create'])->name('house_impacts.create');
-    Route::post('incident_reports/{incident_report}/house-impact', [HouseImpactController::class, 'store'])->name('house_impacts.store');
-
-    Route::get('incident_reports/{incident_report}/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
-    Route::post('incident_reports/{incident_report}/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
-
-    Route::get('incident_reports/{incident_report}/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
-    Route::post('incident_reports/{incident_report}/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
         Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
+        Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');
+
 
         Route::get('/victims/create', [VictimController::class, 'create'])->name('incident_reports.victims.create');
         Route::post('/victims', [VictimController::class, 'store'])->name('incident_reports.victims.store');
+
+        Route::get('/house-impact/create', [HouseImpactController::class, 'create'])->name('house_impacts.create');
+        Route::post('/house-impact', [HouseImpactController::class, 'store'])->name('house_impacts.store');
+
+        Route::get('/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
+        Route::post('/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
+
+        Route::get('/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
+        Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
     });
 });
 

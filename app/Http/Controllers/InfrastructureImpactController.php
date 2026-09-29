@@ -108,4 +108,16 @@ class InfrastructureImpactController extends Controller
             ->route('incident_reports.show', $incidentReport->id)
             ->with('success', 'Dampak infrastruktur berhasil ditambahkan.');
     }
+
+
+    public function edit(IncidentReport $incidentReport){
+        $infrastructuresImpact = InfrastructureImpact::findOrFail($incidentReport);
+        $infrastructures = Infrastructure::orderBy('name')
+            ->get();
+
+        return view(
+            'admin.pusdalops.incident.infrastructure_impact.edit',
+            compact('incidentReport', 'infrastructures', 'infrastructuresImpact')
+        );
+    }
 }
