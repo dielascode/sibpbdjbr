@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthLoginController;
+use App\Http\Controllers\BatchStockController;
 use App\Http\Controllers\CallCenterController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ToolsController;
@@ -29,6 +30,8 @@ use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\OtherImpactController;
 use App\Http\Controllers\PopulationImpactController;
+use App\Http\Controllers\ReceiptHistoryController;
+use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\VictimController;
 
 Route::get('/', function () {
@@ -72,6 +75,19 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
 
+    Route::resource('receipts', ReceiptHistoryController::class);
+    Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])
+        ->name('receipts.details.create');
+
+    Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])
+        ->name('receipts.details.store');
+
+    Route::get('/stocks', [BatchStockController::class, 'index'])
+        ->name('stocks.index');
+
+    Route::get('/stocks/{id}', [BatchStockController::class, 'show'])
+        ->name('stocks.show');
+
 
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
@@ -85,8 +101,8 @@ Route::prefix('superadmin')->group(function () {
 
         Route::get('/house-impact/create', [HouseImpactController::class, 'create'])->name('house_impacts.create');
         Route::post('/house-impact', [HouseImpactController::class, 'store'])->name('house_impacts.store');
-        Route::get('/house_impacts/{id}/edit',[HouseImpactController::class, 'edit'])->name('house_impacts.edit');
-        Route::put('/house_impacts/{id}',[HouseImpactController::class, 'update'])->name('house_impacts.update');
+        Route::get('/house_impacts/{id}/edit', [HouseImpactController::class, 'edit'])->name('house_impacts.edit');
+        Route::put('/house_impacts/{id}', [HouseImpactController::class, 'update'])->name('house_impacts.update');
 
         Route::get('/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
         Route::post('/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
@@ -94,7 +110,6 @@ Route::prefix('superadmin')->group(function () {
         Route::get('/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
         Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
     });
-    
 });
 
 // Locale Switch Route

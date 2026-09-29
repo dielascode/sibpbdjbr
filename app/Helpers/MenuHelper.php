@@ -90,9 +90,14 @@ class MenuHelper
                 'name' => 'Logistik',
                 'subItems' => [
                     [
+                        'name' => 'Data Barang',
+                        'path' => route('stocks.index'),
+                        // 'path' => '/',
+                    ],
+                    [
                         'name' => 'Penerimaan Barang',
-                        // 'path' => route('receipts.index'),
-                        'path' => '/',
+                        'path' => route('receipts.index'),
+                        // 'path' => '/',
                     ],
                     [
                         'name' => 'Pengeluaran Barang',
