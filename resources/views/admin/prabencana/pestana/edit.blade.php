@@ -10,25 +10,6 @@
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            {{-- Village ID (Desa) --}}
-            <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Desa / Kelurahan <span class="text-red-500">*</span>
-                </label>
-                <select name="village_id" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    <option value="">-- Pilih Desa --</option>
-                    @foreach ($villages as $village)
-                        <option value="{{ $village->id }}" {{ old('village_id', $pestana->village_id) == $village->id ? 'selected' : '' }}>
-                            {{ $village->name }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('village_id')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
-
             {{-- Subdistrict ID (Kecamatan) --}}
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -48,6 +29,25 @@
                 @enderror
             </div>
 
+            {{-- Village ID (Desa) --}}
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Desa / Kelurahan <span class="text-red-500">*</span>
+                </label>
+                <select name="village_id" required
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                    <option value="">-- Pilih Desa --</option>
+                    @foreach ($villages as $village)
+                        <option value="{{ $village->id }}" {{ old('village_id', $pestana->village_id) == $village->id ? 'selected' : '' }}>
+                            {{ $village->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('village_id')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
             {{-- Nama Pesantren (Leader Name / name) --}}
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -56,7 +56,7 @@
                 <input type="text" name="name" value="{{ old('name', $pestana->name) }}" required maxlength="100"
                     placeholder="Masukkan nama pimpinan"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
-                <p class="text-gray-400 text-xs mt-1">Maksimal 100 karakter (huruf, angka, titik, koma, petik).</p>
+                <p class="text-gray-400 text-xs mt-1">Maksimal 100 karakter. Otomatis menjadi huruf kapital.</p>
                 @error('name')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
@@ -67,10 +67,10 @@
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Nomor Telepon <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="contact" value="{{ old('contact', $pestana->contact) }}" required maxlength="15"
+                <input type="text" name="contact" value="{{ old('contact', $pestana->contact) }}" required maxlength="13"
                     placeholder="Contoh: 081234567890"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
-                <p class="text-gray-400 text-xs mt-1">Maksimal 15 digit (angka, plus, atau strip).</p>
+                <p class="text-gray-400 text-xs mt-1">Maksimal 13 digit angka.</p>
                 @error('contact')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
@@ -84,7 +84,6 @@
                 <input type="text" name="address" value="{{ old('address', $pestana->address) }}" required maxlength="255"
                     placeholder="Masukkan alamat lengkap pesantren"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
-                <p class="text-gray-400 text-xs mt-1">Maksimal 255 karakter.</p>
                 @error('address')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
@@ -98,7 +97,6 @@
                 <textarea name="description" rows="4" required maxlength="255"
                     placeholder="Masukkan deskripsi mengenai pestana ini"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">{{ old('description', $pestana->description) }}</textarea>
-                <p class="text-gray-400 text-xs mt-1">Maksimal 255 karakter.</p>
                 @error('description')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror

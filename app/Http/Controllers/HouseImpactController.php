@@ -88,4 +88,25 @@ class HouseImpactController extends Controller
             ->route('incident_reports.show', $incidentReport->id)
             ->with('success', 'Data dampak rumah berhasil ditambahkan.');
     }
+// uji coba
+    public function edit(HouseImpact $house_impact)
+    {
+        return view('admin.pusdalops.incident.house_impact.edit', [
+            'incidentReport' => $house_impact->incidentReport,
+            'houseImpact'    => $house_impact,
+        ]);
+    }
+
+    public function update(Request $request, HouseImpact $house_impact)
+    {
+        $validated = $request->validate([
+            // ...
+        ]);
+
+        $house_impact->update($validated);
+
+        return redirect()
+            ->route('incident_reports.show', $house_impact->incident_reports_id)   // ← pakai ini, bukan $incidentReport->id
+            ->with('success', 'Dampak rumah berhasil diperbarui.');
+    }
 }
