@@ -62,6 +62,7 @@ class ExpenseHistoryDetailController extends Controller
             'unit_id' => ['nullable', 'exists:units,id'],
         ]);
 
+        // Harus pilih barang atau paket
         if (empty($validated['item_id']) && empty($validated['package_id'])) {
             return back()
                 ->withErrors([
@@ -70,36 +71,58 @@ class ExpenseHistoryDetailController extends Controller
                 ->withInput();
         }
 
-        DB::transaction(function () use ($validated, $expense) {
-            if (!empty($validated['item_id'])) {
+        /*
+    |--------------------------------------------------------------------------
+    | PENGELUARAN BARANG
+    |--------------------------------------------------------------------------
+    */
 
-                $requiredQty = $validated['qty'];
+        if (!empty($validated['item_id'])) {
 
-                $batches = BatchStock::where(
-                    'item_id',
-                    $validated['item_id']
+            $requiredQty = $validated['qty'];
+
+            // Ambil batch yang masih tersedia
+            $batches = BatchStock::where(
+                'item_id',
+                $validated['item_id']
+            )
+                ->where('qty_avb', '>', 0)
+                ->where(function ($query) {
+                    $query->whereNull('date_exp')
+                        ->orWhereDate('date_exp', '>=', now());
+                })
+                ->orderByRaw(
+                    'CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END'
                 )
-                    ->where('qty_avb', '>', 0)
-                    ->where(function ($query) {
-                        $query->whereNull('date_exp')
-                            ->orWhereDate('date_exp', '>=', now());
-                    })
-                    ->orderByRaw(
-                        'CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END'
-                    )
-                    ->orderBy('date_exp', 'asc')
-                    ->orderBy('date_in', 'asc')
-                    ->lockForUpdate()
-                    ->get();
+                ->orderBy('date_exp', 'asc')
+                ->orderBy('date_in', 'asc')
+                ->get();
 
-                $availableQty = $batches->sum('qty_avb');
+            // Hitung total stok
+            $availableQty = $batches->sum('qty_avb');
 
-                if ($availableQty < $requiredQty) {
-                    throw new \Exception(
-                        'Stok barang tidak mencukupi. Stok tersedia: '
-                        . $availableQty
+            // CEK STOK SEBELUM TRANSACTION
+            if ($availableQty < $requiredQty) {
+                return back()
+                    ->withInput()
+                    ->with(
+                        'error',
+                        "Stok barang tidak mencukupi. Stok tersedia: {$availableQty}, sedangkan yang diminta: {$requiredQty}."
                     );
-                }
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | SIMPAN PENGELUARAN
+        |--------------------------------------------------------------------------
+        */
+
+            DB::transaction(function () use (
+                $validated,
+                $expense,
+                $batches,
+                $requiredQty
+            ) {
 
                 $detail = ExpenseHistoryDetail::create([
                     'expense_id' => $expense->id,
@@ -109,39 +132,52 @@ class ExpenseHistoryDetailController extends Controller
                     'unit_id' => $validated['unit_id'] ?? null,
                 ]);
 
+                $remainingQty = $requiredQty;
+
                 foreach ($batches as $batch) {
 
-                    if ($requiredQty <= 0) {
+                    if ($remainingQty <= 0) {
                         break;
                     }
 
                     $usedQty = min(
-                        $requiredQty,
+                        $remainingQty,
                         $batch->qty_avb
                     );
 
+                    // Simpan batch yang digunakan
                     ExpenseHistoryDetailBatch::create([
                         'expense_detail_id' => $detail->id,
                         'batch_id' => $batch->id,
                         'qty' => $usedQty,
                     ]);
 
+                    // Kurangi stok
                     $batch->decrement(
                         'qty_avb',
                         $usedQty
                     );
 
-                    $requiredQty -= $usedQty;
+                    $remainingQty -= $usedQty;
                 }
-            }
+            });
+        }
 
-            if (!empty($validated['package_id'])) {
+        /*
+    |--------------------------------------------------------------------------
+    | PENGELUARAN PAKET
+    |--------------------------------------------------------------------------
+    */
 
-                throw new \Exception(
+        if (!empty($validated['package_id'])) {
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
                     'Pengeluaran paket belum diaktifkan.'
                 );
-            }
-        });
+        }
 
         return redirect()
             ->route('expenses.show', $expense->id)
