@@ -15,7 +15,7 @@
             </div>
         @endif
 
-        <form action="{{ route('infrastructure_impacts.store') }}" method="POST" class="space-y-5">
+        <form action="{{ route('\') }}" method="POST" class="space-y-5">
             @csrf
 
             <div>
@@ -26,12 +26,12 @@
                 <select name="incident_reports_id" id="incident_reports_id" required
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
                     <option value="">-- Pilih Laporan Insiden --</option>
-                    {{-- Ganti $incidentReports dengan data laporan insiden dari controller Anda --}}
-                    @foreach ($incidentReports ?? [] as $report)
+                   
+                    {{-- @foreach ($incidentReports ?? [] as $report)
                         <option value="{{ $report->id }}" @selected(old('incident_reports_id') == $report->id)>
                             {{ $report->title ?? ('Laporan #' . $report->id) }}
                         </option>
-                    @endforeach
+                    @endforeach --}}
                 </select>
             </div>
 
