@@ -18,4 +18,5 @@ class HouseImpact extends Model
             'incident_reports_id'
         );
     }
+    
 }
