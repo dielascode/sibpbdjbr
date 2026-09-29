@@ -15,25 +15,15 @@
             </div>
         @endif
 
-        <form action="{{ route('\', $victim->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('incident_reports.victims.update', [
+            'incidentReport' => $incidentReport->id,
+            'id' => $victim->id,
+        ]) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
 
-            <div>
-                <label for="incident_reports_id"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Laporan Insiden
-                </label>
-                <select name="incident_reports_id" id="incident_reports_id" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
-                    <option value="">-- Pilih Laporan Insiden --</option>
-                    {{-- @foreach ($incidentReports ?? [] as $report)
-                        <option value="{{ $report->id }}"
-                            @selected(old('incident_reports_id', $victim->incident_reports_id) == $report->id)>
-                            {{ $report->title ?? ('Laporan #' . $report->id) }}
-                        </option>
-                    @endforeach --}}
-                </select>
+            <div class="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
+                Data korban untuk kejadian #{{ $incidentReport->id }}.
             </div>
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -70,7 +60,7 @@
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
                     Perbarui
                 </button>
-                <a href="{{ route('victims.index') }}"
+                <a href="{{ route('incident_reports.show', $incidentReport->id) }}"
                     class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:bg-white/[0.06]">
                     Batal
                 </a>
