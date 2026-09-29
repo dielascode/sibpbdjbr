@@ -173,7 +173,10 @@
                 </h3>
 
                 @if ($incident->houseImpact)
-                    <a href="{{ route('house_impacts.edit', $incident->houseImpact->id) }}"
+                    <a href="{{ route('house_impacts.edit', [
+                        'incidentReport' => $incident->id,
+                        'id' => $incident->houseImpact->id,
+                    ]) }}"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
                         Edit
                     </a>

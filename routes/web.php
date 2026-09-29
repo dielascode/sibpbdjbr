@@ -89,7 +89,9 @@ Route::prefix('superadmin')->group(function () {
 
         Route::get('/house-impact/create', [HouseImpactController::class, 'create'])->name('house_impacts.create');
         Route::post('/house-impact', [HouseImpactController::class, 'store'])->name('house_impacts.store');
-        
+        Route::get('/house_impacts/{id}/edit',[HouseImpactController::class, 'edit'])->name('house_impacts.edit');
+        Route::put('/house_impacts/{id}',[HouseImpactController::class, 'update'])->name('house_impacts.update');
+
         Route::get('/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
         Route::post('/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
 
@@ -98,9 +100,7 @@ Route::prefix('superadmin')->group(function () {
         Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
         Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
     });
-    Route::get('house-impacts/{house_impact}/edit', [HouseImpactController::class, 'edit'])->name('house_impacts.edit');
-    Route::put('house-impacts/{house_impact}', [HouseImpactController::class, 'update'])->name('house_impacts.update');
-
+    
 });
 
 // Locale Switch Route

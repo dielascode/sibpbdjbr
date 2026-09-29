@@ -6,7 +6,8 @@
     <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
 
         @if ($errors->any())
-            <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
+            <div
+                class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
                 <ul class="list-disc pl-5 space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -15,24 +16,29 @@
             </div>
         @endif
 
-        <form action="{{ route('house_impacts.update', $houseImpact->id) }}" method="POST" class="space-y-5">
+        <form
+            action="{{ route('house_impacts.update', [
+                'incidentReport' => $incidentReport->id,
+                'id' => $houseImpact->id,
+            ]) }}"
+            method="POST" class="space-y-5">
             @csrf
             @method('PUT')
 
-            <div>  
+            <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Laporan Insiden
                 </label>
-                <p class="rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                    {{ $incidentReport->title ?? ('Laporan #' . $incidentReport->id) }}
+                <p
+                    class="rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                    {{ $incidentReport->title ?? 'Laporan #' . $incidentReport->id }}
                 </p>
             </div>
-            
+
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                 <div>
-                    <label for="light_damaged"
-                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    <label for="light_damaged" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Rusak Ringan
                     </label>
                     <input type="number" name="light_damaged" id="light_damaged"
@@ -41,8 +47,7 @@
                 </div>
 
                 <div>
-                    <label for="medium_damaged"
-                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    <label for="medium_damaged" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Rusak Sedang
                     </label>
                     <input type="number" name="medium_damaged" id="medium_damaged"
@@ -51,8 +56,7 @@
                 </div>
 
                 <div>
-                    <label for="heavy_damaged"
-                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    <label for="heavy_damaged" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Rusak Berat
                     </label>
                     <input type="number" name="heavy_damaged" id="heavy_damaged"
