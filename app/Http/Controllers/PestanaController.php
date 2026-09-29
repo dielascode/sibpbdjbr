@@ -45,9 +45,11 @@ class PestanaController extends Controller
         $validated = $request->validate([
             'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
-            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/'],
+            // Nama unik, anti-simbol, max 100
+            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/', 'unique:pestanas,name'],
             'address'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-\/]+$/'],
-            'contact'        => ['required', 'string', 'max:15', 'regex:/^[0-9\+\-\s]+$/'],
+            // Kontak unik, anti-simbol huruf, max 13
+            'contact'        => ['required', 'string', 'max:13', 'regex:/^[0-9\+\-\s]+$/', 'unique:pestanas,contact'],
             'description'    => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
             'status'         => 'required|string|max:30',
         ], [
@@ -56,17 +58,22 @@ class PestanaController extends Controller
             'name.required'           => 'Nama Pimpinan/Kepala Pondok wajib diisi.',
             'name.max'                => 'Nama maksimal 100 karakter.',
             'name.regex'              => 'Nama hanya boleh berisi huruf, angka, titik, koma, dan tanda petik.',
+            'name.unique'             => 'Nama Pimpinan ini sudah terdaftar. Hindari data ganda.',
             'address.required'        => 'Alamat lengkap wajib diisi.',
             'address.max'             => 'Alamat maksimal 255 karakter.',
             'address.regex'           => 'Alamat mengandung simbol yang tidak diizinkan.',
             'contact.required'        => 'Nomor telepon wajib diisi.',
-            'contact.max'             => 'Nomor telepon maksimal 15 digit.',
+            'contact.max'             => 'Nomor telepon maksimal 13 digit.',
             'contact.regex'           => 'Nomor telepon hanya boleh berisi angka, spasi, plus (+), atau strip (-).',
+            'contact.unique'          => 'Nomor telepon ini sudah terdaftar pada pesantren lain.',
             'description.required'    => 'Deskripsi/Keterangan wajib diisi.',
             'description.max'         => 'Deskripsi maksimal 255 karakter.',
             'description.regex'       => 'Deskripsi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
             'status.required'         => 'Status Pestana wajib dipilih.',
         ]);
+
+        // Otomatisasi Uppercase untuk Nama Pimpinan
+        $validated['name'] = strtoupper($validated['name']);
 
         Pestana::create($validated);
 
@@ -89,9 +96,11 @@ class PestanaController extends Controller
         $validated = $request->validate([
             'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
-            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/'],
+            // Pengecualian ID saat update agar tidak bentrok unique name
+            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/', 'unique:pestanas,name,' . $id],
             'address'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-\/]+$/'],
-            'contact'        => ['required', 'string', 'max:15', 'regex:/^[0-9\+\-\s]+$/'],
+            // Pengecualian ID saat update agar tidak bentrok unique contact
+            'contact'        => ['required', 'string', 'max:13', 'regex:/^[0-9\+\-\s]+$/', 'unique:pestanas,contact,' . $id],
             'description'    => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
             'status'         => 'required|string|max:30',
         ], [
@@ -100,17 +109,22 @@ class PestanaController extends Controller
             'name.required'           => 'Nama Pimpinan/Kepala Pondok wajib diisi.',
             'name.max'                => 'Nama maksimal 100 karakter.',
             'name.regex'              => 'Nama hanya boleh berisi huruf, angka, titik, koma, dan tanda petik.',
+            'name.unique'             => 'Nama Pimpinan ini sudah terdaftar. Hindari data ganda.',
             'address.required'        => 'Alamat lengkap wajib diisi.',
             'address.max'             => 'Alamat maksimal 255 karakter.',
             'address.regex'           => 'Alamat mengandung simbol yang tidak diizinkan.',
             'contact.required'        => 'Nomor telepon wajib diisi.',
-            'contact.max'             => 'Nomor telepon maksimal 15 digit.',
+            'contact.max'             => 'Nomor telepon maksimal 13 digit.',
             'contact.regex'           => 'Nomor telepon hanya boleh berisi angka, spasi, plus (+), atau strip (-).',
+            'contact.unique'          => 'Nomor telepon ini sudah terdaftar pada pesantren lain.',
             'description.required'    => 'Deskripsi/Keterangan wajib diisi.',
             'description.max'         => 'Deskripsi maksimal 255 karakter.',
             'description.regex'       => 'Deskripsi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
             'status.required'         => 'Status Pestana wajib dipilih.',
         ]);
+
+        // Otomatisasi Uppercase untuk Nama Pimpinan
+        $validated['name'] = strtoupper($validated['name']);
 
         $pestana = Pestana::findOrFail($id);
         $pestana->update($validated);
