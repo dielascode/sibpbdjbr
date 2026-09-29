@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tools;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ToolsController extends Controller
 {
     public function index()
     {
-        $tools = Tools::all();
+        $tools = Tools::latest()->get();
 
         return view('admin.tools.index', compact('tools'));
     }
@@ -22,15 +22,30 @@ class ToolsController extends Controller
 
     public function store(Request $request)
     {
+        $messages = [
+            'name.required'  => 'Nama peralatan wajib diisi.',
+            'name.regex'     => 'Nama peralatan hanya boleh berisi huruf dan spasi (tidak boleh angka atau simbol).',
+            'name.unique'    => 'Nama peralatan sudah terdaftar di sistem (duplikat).',
+            'qty.required'   => 'Jumlah unit wajib diisi.',
+            'qty.integer'    => 'Jumlah unit harus berupa bilangan bulat.',
+            'qty.min'        => 'Jumlah unit minimal 0.',
+            'qty.max'        => 'Jumlah unit maksimal 1000.',
+            'status.in'      => 'Status yang dipilih tidak valid.',
+            'condition.in'   => 'Kondisi yang dipilih tidak valid.',
+        ];
+
         $validated = $request->validate([
             'name' => [
                 'required',
                 'string',
                 'max:255',
+                'regex:/^[a-zA-Z\s]+$/',
+                'unique:tools,name',
             ],
             'qty' => [
                 'required',
                 'integer',
+                'min:0',
                 'max:1000',
             ],
             'status' => [
@@ -41,18 +56,20 @@ class ToolsController extends Controller
                 'required',
                 'in:baik,rusak',
             ],
-        ]);
+        ], $messages);
 
-        Tools::create([
-            'name' => $validated['name'],
-            'qty' => $validated['qty'],
-            'status' => $validated['status'],
-            'condition' => $validated['condition'],
-        ]);
+        try {
+            Tools::create($validated);
 
-        return redirect()
-            ->route('tools.index')
-            ->with('Success', 'Data Peralatan berhasil disimpan.');
+            return redirect()
+                ->route('tools.index')
+                ->with('success', 'Data peralatan berhasil disimpan.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan data peralatan: ' . $e->getMessage());
+        }
     }
 
     public function edit($id)
@@ -64,15 +81,30 @@ class ToolsController extends Controller
 
     public function update(Request $request, $id)
     {
+        $messages = [
+            'name.required'  => 'Nama peralatan wajib diisi.',
+            'name.regex'     => 'Nama peralatan hanya boleh berisi huruf dan spasi (tidak boleh angka atau simbol).',
+            'name.unique'    => 'Nama peralatan sudah digunakan oleh data lain.',
+            'qty.required'   => 'Jumlah unit wajib diisi.',
+            'qty.integer'    => 'Jumlah unit harus berupa bilangan bulat.',
+            'qty.min'        => 'Jumlah unit minimal 0.',
+            'qty.max'        => 'Jumlah unit maksimal 1000.',
+            'status.in'      => 'Status yang dipilih tidak valid.',
+            'condition.in'   => 'Kondisi yang dipilih tidak valid.',
+        ];
+
         $validated = $request->validate([
             'name' => [
                 'required',
                 'string',
                 'max:255',
+                'regex:/^[a-zA-Z\s]+$/',
+                Rule::unique('tools', 'name')->ignore($id),
             ],
             'qty' => [
                 'required',
                 'integer',
+                'min:0',
                 'max:1000',
             ],
             'status' => [
@@ -83,30 +115,36 @@ class ToolsController extends Controller
                 'required',
                 'in:baik,rusak',
             ],
-        ]);
+        ], $messages);
 
-        $tools = Tools::findOrFail($id);
+        try {
+            $tools = Tools::findOrFail($id);
+            $tools->update($validated);
 
-        $tools->update([
-            'name' => $validated['name'],
-            'qty' => $validated['qty'],
-            'status' => $validated['status'],
-            'condition' => $validated['condition'],
-        ]);
-
-        return redirect()
-            ->route('tools.index')
-            ->with('Success', 'Data Peralatan berhasil diperbarui.');
+            return redirect()
+                ->route('tools.index')
+                ->with('success', 'Data peralatan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui data peralatan: ' . $e->getMessage());
+        }
     }
 
     public function destroy($id)
     {
-        $tools = Tools::findOrFail($id);
+        try {
+            $tools = Tools::findOrFail($id);
+            $tools->delete();
 
-        $tools->delete();
-
-        return redirect()
-            ->route('tools.index')
-            ->with('Success', 'Data Peralatan berhasil dihapus.');
+            return redirect()
+                ->route('tools.index')
+                ->with('success', 'Data peralatan berhasil dihapus.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('tools.index')
+                ->with('error', 'Gagal menghapus data: ' . $e->getMessage());
+        }
     }
 }
