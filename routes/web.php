@@ -28,6 +28,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\OtherImpactController;
+use App\Http\Controllers\IncidentDocsController;
 use App\Http\Controllers\PopulationImpactController;
 use App\Http\Controllers\VictimController;
 
@@ -69,6 +70,9 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('units', UnitController::class)->except(['show']);
 
     Route::resource('incident_reports', IncidentReportController::class);
+    Route::resource('incident_docs', IncidentDocsController::class)
+        ->only(['create', 'store', 'edit', 'update'])
+        ->parameters(['incident_docs' => 'incidentDoc']);
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
 
@@ -91,6 +95,8 @@ Route::prefix('superadmin')->group(function () {
 
         Route::get('/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
         Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
+        Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
+        Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
     });
     Route::get('house-impacts/{house_impact}/edit', [HouseImpactController::class, 'edit'])->name('house_impacts.edit');
     Route::put('house-impacts/{house_impact}', [HouseImpactController::class, 'update'])->name('house_impacts.update');

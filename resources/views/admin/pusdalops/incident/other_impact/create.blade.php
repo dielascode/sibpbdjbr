@@ -67,7 +67,7 @@
                         Jumlah
                     </label>
 
-                    <input type="number" name="qty" id="qty" value="{{ old('qty', 0) }}" min="0" required
+                    <input type="number" name="qty" id="qty" value="{{ old('qty', 0) }}" min="0" max="4294967295" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">
 
                     @error('qty')
@@ -84,7 +84,7 @@
                     </label>
 
                     <input type="number" name="wide" id="wide" value="{{ old('wide') }}" step="0.01"
-                        min="0" placeholder="Opsional"
+                        min="0" max="9999999999.99" placeholder="Opsional"
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">
 
                     @error('wide')
@@ -104,7 +104,7 @@
                     </label>
 
                     <input type="number" name="light_damaged" id="light_damaged" value="{{ old('light_damaged', 0) }}"
-                        min="0" required
+                        min="0" max="4294967295" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">
 
                     @error('light_damaged')
@@ -120,7 +120,7 @@
                     </label>
 
                     <input type="number" name="medium_damaged" id="medium_damaged" value="{{ old('medium_damaged', 0) }}"
-                        min="0" required
+                        min="0" max="4294967295" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">
 
                     @error('medium_damaged')
@@ -136,7 +136,7 @@
                     </label>
 
                     <input type="number" name="heavy_damaged" id="heavy_damaged" value="{{ old('heavy_damaged', 0) }}"
-                        min="0" required
+                        min="0" max="4294967295" required
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800">
 
                     @error('heavy_damaged')
