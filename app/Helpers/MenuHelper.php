@@ -87,13 +87,8 @@ class MenuHelper
             // ==========================================
             [
                 'icon' => 'box',
-                'name' => 'Gudang',
+                'name' => 'Logistik',
                 'subItems' => [
-                    [
-                        'name' => 'Stok Barang',
-                        'path' => '/',
-                        // 'path' => route('stock.index'),
-                    ],
                     [
                         'name' => 'Penerimaan Barang',
                         // 'path' => route('receipts.index'),
@@ -105,8 +100,33 @@ class MenuHelper
                         'path' => '/',
                     ],
                     [
-                        'name' => 'Peralatan',
-                        'path' => route('tools.index'),
+                        'name' => 'Master Data',
+                        'subItems' => [
+                            [
+                                'name' => 'Kategori Barang',
+                                'path' => route('category_items.index'),
+                            ],
+                            [
+                                'name' => 'Barang',
+                                'path' => route('items.index'),
+
+                            ],
+                            [
+                                'name' => 'Sumber Barang',
+                                'path' => route('sources.index'),
+
+                            ],
+                            [
+                                'name' => 'Satuan',
+                                'path' => route('units.index'),
+
+                            ],
+                            [
+                                'name' => 'Gudang',
+                                'path' => route('storages.index'),
+
+                            ],
+                        ],
                     ],
                 ],
             ],
