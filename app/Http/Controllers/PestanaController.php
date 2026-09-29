@@ -9,17 +9,12 @@ use App\Models\Village;
 
 class PestanaController extends Controller
 {
-    /**
-     * Menampilkan daftar data Pestana.
-     */
     public function index(Request $request)
     {
         $search = $request->input('search');
 
-        // Mengambil data pestana beserta relasi subdistrict dan village
         $pestanas = Pestana::with(['subdistrict', 'village'])
             ->when($search, function ($query) use ($search) {
-                // Logika pencarian berdasarkan nama pestana, kontak, alamat, atau nama desa/kecamatan
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('contact', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%")
@@ -37,112 +32,99 @@ class PestanaController extends Controller
         return view('admin.prabencana.pestana.index', compact('pestanas'));
     }
 
-    /**
-     * Menampilkan form untuk menambah data Pestana baru.
-     */
     public function create()
     {
-        // Mengambil semua data kecamatan dan desa untuk dropdown
         $subdistricts = Subdistrict::orderBy('name', 'asc')->get();
         $villages = Village::orderBy('name', 'asc')->get();
 
         return view('admin.prabencana.pestana.create', compact('subdistricts', 'villages'));
     }
 
-    /**
-     * Menyimpan data Pestana baru ke database.
-     */
     public function store(Request $request)
     {
-        // Validasi input dari form
         $validated = $request->validate([
             'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
-            'name'           => 'required|string|max:150',
-            'address'        => 'required|string|max:500',
-            'contact'        => 'required|string|max:20',
-            'description'    => 'required|string',
+            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/'],
+            'address'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-\/]+$/'],
+            'contact'        => ['required', 'string', 'max:15', 'regex:/^[0-9\+\-\s]+$/'],
+            'description'    => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
             'status'         => 'required|string|max:30',
         ], [
             'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
             'village_id.required'     => 'Desa/Kelurahan wajib dipilih.',
-            'name.required'           => 'Nama Pestana wajib diisi.',
-            'address.required'        => 'Alamat wajib diisi.',
-            'contact.required'        => 'Kontak wajib diisi.',
-            'description.required'    => 'Deskripsi wajib diisi.',
-            'status.required'         => 'Status wajib dipilih.',
+            'name.required'           => 'Nama Pimpinan/Kepala Pondok wajib diisi.',
+            'name.max'                => 'Nama maksimal 100 karakter.',
+            'name.regex'              => 'Nama hanya boleh berisi huruf, angka, titik, koma, dan tanda petik.',
+            'address.required'        => 'Alamat lengkap wajib diisi.',
+            'address.max'             => 'Alamat maksimal 255 karakter.',
+            'address.regex'           => 'Alamat mengandung simbol yang tidak diizinkan.',
+            'contact.required'        => 'Nomor telepon wajib diisi.',
+            'contact.max'             => 'Nomor telepon maksimal 15 digit.',
+            'contact.regex'           => 'Nomor telepon hanya boleh berisi angka, spasi, plus (+), atau strip (-).',
+            'description.required'    => 'Deskripsi/Keterangan wajib diisi.',
+            'description.max'         => 'Deskripsi maksimal 255 karakter.',
+            'description.regex'       => 'Deskripsi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
+            'status.required'         => 'Status Pestana wajib dipilih.',
         ]);
 
-        // Simpan ke database
         Pestana::create($validated);
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('pestana.index')
             ->with('success', 'Data Pestana berhasil ditambahkan.');
     }
 
-    /**
-     * Menampilkan form untuk mengedit data Pestana.
-     */
     public function edit(string $id)
     {
-        // Mengambil data pestana berdasarkan ID
         $pestana = Pestana::findOrFail($id);
-
-        // Mengambil data kecamatan dan desa untuk dropdown
         $subdistricts = Subdistrict::orderBy('name', 'asc')->get();
         $villages = Village::orderBy('name', 'asc')->get();
 
         return view('admin.prabencana.pestana.edit', compact('pestana', 'subdistricts', 'villages'));
     }
 
-    /**
-     * Memperbarui data Pestana di database.
-     */
     public function update(Request $request, string $id)
     {
-        // Validasi input form edit
         $validated = $request->validate([
             'subdistrict_id' => 'required|exists:sub_districts,id',
             'village_id'     => 'required|exists:villages,id',
-            'name'           => 'required|string|max:150',
-            'address'        => 'required|string|max:500',
-            'contact'        => 'required|string|max:20',
-            'description'    => 'required|string',
+            'name'           => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\']+$/'],
+            'address'        => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-\/]+$/'],
+            'contact'        => ['required', 'string', 'max:15', 'regex:/^[0-9\+\-\s]+$/'],
+            'description'    => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
             'status'         => 'required|string|max:30',
         ], [
             'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
             'village_id.required'     => 'Desa/Kelurahan wajib dipilih.',
-            'name.required'           => 'Nama Pestana wajib diisi.',
-            'address.required'        => 'Alamat wajib diisi.',
-            'contact.required'        => 'Kontak wajib diisi.',
-            'description.required'    => 'Deskripsi wajib diisi.',
-            'status.required'         => 'Status wajib dipilih.',
+            'name.required'           => 'Nama Pimpinan/Kepala Pondok wajib diisi.',
+            'name.max'                => 'Nama maksimal 100 karakter.',
+            'name.regex'              => 'Nama hanya boleh berisi huruf, angka, titik, koma, dan tanda petik.',
+            'address.required'        => 'Alamat lengkap wajib diisi.',
+            'address.max'             => 'Alamat maksimal 255 karakter.',
+            'address.regex'           => 'Alamat mengandung simbol yang tidak diizinkan.',
+            'contact.required'        => 'Nomor telepon wajib diisi.',
+            'contact.max'             => 'Nomor telepon maksimal 15 digit.',
+            'contact.regex'           => 'Nomor telepon hanya boleh berisi angka, spasi, plus (+), atau strip (-).',
+            'description.required'    => 'Deskripsi/Keterangan wajib diisi.',
+            'description.max'         => 'Deskripsi maksimal 255 karakter.',
+            'description.regex'       => 'Deskripsi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
+            'status.required'         => 'Status Pestana wajib dipilih.',
         ]);
 
-        // Cari data dan lakukan update
         $pestana = Pestana::findOrFail($id);
         $pestana->update($validated);
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('pestana.index')
             ->with('success', 'Data Pestana berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus data Pestana dari database.
-     */
     public function destroy(string $id)
     {
-        // Cari data pestana berdasarkan ID
         $pestana = Pestana::findOrFail($id);
-
-        // Hapus data
         $pestana->delete();
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('pestana.index')
             ->with('success', 'Data Pestana berhasil dihapus.');
