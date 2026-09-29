@@ -89,12 +89,12 @@
                                     <div class="flex items-center">
                                         <div class="shrink-0 w-8 h-8">
                                             <div class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                                                {{ strtoupper(substr($item->leader_name, 0, 1)) }}
+                                                {{ strtoupper(substr($item->name, 0, 1)) }}
                                             </div>
                                         </div>
                                         <div class="ltr:ml-4 rtl:mr-4">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
-                                                {{ $item->leader_name }}
+                                                {{ $item->name }}
                                             </div>
                                         </div>
                                     </div>
@@ -103,7 +103,7 @@
                                 <!-- Phone Number -->
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->phone_number }}
+                                        {{ $item->contact ?: 'Belum diisi' }}
                                     </div>
                                 </td>
 

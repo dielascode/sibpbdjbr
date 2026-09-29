@@ -7,99 +7,299 @@ use App\Models\SubDistrict;
 use App\Models\Village;
 use Illuminate\Http\Request;
 
-class SpabController extends Controller
+class SPABController extends Controller
 {
     /**
-     * Tampilkan daftar data SPAB.
+     * Menampilkan daftar SPAB.
      */
     public function index()
     {
-        $spabs = Spab::with(['subdistrict', 'village'])->latest()->paginate(10);
+        $spabs = Spab::with(['subdistrict', 'village'])->get();
+
         return view('admin.prabencana.spab.index', compact('spabs'));
     }
 
     /**
-     * Tampilkan form untuk membuat SPAB baru.
+     * Menampilkan form tambah SPAB.
      */
     public function create()
     {
         $subdistricts = SubDistrict::all();
         $villages = Village::all();
 
-        return view('admin.prabencana.spab.create', compact('subdistricts', 'villages'));
+        return view('admin.prabencana.spab.create', compact(
+            'subdistricts',
+            'villages'
+        ));
     }
 
     /**
-     * Simpan data SPAB baru ke database.
+     * Menyimpan data SPAB baru.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'            => 'required|string|max:200',
-            'subdistrict_id'  => 'required|exists:sub_districts,id',
-            'village_id'      => 'required|exists:villages,id',
-            'institution'     => 'required|in:dispendikprov,kemenag,dispendikkab',
-            'level_education' => 'required|in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
-            'status'          => 'required|string|max:30',
-            'address'         => 'required|string|max:500',
-            'desc'            => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:200',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+
+            'subdistrict_id' => [
+                'required',
+                'exists:sub_districts,id',
+            ],
+
+            'village_id' => [
+                'required',
+                'exists:villages,id',
+            ],
+
+            'institution' => [
+                'required',
+                'in:dispendikprov,kemenag,dispendikkab',
+            ],
+
+            'level_education' => [
+                'required',
+                'in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
+            ],
+
+            'status' => [
+                'required',
+                'in:Aktif,Pratama',
+            ],
+
+            'address' => [
+                'required',
+                'string',
+                'min:10',
+                'max:500',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+
+            'desc' => [
+                'required',
+                'string',
+                'min:10',
+                'max:1000',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+        ], [
+            'name.required' => 'Nama SPAB wajib diisi.',
+            'name.min' => 'Nama SPAB minimal 3 karakter.',
+            'name.max' => 'Nama SPAB maksimal 200 karakter.',
+            'name.regex' => 'Nama SPAB harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
+            'subdistrict_id.exists' => 'Kecamatan yang dipilih tidak valid.',
+
+            'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
+            'village_id.exists' => 'Desa/Kelurahan yang dipilih tidak valid.',
+
+            'institution.required' => 'Instansi wajib dipilih.',
+            'institution.in' => 'Instansi yang dipilih tidak valid.',
+
+            'level_education.required' => 'Jenjang pendidikan wajib dipilih.',
+            'level_education.in' => 'Jenjang pendidikan tidak valid.',
+
+            'status.required' => 'Status wajib dipilih.',
+            'status.in' => 'Status hanya boleh Aktif atau Pratama.',
+
+            'address.required' => 'Alamat wajib diisi.',
+            'address.min' => 'Alamat minimal 10 karakter.',
+            'address.max' => 'Alamat maksimal 500 karakter.',
+            'address.regex' => 'Alamat harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'desc.required' => 'Deskripsi wajib diisi.',
+            'desc.min' => 'Deskripsi minimal 10 karakter.',
+            'desc.max' => 'Deskripsi maksimal 1000 karakter.',
+            'desc.regex' => 'Deskripsi harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | CEK DATA DUPLIKAT
+        |--------------------------------------------------------------------------
+        */
+
+        $duplicate = Spab::where('name', $validated['name'])
+            ->where('subdistrict_id', $validated['subdistrict_id'])
+            ->where('village_id', $validated['village_id'])
+            ->where('institution', $validated['institution'])
+            ->where('level_education', $validated['level_education'])
+            ->where('status', $validated['status'])
+            ->where('address', $validated['address'])
+            ->exists();
+
+        if ($duplicate) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'name' => 'Data SPAB tersebut sudah terdaftar. Silakan periksa kembali karena data yang sama tidak boleh dimasukkan dua kali.'
+                ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN DATA
+        |--------------------------------------------------------------------------
+        */
 
         Spab::create($validated);
 
-        return redirect()->route('spab.index')
+        return redirect()
+            ->route('spab.index')
             ->with('success', 'Data SPAB berhasil ditambahkan!');
     }
 
     /**
-     * Tampilkan detail SPAB (jika diperlukan).
+     * Menampilkan detail SPAB.
      */
     public function show(Spab $spab)
     {
-        return view('spab.show', compact('spab'));
+        return view('admin.prabencana.spab.show', compact('spab'));
     }
 
     /**
-     * Tampilkan form untuk mengedit SPAB.
+     * Menampilkan form edit SPAB.
      */
     public function edit(Spab $spab)
     {
         $subdistricts = SubDistrict::all();
         $villages = Village::all();
 
-        return view('admin.prabencana.spab.edit', compact('spab', 'subdistricts', 'villages'));
+        return view(
+            'admin.prabencana.spab.edit',
+            compact('spab', 'subdistricts', 'villages')
+        );
     }
 
     /**
-     * Update data SPAB di database.
+     * Update data SPAB.
      */
     public function update(Request $request, Spab $spab)
     {
         $validated = $request->validate([
-            'name'            => 'required|string|max:200',
-            'sub_district_id' => 'required|exists:sub_districts,id',
-            'village_id'      => 'required|exists:villages,id',
-            'institution'     => 'required|in:dispendikprov,kemenag,dispendikkab',
-            'level_education' => 'required|in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
-            'status'          => 'required|string|max:30',
-            'address'         => 'required|string|max:500',
-            'desc'            => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:200',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+
+            'subdistrict_id' => [
+                'required',
+                'exists:sub_districts,id',
+            ],
+
+            'village_id' => [
+                'required',
+                'exists:villages,id',
+            ],
+
+            'institution' => [
+                'required',
+                'in:dispendikprov,kemenag,dispendikkab',
+            ],
+
+            'level_education' => [
+                'required',
+                'in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
+            ],
+
+            'status' => [
+                'required',
+                'in:Aktif,Pratama',
+            ],
+
+            'address' => [
+                'required',
+                'string',
+                'min:10',
+                'max:500',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+
+            'desc' => [
+                'required',
+                'string',
+                'min:10',
+                'max:1000',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+            ],
+        ], [
+            'name.required' => 'Nama SPAB wajib diisi.',
+            'name.min' => 'Nama SPAB minimal 3 karakter.',
+            'name.regex' => 'Nama SPAB harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'subdistrict_id.required' => 'Kecamatan wajib dipilih.',
+            'subdistrict_id.exists' => 'Kecamatan tidak valid.',
+
+            'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
+            'village_id.exists' => 'Desa/Kelurahan tidak valid.',
+
+            'institution.required' => 'Instansi wajib dipilih.',
+            'institution.in' => 'Instansi tidak valid.',
+
+            'level_education.required' => 'Jenjang pendidikan wajib dipilih.',
+            'level_education.in' => 'Jenjang pendidikan tidak valid.',
+
+            'status.required' => 'Status wajib dipilih.',
+            'status.in' => 'Status hanya boleh Aktif atau Pratama.',
+
+            'address.required' => 'Alamat wajib diisi.',
+            'address.min' => 'Alamat minimal 10 karakter.',
+            'address.regex' => 'Alamat harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'desc.required' => 'Deskripsi wajib diisi.',
+            'desc.min' => 'Deskripsi minimal 10 karakter.',
+            'desc.regex' => 'Deskripsi harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | CEK DUPLIKAT SAAT EDIT
+        |--------------------------------------------------------------------------
+        */
+
+        $duplicate = Spab::where('id', '!=', $spab->id)
+            ->where('name', $validated['name'])
+            ->where('subdistrict_id', $validated['subdistrict_id'])
+            ->where('village_id', $validated['village_id'])
+            ->where('institution', $validated['institution'])
+            ->where('level_education', $validated['level_education'])
+            ->where('status', $validated['status'])
+            ->where('address', $validated['address'])
+            ->exists();
+
+        if ($duplicate) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'name' => 'Data SPAB tersebut sudah terdaftar. Data yang sama tidak dapat digunakan.'
+                ]);
+        }
 
         $spab->update($validated);
 
-        return redirect()->route('admin.prabencana.spab.index')
+        return redirect()
+            ->route('spab.index')
             ->with('success', 'Data SPAB berhasil diperbarui!');
     }
 
     /**
-     * Hapus data SPAB dari database.
+     * Menghapus SPAB.
      */
     public function destroy(Spab $spab)
     {
         $spab->delete();
 
-        return redirect()->route('admin.prabencana.spab.index')
+        return redirect()
+            ->route('spab.index')
             ->with('success', 'Data SPAB berhasil dihapus!');
     }
 }

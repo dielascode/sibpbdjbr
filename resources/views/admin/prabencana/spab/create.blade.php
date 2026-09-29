@@ -1,154 +1,560 @@
 @extends('layouts.app')
 
 @section('content')
+
 <x-common.page-breadcrumb pageTitle="Tambah SPAB" />
 
 <x-common.component-card title="Tambah SPAB (Satuan Pendidikan Aman Bencana)">
-    <form action="{{ route('spab.store') }}" method="POST">
+
+    {{-- ERROR UMUM --}}
+    @if ($errors->any())
+        <div class="mb-6 rounded-lg border border-red-500 bg-red-500/10 p-4">
+            <div class="font-semibold text-red-500">
+                Data belum dapat disimpan.
+            </div>
+
+            <ul class="mt-2 list-disc pl-5 text-sm text-red-500">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form
+        action="{{ route('spab.store') }}"
+        method="POST"
+        id="spabForm"
+        novalidate
+    >
+
         @csrf
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            {{-- Nama Sekolah / SPAB --}}
+            {{-- NAMA SPAB --}}
             <div class="md:col-span-2">
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Nama SPAB / Sekolah
                 </label>
-                <input type="text" name="name" value="{{ old('name') }}" required maxlength="200"
+
+                <input
+                    type="text"
+                    name="name"
+                    id="name"
+                    value="{{ old('name') }}"
+                    minlength="3"
+                    maxlength="200"
+                    required
                     placeholder="Masukkan nama satuan pendidikan"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                >
+
+                <p id="nameError" class="mt-1 text-sm text-red-500 hidden"></p>
+
                 @error('name')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Subdistrict ID (Kecamatan) --}}
+
+            {{-- KECAMATAN --}}
             <div>
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Kecamatan
                 </label>
-                <select name="subdistrict_id" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                <select
+                    name="subdistrict_id"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
                     <option value="">-- Pilih Kecamatan --</option>
+
                     @foreach ($subdistricts as $subdistrict)
-                        <option value="{{ $subdistrict->id }}" {{ old('subdistrict_id') == $subdistrict->id ? 'selected' : '' }}>
+
+                        <option
+                            value="{{ $subdistrict->id }}"
+                            {{ old('subdistrict_id') == $subdistrict->id ? 'selected' : '' }}
+                        >
                             {{ $subdistrict->name }}
                         </option>
+
                     @endforeach
+
                 </select>
+
                 @error('subdistrict_id')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Village ID (Desa) --}}
+
+            {{-- DESA --}}
             <div>
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Desa / Kelurahan
                 </label>
-                <select name="village_id" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                <select
+                    name="village_id"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
                     <option value="">-- Pilih Desa --</option>
+
                     @foreach ($villages as $village)
-                        <option value="{{ $village->id }}" {{ old('village_id') == $village->id ? 'selected' : '' }}>
+
+                        <option
+                            value="{{ $village->id }}"
+                            {{ old('village_id') == $village->id ? 'selected' : '' }}
+                        >
                             {{ $village->name }}
                         </option>
+
                     @endforeach
+
                 </select>
+
                 @error('village_id')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Institution (Instansi Penanggung Jawab) --}}
+
+            {{-- INSTANSI --}}
             <div>
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Instansi
                 </label>
-                <select name="institution" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                <select
+                    name="institution"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
                     <option value="">-- Pilih Instansi --</option>
-                    <option value="dispendikprov" {{ old('institution') == 'dispendikprov' ? 'selected' : '' }}>Dispendik Provinsi</option>
-                    <option value="kemenag" {{ old('institution') == 'kemenag' ? 'selected' : '' }}>Kemenag</option>
-                    <option value="dispendikkab" {{ old('institution') == 'dispendikkab' ? 'selected' : '' }}>Dispendik Kabupaten</option>
+
+                    <option
+                        value="dispendikprov"
+                        {{ old('institution') == 'dispendikprov' ? 'selected' : '' }}
+                    >
+                        Dispendik Provinsi
+                    </option>
+
+                    <option
+                        value="kemenag"
+                        {{ old('institution') == 'kemenag' ? 'selected' : '' }}
+                    >
+                        Kemenag
+                    </option>
+
+                    <option
+                        value="dispendikkab"
+                        {{ old('institution') == 'dispendikkab' ? 'selected' : '' }}
+                    >
+                        Dispendik Kabupaten
+                    </option>
+
                 </select>
+
                 @error('institution')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Level Education (Jenjang Pendidikan) --}}
+
+            {{-- JENJANG --}}
             <div>
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Jenjang Pendidikan
                 </label>
-                <select name="level_education" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                <select
+                    name="level_education"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
                     <option value="">-- Pilih Jenjang --</option>
-                    @foreach (['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTS', 'MA', 'MAK'] as $level)
-                        <option value="{{ $level }}" {{ old('level_education') == $level ? 'selected' : '' }}>
+
+                    @foreach (['SD','SMP','SMA','SMK','MI','MTS','MA','MAK'] as $level)
+
+                        <option
+                            value="{{ $level }}"
+                            {{ old('level_education') == $level ? 'selected' : '' }}
+                        >
                             {{ $level }}
                         </option>
+
                     @endforeach
+
                 </select>
+
                 @error('level_education')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Status --}}
+
+            {{-- STATUS --}}
             <div>
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Status
                 </label>
-                <input type="text" name="status" value="{{ old('status') }}" required maxlength="30"
-                    placeholder="Masukkan status SPAB (misal: Aktif / Pratama)"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+
+                <select
+                    name="status"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                    <option value="">-- Pilih Status --</option>
+
+                    <option
+                        value="Aktif"
+                        {{ old('status') == 'Aktif' ? 'selected' : '' }}
+                    >
+                        Aktif
+                    </option>
+
+                    <option
+                        value="Pratama"
+                        {{ old('status') == 'Pratama' ? 'selected' : '' }}
+                    >
+                        Pratama
+                    </option>
+
+                </select>
+
                 @error('status')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Address (Alamat) --}}
+
+            {{-- ALAMAT --}}
             <div class="md:col-span-2">
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Alamat Lengkap
                 </label>
-                <input type="text" name="address" value="{{ old('address') }}" required maxlength="500"
+
+                <input
+                    type="text"
+                    name="address"
+                    id="address"
+                    value="{{ old('address') }}"
+                    minlength="10"
+                    maxlength="500"
+                    required
                     placeholder="Masukkan alamat lengkap sekolah"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                <p id="addressError" class="mt-1 text-sm text-red-500 hidden"></p>
+
                 @error('address')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
-            {{-- Description (Keterangan/Deskripsi) --}}
+
+            {{-- DESKRIPSI --}}
             <div class="md:col-span-2">
+
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Deskripsi / Keterangan
                 </label>
-                <textarea name="desc" rows="4" required
+
+                <textarea
+                    name="desc"
+                    id="desc"
+                    rows="4"
+                    minlength="10"
+                    maxlength="1000"
+                    required
                     placeholder="Masukkan deskripsi mengenai SPAB ini"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">{{ old('desc') }}</textarea>
+                    class="dark:bg-dark-900 shadow-theme-xs w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >{{ old('desc') }}</textarea>
+
+                <p id="descError" class="mt-1 text-sm text-red-500 hidden"></p>
+
                 @error('desc')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
                 @enderror
+
             </div>
 
         </div>
 
-        {{-- Button Actions --}}
+
+        {{-- BUTTON --}}
         <div class="flex justify-end gap-3 mt-6">
-            <a href="{{ route('spab.index') }}"
-                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
+
+            <a
+                href="{{ route('spab.index') }}"
+                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            >
                 Batal
             </a>
 
-            <button type="submit"
-                class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-600">
+            <button
+                type="submit"
+                id="submitButton"
+                class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
+            >
                 Simpan
             </button>
+
         </div>
+
     </form>
+
 </x-common.component-card>
+
+
+{{-- ========================================================= --}}
+{{-- JAVASCRIPT VALIDASI LANGSUNG --}}
+{{-- ========================================================= --}}
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('spabForm');
+
+    const name = document.getElementById('name');
+    const address = document.getElementById('address');
+    const desc = document.getElementById('desc');
+
+    const nameError = document.getElementById('nameError');
+    const addressError = document.getElementById('addressError');
+    const descError = document.getElementById('descError');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fungsi validasi
+    |--------------------------------------------------------------------------
+    */
+
+    function validateText(value, fieldName, minLength) {
+
+        value = value.trim();
+
+        if (value.length === 0) {
+            return fieldName + ' wajib diisi.';
+        }
+
+        if (value.length < minLength) {
+            return fieldName + ' minimal ' + minLength + ' karakter.';
+        }
+
+        // Harus memiliki huruf
+        if (!/[a-zA-ZÀ-ÿ]/.test(value)) {
+            return fieldName + ' harus mengandung huruf.';
+        }
+
+        // Menolak karakter yang sama 3 kali atau lebih.
+        // Contoh:
+        // 000
+        // aaa
+        // ...
+        // (((
+        // )))
+
+        if (/(.)\1{2,}/u.test(value)) {
+            return fieldName + ' tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.';
+        }
+
+        // Menolak hanya simbol
+        if (/^[^a-zA-ZÀ-ÿ0-9]+$/u.test(value)) {
+            return fieldName + ' tidak boleh hanya berisi simbol.';
+        }
+
+        return '';
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tampilkan error
+    |--------------------------------------------------------------------------
+    */
+
+    function showError(element, errorElement, message) {
+
+        if (message) {
+
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+
+            element.classList.add('border-red-500');
+            element.classList.remove('border-gray-300');
+
+            return false;
+
+        } else {
+
+            errorElement.textContent = '';
+            errorElement.classList.add('hidden');
+
+            element.classList.remove('border-red-500');
+            element.classList.add('border-gray-300');
+
+            return true;
+        }
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validasi Nama
+    |--------------------------------------------------------------------------
+    */
+
+    name.addEventListener('input', function () {
+
+        const error = validateText(
+            name.value,
+            'Nama SPAB',
+            3
+        );
+
+        showError(
+            name,
+            nameError,
+            error
+        );
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validasi Alamat
+    |--------------------------------------------------------------------------
+    */
+
+    address.addEventListener('input', function () {
+
+        const error = validateText(
+            address.value,
+            'Alamat',
+            10
+        );
+
+        showError(
+            address,
+            addressError,
+            error
+        );
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validasi Deskripsi
+    |--------------------------------------------------------------------------
+    */
+
+    desc.addEventListener('input', function () {
+
+        const error = validateText(
+            desc.value,
+            'Deskripsi',
+            10
+        );
+
+        showError(
+            desc,
+            descError,
+            error
+        );
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI SAAT SUBMIT
+    |--------------------------------------------------------------------------
+    */
+
+    form.addEventListener('submit', function (event) {
+
+        const nameValid = showError(
+            name,
+            nameError,
+            validateText(name.value, 'Nama SPAB', 3)
+        );
+
+        const addressValid = showError(
+            address,
+            addressError,
+            validateText(address.value, 'Alamat', 10)
+        );
+
+        const descValid = showError(
+            desc,
+            descError,
+            validateText(desc.value, 'Deskripsi', 10)
+        );
+
+        if (!nameValid || !addressValid || !descValid) {
+
+            event.preventDefault();
+
+            // Scroll ke bagian error pertama
+            const firstError =
+                document.querySelector('.border-red-500');
+
+            if (firstError) {
+                firstError.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
 @endsection
