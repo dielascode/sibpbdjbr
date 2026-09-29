@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use App\Models\Destana;
 use App\Models\Village;
 
@@ -16,15 +15,13 @@ class DestanaController extends Controller
     {
         $search = $request->input('search');
 
-        // Mengambil data destana beserta relasi village (desa)
         $destana = Destana::with('village')
             ->when($search, function ($query) use ($search) {
-                // Logika pencarian berdasarkan nama ketua, nomor telepon, atau nama desa
                 $query->where('leader_name', 'like', "%{$search}%")
                     ->orWhere('phone_number', 'like', "%{$search}%")
-                      ->orWhereHas('village', function ($q) use ($search) {
-                          $q->where('name', 'like', "%{$search}%");
-                      });
+                    ->orWhereHas('village', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    });
             })
             ->latest()
             ->paginate(10);
@@ -37,9 +34,7 @@ class DestanaController extends Controller
      */
     public function create()
     {
-        // Mengambil semua data desa untuk ditampilkan di dropdown form
         $villages = Village::orderBy('name', 'asc')->get();
-
         return view('admin.prabencana.destana.create', compact('villages'));
     }
 
@@ -48,23 +43,36 @@ class DestanaController extends Controller
      */
     public function store(Request $request)
     {
-        // Validasi input dari form
+        // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
+        $request->merge([
+            'leader_name' => strtoupper($request->leader_name)
+        ]);
+
         $validated = $request->validate([
             'village_id' => 'required|exists:villages,id', 
-            'leader_name' => 'required|string|max:255',
-            'phone_number' => 'required|string|max:13',
+            // Update: min:1 dan max:15
+            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name',
+            'phone_number' => 'required|digits_between:10,13',
             'status' => 'required|in:Pratama,Madya,Utama',
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
+            'village_id.exists' => 'Desa yang dipilih tidak valid.',
+            
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
+            'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
+            'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
+            'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
+            'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
+            
             'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
+            
             'status.required' => 'Status wajib dipilih.',
+            'status.in' => 'Pilihan status tidak valid.',
         ]);
 
-        // Simpan ke database
         Destana::create($validated);
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('destana.index')
             ->with('success', 'Data Destana berhasil ditambahkan.');
@@ -75,10 +83,7 @@ class DestanaController extends Controller
      */
     public function edit(string $id)
     {
-        // Mengambil data destana berdasarkan ID, akan error 404 jika tidak ditemukan
         $destana = Destana::findOrFail($id);
-        
-        // Mengambil semua data desa untuk dropdown
         $villages = Village::orderBy('name', 'asc')->get();
 
         return view('admin.prabencana.destana.edit', compact('destana', 'villages'));
@@ -89,24 +94,34 @@ class DestanaController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // Validasi input form edit
+        // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
+        $request->merge([
+            'leader_name' => strtoupper($request->leader_name)
+        ]);
+
         $validated = $request->validate([
             'village_id' => 'required|exists:villages,id', 
-            'leader_name' => 'required|string|max:255',
-            'phone_number' => 'required|string|max:13',
+            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,' . $id,
+            'phone_number' => 'required|digits_between:10,13',
             'status' => 'required|in:Pratama,Madya,Utama',
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
+            
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
+            'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
+            'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
+            'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
+            'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
+            
             'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
+            
             'status.required' => 'Status wajib dipilih.',
         ]);
 
-        // Cari data dan lakukan update
         $destana = Destana::findOrFail($id);
         $destana->update($validated);
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('destana.index')
             ->with('success', 'Data Destana berhasil diperbarui.');
@@ -117,13 +132,9 @@ class DestanaController extends Controller
      */
     public function destroy(string $id)
     {
-        // Cari data destana berdasarkan ID
         $destana = Destana::findOrFail($id);
-        
-        // Hapus data
         $destana->delete();
 
-        // Redirect kembali ke halaman index dengan pesan sukses
         return redirect()
             ->route('destana.index')
             ->with('success', 'Data Destana berhasil dihapus.');

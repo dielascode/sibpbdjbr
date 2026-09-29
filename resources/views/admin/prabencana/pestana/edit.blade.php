@@ -53,9 +53,14 @@
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Nama Pimpinan / Kepala Pondok <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="name" value="{{ old('name', $pestana->name) }}" required maxlength="100"
+                {{-- Ditambahkan: uppercase, pattern, minlength, dan filter oninput --}}
+                <input type="text" name="name" value="{{ old('name', $pestana->name) }}" required 
+                    minlength="1" maxlength="100"
+                    pattern="[a-zA-Z0-9\s\.,']+" 
+                    title="Hanya boleh berisi huruf, angka, spasi, titik, koma, dan tanda petik"
+                    oninput="this.value = this.value.replace(/[^a-zA-Z0-9\s\.,']/g, '')"
                     placeholder="Masukkan nama pimpinan"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                    class="uppercase dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                 <p class="text-gray-400 text-xs mt-1">Maksimal 100 karakter (huruf, angka, titik, koma, petik).</p>
                 @error('name')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
@@ -67,7 +72,13 @@
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Nomor Telepon <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="contact" value="{{ old('contact', $pestana->contact) }}" required maxlength="15"
+                {{-- Ditambahkan: inputmode, pattern, minlength, dan filter oninput --}}
+                <input type="text" name="contact" value="{{ old('contact', $pestana->contact) }}" required 
+                    inputmode="tel"
+                    minlength="10" maxlength="15"
+                    pattern="[0-9\+\-]+" 
+                    title="Hanya boleh berisi angka, tanda plus (+), atau strip (-)"
+                    oninput="this.value = this.value.replace(/[^0-9\+\-]/g, '')"
                     placeholder="Contoh: 081234567890"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                 <p class="text-gray-400 text-xs mt-1">Maksimal 15 digit (angka, plus, atau strip).</p>
@@ -81,7 +92,8 @@
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Alamat Lengkap <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="address" value="{{ old('address', $pestana->address) }}" required maxlength="255"
+                <input type="text" name="address" value="{{ old('address', $pestana->address) }}" required 
+                    minlength="5" maxlength="255"
                     placeholder="Masukkan alamat lengkap pesantren"
                     class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                 <p class="text-gray-400 text-xs mt-1">Maksimal 255 karakter.</p>
