@@ -7,7 +7,7 @@
         
         <form action="{{ route('kencana.update', $kencana->id) }}" method="POST">
             @csrf
-            @method('PUT') <!-- Wajib ada untuk proses update (PUT/PATCH) di Laravel -->
+            @method('PUT')
             
             <!-- Subdistrict Select -->
             <div class="mb-5">
@@ -26,14 +26,16 @@
             <!-- Activity Name -->
             <div class="mb-5">
                 <label for="activity_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Aktivitas <span class="text-red-500">*</span></label>
-                <input type="text" name="activity_name" id="activity_name" value="{{ old('activity_name', $kencana->activity_name) }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('activity_name') border-red-500 @enderror" required>
+                <input type="text" name="activity_name" id="activity_name" value="{{ old('activity_name', $kencana->activity_name) }}" maxlength="100" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('activity_name') border-red-500 @enderror" required>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 100 Karakter).</p>
                 @error('activity_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
             <!-- Description -->
             <div class="mb-5">
-                <label for="desc" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
-                <textarea name="desc" id="desc" rows="4" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('desc') border-red-500 @enderror">{{ old('desc', $kencana->desc) }}</textarea>
+                <label for="desc" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
+                <textarea name="desc" id="desc" rows="4" maxlength="255" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('desc') border-red-500 @enderror">{{ old('desc', $kencana->desc) }}</textarea>
+                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 255 Karakter).</p>
                 @error('desc') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
