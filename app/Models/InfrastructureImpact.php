@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class InfrastructureImpact extends Model
 {
     use HasFactory;
-    protected $table= 'infrastructure_impacts';
-    protected $fillable = ['incident_reports_id', 'infrastructures_id','wide','light_damaged' , 'medium_damaged', 'heavy_damaged' ,'desc'];
+
+    protected $table = 'infrastructure_impacts';
+
+    protected $fillable = ['incident_reports_id', 'infrastructures_id', 'qty', 'wide', 'light_damaged', 'medium_damaged', 'heavy_damaged', 'desc'];
 
     public function incidentReport()
     {
@@ -18,7 +20,6 @@ class InfrastructureImpact extends Model
             'incident_reports_id'
         );
     }
-
 
     public function infrastructure()
     {

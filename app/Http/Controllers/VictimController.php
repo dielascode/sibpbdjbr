@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\IncidentReport;
 use App\Models\Victim;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class VictimController extends Controller
 {
@@ -18,7 +20,7 @@ class VictimController extends Controller
         }
 
         return view(
-            'admin.pusdalops.incident.victim.create',
+            'admin.pusdalops.incident.victims.create',
             compact('incidentReport')
         );
     }
@@ -71,5 +73,31 @@ class VictimController extends Controller
         return redirect()
             ->route('incident_reports.show', $incidentReport->id)
             ->with('success', 'Data korban berhasil ditambahkan.');
+    }
+
+    public function edit(IncidentReport $incidentReport, int $id): View
+    {
+        $victim = Victim::where('incident_reports_id', $incidentReport->id)
+            ->findOrFail($id);
+
+        return view('admin.pusdalops.incident.victims.edit', compact('incidentReport', 'victim'));
+    }
+
+    public function update(Request $request, IncidentReport $incidentReport, int $id): RedirectResponse
+    {
+        $victim = Victim::where('incident_reports_id', $incidentReport->id)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'wound' => ['required', 'integer', 'min:0'],
+            'died' => ['required', 'integer', 'min:0'],
+            'missing' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $victim->update($validated);
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReport->id)
+            ->with('success', 'Data korban berhasil diperbarui.');
     }
 }

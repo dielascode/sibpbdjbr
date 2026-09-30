@@ -330,7 +330,11 @@
                 </h3>
 
                 @if ($incident->victim)
-                    <a href="#"
+                    {{-- PERBAIKAN DI SINI: URL diubah agar mengarah ke route yang benar dengan dua ID --}}
+                    <a href="{{ route('incident_reports.victims.edit', [
+                            'incidentReport' => $incident->id, 
+                            'id' => $incident->victim->id 
+                        ]) }}"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
                         Edit
                     </a>
@@ -532,7 +536,7 @@
                                         {{ $impact->desc ?? '-' }}
                                     </td>
                                     <td class="px-4 py-3 text-sm">
-                                        <a href="{{ route('other_impacts.edit', [$incident->id, $impact->id]) }}"
+                                        <a href="{{ route('other_impacts.edit', [$incident->id,$impact->id]) }}"
                                             class="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">
                                             Edit
                                         </a>

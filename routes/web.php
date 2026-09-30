@@ -534,10 +534,13 @@ Route::prefix('superadmin')->group(function () {
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
         Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
         Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');
+        Route::put('/infrastructure_impacts', [InfrastructureImpactController::class, 'update'])->name('incident_reports.infrastructure_impacts.update');
 
 
         Route::get('/victims/create', [VictimController::class, 'create'])->name('incident_reports.victims.create');
         Route::post('/victims', [VictimController::class, 'store'])->name('incident_reports.victims.store');
+        Route::get('/victims/{id}/edit', [VictimController::class, 'edit'])->name('incident_reports.victims.edit');
+        Route::put('/victims/{id}', [VictimController::class, 'update'])->name('incident_reports.victims.update');
 
         Route::get('/house-impact/create', [HouseImpactController::class, 'create'])->name('house_impacts.create');
         Route::post('/house-impact', [HouseImpactController::class, 'store'])->name('house_impacts.store');
