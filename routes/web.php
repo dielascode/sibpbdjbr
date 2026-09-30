@@ -25,6 +25,7 @@ use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\CategoryItemController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseHistoryController;
 use App\Http\Controllers\ExpenseHistoryDetailController;
 use App\Http\Controllers\UnitController;
@@ -38,19 +39,445 @@ use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\VictimController;
 
 Route::get('/', function () {
-    return view('pages.auth.signin', ['title' => 'Sign In']);
+    return view('admin.login');
 })->name('login');
 
-Route::post('/loginproses', [AuthLoginController::class, 'login']);
+Route::get('/login', [AuthLoginController::class, 'showLogin'])
+    ->name('login');
 
-Route::prefix('adminlogistik')->group(function () {
-    // Route::resource('logistik', LogisticController::class)->except(['show']);
-    // Route::resource('user', User::class)->except(['show']);
-    // Route::get('/user/index', function () {
-    //     return view('admin.users.index', ['title' => 'Users']);
-    // })->name('admin.users.index');
-});
+Route::post('/login', [AuthLoginController::class, 'login'])
+    ->name('login.process');
+
+Route::post('/logout', [AuthLoginController::class, 'logout'])
+    ->name('logout');
+
+// Route::post('/loginproses', [AuthLoginController::class, 'login']);
+
+// Route::middleware(['auth', 'role:superadmin'])
+//     ->prefix('superadmin')
+//     ->name('superadmin.')
+//     ->group(function () {
+
+//         Route::get('/dashboard', [DashboardController::class, 'index'])
+//             ->name('dashboard');
+//         // Manajemen pengguna
+//         Route::resource('user', UserController::class)
+//             ->except(['show']);
+
+//         // Data prabencana
+//         Route::resource('destana', DestanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('kencana', KencanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('pestana', PestanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('spab', SpabController::class);
+
+//         // Informasi
+//         Route::resource('News', NewsController::class)
+//             ->except(['show']);
+
+//         Route::resource('edukasi', EducationController::class)
+//             ->except(['show']);
+
+//         // Pusdalops
+//         Route::resource('call_centers', CallCenterController::class)
+//             ->except(['show']);
+
+//         Route::resource('events', TypeOfEventController::class)
+//             ->except(['show']);
+
+//         Route::resource('incidents', TypeOfIncidentController::class)
+//             ->except(['show']);
+
+//         Route::resource('spots', TypeOfSpotsController::class)
+//             ->except(['show']);
+
+//         Route::resource('infrastructures', InfrastructureController::class)
+//             ->except(['show']);
+
+//         Route::resource('statuses', IncidentStatusController::class)
+//             ->except(['show']);
+
+//         Route::resource('incident_reports', IncidentReportController::class);
+
+//         Route::resource('incident_docs', IncidentDocsController::class)
+//             ->only(['create', 'store', 'edit', 'update'])
+//             ->parameters(['incident_docs' => 'incidentDoc']);
+
+//         // Logistik
+//         Route::resource('items', ItemController::class)
+//             ->except(['show', 'destroy']);
+
+//         Route::patch(
+//             'items/{item}/toggle-status',
+//             [ItemController::class, 'toggleStatus']
+//         )->name('items.toggle-status');
+
+//         Route::resource('category_items', CategoryItemController::class)
+//             ->except(['show']);
+
+//         Route::resource('units', UnitController::class)
+//             ->except(['show']);
+
+//         Route::resource('sources', SourceController::class);
+
+//         Route::resource('storages', StorageController::class);
+
+//         Route::resource('receipts', ReceiptHistoryController::class);
+
+//         Route::get(
+//             '/receipts/{receipt}/details/create',
+//             [ReceiptHistoryDetailController::class, 'create']
+//         )->name('receipts.details.create');
+
+//         Route::post(
+//             '/receipts/{receipt}/details',
+//             [ReceiptHistoryDetailController::class, 'store']
+//         )->name('receipts.details.store');
+
+//         Route::get(
+//             '/stocks',
+//             [BatchStockController::class, 'index']
+//         )->name('stocks.index');
+
+//         Route::get(
+//             '/stocks/{id}',
+//             [BatchStockController::class, 'show']
+//         )->name('stocks.show');
+
+//         Route::resource('expenses', ExpenseHistoryController::class)
+//             ->except(['destroy']);
+
+//         Route::resource(
+//             'expenses.details',
+//             ExpenseHistoryDetailController::class
+//         )->only([
+//             'create',
+//             'store',
+//         ]);
+
+//         // Detail incident
+//         Route::prefix('incident_reports/{incidentReport}')->group(function () {
+
+//             Route::get(
+//                 '/infrastructure_impacts/create',
+//                 [InfrastructureImpactController::class, 'create']
+//             )->name('incident_reports.infrastructure_impacts.create');
+
+//             Route::post(
+//                 '/infrastructure_impacts',
+//                 [InfrastructureImpactController::class, 'store']
+//             )->name('incident_reports.infrastructure_impacts.store');
+
+//             Route::get(
+//                 '/infrastructure_impacts/edit',
+//                 [InfrastructureImpactController::class, 'edit']
+//             )->name('incident_reports.infrastructure_impacts.edit');
+
+
+//             Route::get(
+//                 '/victims/create',
+//                 [VictimController::class, 'create']
+//             )->name('incident_reports.victims.create');
+
+//             Route::post(
+//                 '/victims',
+//                 [VictimController::class, 'store']
+//             )->name('incident_reports.victims.store');
+
+
+//             Route::get(
+//                 '/house-impact/create',
+//                 [HouseImpactController::class, 'create']
+//             )->name('house_impacts.create');
+
+//             Route::post(
+//                 '/house-impact',
+//                 [HouseImpactController::class, 'store']
+//             )->name('house_impacts.store');
+
+//             Route::get(
+//                 '/house_impacts/{id}/edit',
+//                 [HouseImpactController::class, 'edit']
+//             )->name('house_impacts.edit');
+
+//             Route::put(
+//                 '/house_impacts/{id}',
+//                 [HouseImpactController::class, 'update']
+//             )->name('house_impacts.update');
+
+
+//             Route::get(
+//                 '/population-impact/create',
+//                 [PopulationImpactController::class, 'create']
+//             )->name('population_impacts.create');
+
+//             Route::post(
+//                 '/population-impact',
+//                 [PopulationImpactController::class, 'store']
+//             )->name('population_impacts.store');
+
+
+//             Route::get(
+//                 '/other-impact/create',
+//                 [OtherImpactController::class, 'create']
+//             )->name('other_impacts.create');
+
+//             Route::post(
+//                 '/other-impact',
+//                 [OtherImpactController::class, 'store']
+//             )->name('other_impacts.store');
+
+//             Route::get(
+//                 '/other-impact/{otherImpact}/edit',
+//                 [OtherImpactController::class, 'edit']
+//             )->name('other_impacts.edit');
+
+//             Route::put(
+//                 '/other-impact/{otherImpact}',
+//                 [OtherImpactController::class, 'update']
+//             )->name('other_impacts.update');
+//         });
+//     });
+
+// // ============================================================
+// // PUSDALOP
+// // ============================================================
+
+// // ============================================================
+// // PUSDALOP
+// // ============================================================
+
+// Route::middleware(['auth', 'role:admin_pusdalop'])
+//     ->prefix('pusdalop')
+//     ->name('pusdalop.')
+//     ->group(function () {
+
+//         // Dashboard
+//         Route::get('/dashboard', [DashboardController::class, 'index'])
+//             ->name('dashboard');
+
+//         // Call Center
+//         Route::resource('call_centers', CallCenterController::class)
+//             ->except(['show']);
+
+//         // Master Data
+//         Route::resource('events', TypeOfEventController::class)
+//             ->except(['show']);
+
+//         Route::resource('incidents', TypeOfIncidentController::class)
+//             ->except(['show']);
+
+//         Route::resource('spots', TypeOfSpotsController::class)
+//             ->except(['show']);
+
+//         Route::resource('infrastructures', InfrastructureController::class)
+//             ->except(['show']);
+
+//         Route::resource('statuses', IncidentStatusController::class)
+//             ->except(['show']);
+
+//         // Kejadian
+//         Route::resource('incident_reports', IncidentReportController::class);
+
+//         Route::resource('incident_docs', IncidentDocsController::class)
+//             ->only(['create', 'store', 'edit', 'update'])
+//             ->parameters([
+//                 'incident_docs' => 'incidentDoc'
+//             ]);
+
+//         // Detail Kejadian
+//         Route::prefix('incident_reports/{incidentReport}')
+//             ->name('incident_reports.')
+//             ->group(function () {
+
+//                 Route::get(
+//                     '/infrastructure_impacts/create',
+//                     [InfrastructureImpactController::class, 'create']
+//                 )->name('infrastructure_impacts.create');
+
+//                 Route::post(
+//                     '/infrastructure_impacts',
+//                     [InfrastructureImpactController::class, 'store']
+//                 )->name('infrastructure_impacts.store');
+
+//                 Route::get(
+//                     '/victims/create',
+//                     [VictimController::class, 'create']
+//                 )->name('victims.create');
+
+//                 Route::post(
+//                     '/victims',
+//                     [VictimController::class, 'store']
+//                 )->name('victims.store');
+
+//                 Route::get(
+//                     '/house_impacts/create',
+//                     [HouseImpactController::class, 'create']
+//                 )->name('house_impacts.create');
+
+//                 Route::post(
+//                     '/house_impacts',
+//                     [HouseImpactController::class, 'store']
+//                 )->name('house_impacts.store');
+
+//                 Route::get(
+//                     '/house_impacts/{id}/edit',
+//                     [HouseImpactController::class, 'edit']
+//                 )->name('house_impacts.edit');
+
+//                 Route::put(
+//                     '/house_impacts/{id}',
+//                     [HouseImpactController::class, 'update']
+//                 )->name('house_impacts.update');
+
+//                 Route::get(
+//                     '/population_impacts/create',
+//                     [PopulationImpactController::class, 'create']
+//                 )->name('population_impacts.create');
+
+//                 Route::post(
+//                     '/population_impacts',
+//                     [PopulationImpactController::class, 'store']
+//                 )->name('population_impacts.store');
+
+//                 Route::get(
+//                     '/other_impacts/create',
+//                     [OtherImpactController::class, 'create']
+//                 )->name('other_impacts.create');
+
+//                 Route::post(
+//                     '/other_impacts',
+//                     [OtherImpactController::class, 'store']
+//                 )->name('other_impacts.store');
+//             });
+//         Route::resource('News', NewsController::class)
+//             ->except(['show']);
+
+//         Route::resource('edukasi', EducationController::class)
+//             ->except(['show']);
+//     });
+
+// // ============================================================
+// // LOGISTIK
+// // ============================================================
+
+// Route::middleware(['auth', 'role:admin_logistik'])
+//     ->prefix('logistik')
+//     ->name('logistik.')
+//     ->group(function () {
+
+//         // Dashboard
+//         Route::get('/dashboard', [DashboardController::class, 'index'])
+//             ->name('dashboard');
+
+//         // Barang
+//         Route::resource('items', ItemController::class)
+//             ->except(['show', 'destroy']);
+
+//         Route::patch(
+//             'items/{item}/toggle-status',
+//             [ItemController::class, 'toggleStatus']
+//         )->name('items.toggle-status');
+
+//         // Master Data
+//         Route::resource('category_items', CategoryItemController::class)
+//             ->except(['show']);
+
+//         Route::resource('units', UnitController::class)
+//             ->except(['show']);
+
+//         Route::resource('sources', SourceController::class);
+
+//         Route::resource('storages', StorageController::class);
+
+//         // Penerimaan
+//         Route::resource('receipts', ReceiptHistoryController::class);
+
+//         Route::get(
+//             '/receipts/{receipt}/details/create',
+//             [ReceiptHistoryDetailController::class, 'create']
+//         )->name('receipts.details.create');
+
+//         Route::post(
+//             '/receipts/{receipt}/details',
+//             [ReceiptHistoryDetailController::class, 'store']
+//         )->name('receipts.details.store');
+
+//         // Stok
+//         Route::get(
+//             '/stocks',
+//             [BatchStockController::class, 'index']
+//         )->name('stocks.index');
+
+//         Route::get(
+//             '/stocks/{id}',
+//             [BatchStockController::class, 'show']
+//         )->name('stocks.show');
+
+//         // Pengeluaran
+//         Route::resource('expenses', ExpenseHistoryController::class)
+//             ->except(['destroy']);
+
+//         Route::resource(
+//             'expenses.details',
+//             ExpenseHistoryDetailController::class
+//         )->only([
+//             'create',
+//             'store',
+//         ]);
+//     });
+
+// // ============================================================
+// // PRABENCANA
+// // ============================================================
+
+// // ============================================================
+// // PRABENCANA
+// // ============================================================
+
+// Route::middleware(['auth', 'role:admin_praben'])
+//     ->prefix('prabencana')
+//     ->name('prabencana.')
+//     ->group(function () {
+
+//         // Dashboard
+//         Route::get('/dashboard', [DashboardController::class, 'index'])
+//             ->name('dashboard');
+
+//         // Data Prabencana
+//         Route::resource('destana', DestanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('kencana', KencanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('pestana', PestanaController::class)
+//             ->except(['show']);
+
+//         Route::resource('spab', SpabController::class);
+
+//         // Master Data
+//         Route::resource('events', TypeOfEventController::class)
+//             ->except(['show']);
+
+//         Route::resource('incidents', TypeOfIncidentController::class)
+//             ->except(['show']);
+
+//         Route::resource('spots', TypeOfSpotsController::class)
+//             ->except(['show']);
+
+//         Route::resource('infrastructures', InfrastructureController::class)
+//             ->except(['show']);
+//     });
+
+
 Route::prefix('superadmin')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('user', UserController::class)->except(['show']);
     Route::resource('destana', DestanaController::class)->except(['show']);
     Route::resource('kencana', KencanaController::class)->except(['show']);
@@ -130,7 +557,6 @@ Route::prefix('superadmin')->group(function () {
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
-use App\Http\Controllers\DashboardController;
 
 // dashboard pages
 Route::get('/dashboard', function () {
