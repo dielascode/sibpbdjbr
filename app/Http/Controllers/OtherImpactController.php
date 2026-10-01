@@ -67,11 +67,6 @@ class OtherImpactController extends Controller
     private function validateImpact(Request $request): array
     {
         return $request->validate([
-            'unit' => [
-                'required',
-                'string',
-                'max:30',
-            ],
             'name' => [
                 'required',
                 'string',
@@ -81,7 +76,7 @@ class OtherImpactController extends Controller
                 'required',
                 'integer',
                 'min:0',
-                'max:4294967295',
+                'max:100',
             ],
             'wide' => [
                 'nullable',
@@ -93,19 +88,19 @@ class OtherImpactController extends Controller
                 'required',
                 'integer',
                 'min:0',
-                'max:4294967295',
+                'max:100',
             ],
             'medium_damaged' => [
                 'required',
                 'integer',
                 'min:0',
-                'max:4294967295',
+                'max:100',
             ],
             'heavy_damaged' => [
                 'required',
                 'integer',
                 'min:0',
-                'max:4294967295',
+                'max:100',
             ],
             'desc' => [
                 'nullable',

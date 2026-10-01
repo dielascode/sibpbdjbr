@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\IncidentDocs;
 use App\Models\IncidentReport;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,30 +12,17 @@ use RuntimeException;
 
 class IncidentDocsController extends Controller
 {
-    public function create(): View
+    public function create(IncidentReport $incidentReport): View
     {
-        $incidentReports = IncidentReport::with(['event', 'incident'])
-            ->latest('date')
-            ->get();
-        $users = User::orderBy('name')->get();
-
         return view(
             'admin.pusdalops.incident.incident_docs.create',
-            compact('incidentReports', 'users')
+            compact('incidentReport')
         );
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, IncidentReport $incidentReport): RedirectResponse
     {
         $validated = $request->validate([
-            'incident_reports_id' => [
-                'required',
-                'exists:incident_reports,id',
-            ],
-            'user_id' => [
-                'required',
-                'exists:users,id',
-            ],
             'file_path' => [
                 'required',
                 'file',
@@ -52,37 +38,27 @@ class IncidentDocsController extends Controller
         }
 
         $validated['file_path'] = $filePath;
-        $incidentDoc = IncidentDocs::create($validated);
+        $validated['incident_reports_id'] = $incidentReport->id;
+        $validated['user_id'] = auth()->id() ?? $incidentReport->user_id;
+
+        IncidentDocs::create($validated);
 
         return redirect()
-            ->route('incident_reports.show', $incidentDoc->incident_reports_id)
+            ->route('incident_reports.show', $incidentReport->id)
             ->with('success', 'Dokumen insiden berhasil ditambahkan.');
     }
 
     public function edit(IncidentDocs $incidentDoc): View
     {
-        $incidentReports = IncidentReport::with(['event', 'incident'])
-            ->latest('date')
-            ->get();
-        $users = User::orderBy('name')->get();
-
         return view(
             'admin.pusdalops.incident.incident_docs.edit',
-            compact('incidentDoc', 'incidentReports', 'users')
+            compact('incidentDoc')
         );
     }
 
     public function update(Request $request, IncidentDocs $incidentDoc): RedirectResponse
     {
         $validated = $request->validate([
-            'incident_reports_id' => [
-                'required',
-                'exists:incident_reports,id',
-            ],
-            'user_id' => [
-                'required',
-                'exists:users,id',
-            ],
             'file_path' => [
                 'nullable',
                 'file',

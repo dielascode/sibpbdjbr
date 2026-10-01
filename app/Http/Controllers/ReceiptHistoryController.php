@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BatchStock;
 use App\Models\ReceiptHistory;
 use App\Models\Source;
 use App\Models\Storage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ReceiptHistoryController extends Controller
 {
@@ -17,15 +22,15 @@ class ReceiptHistoryController extends Controller
         $data = ReceiptHistory::with([
             'source',
             'storage',
-            'user'
+            'user',
         ])
             ->when($search, function ($query) use ($search) {
-                $query->where('rec_number', 'like', '%' . $search . '%')
+                $query->where('rec_number', 'like', '%'.$search.'%')
                     ->orWhereHas('source', function ($q) use ($search) {
-                        $q->where('name', 'like', '%' . $search . '%');
+                        $q->where('name', 'like', '%'.$search.'%');
                     })
                     ->orWhereHas('storage', function ($q) use ($search) {
-                        $q->where('name', 'like', '%' . $search . '%');
+                        $q->where('name', 'like', '%'.$search.'%');
                     });
             })
             ->latest()
@@ -90,9 +95,9 @@ class ReceiptHistoryController extends Controller
             $digits = str_pad($number, 6, '0', STR_PAD_LEFT);
 
             $recNumber = 'RC-'
-                . substr($digits, 0, 3)
-                . '-'
-                . substr($digits, 3, 3);
+                .substr($digits, 0, 3)
+                .'-'
+                .substr($digits, 3, 3);
         } while (
             ReceiptHistory::where('rec_number', $recNumber)->exists()
         );
@@ -126,12 +131,12 @@ class ReceiptHistoryController extends Controller
         );
     }
 
-    public function edit($id)
+    public function edit(int $id): View
     {
         $receipt = ReceiptHistory::findOrFail($id);
 
-        $sources = Source::all();
-        $storages = Storage::all();
+        $sources = Source::orderBy('name')->get();
+        $storages = Storage::orderBy('name')->get();
 
         return view(
             'admin.logistic.receipt.edit',
@@ -143,7 +148,7 @@ class ReceiptHistoryController extends Controller
         );
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): RedirectResponse
     {
         $receipt = ReceiptHistory::findOrFail($id);
 
@@ -152,7 +157,7 @@ class ReceiptHistoryController extends Controller
                 'required',
                 'string',
                 'max:50',
-                'unique:receipt_histories,rec_number,' . $receipt->id,
+                'unique:receipt_histories,rec_number,'.$receipt->id,
             ],
 
             'date' => [
@@ -191,21 +196,62 @@ class ReceiptHistoryController extends Controller
             'desc.string' => 'Keterangan harus berupa teks.',
         ]);
 
-        $receipt->update($validated);
+        DB::transaction(function () use ($id, $validated): void {
+            $receipt = ReceiptHistory::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $detailIds = $receipt->details()->pluck('id');
+            $batches = BatchStock::query()
+                ->whereIn('receipt_detail_id', $detailIds)
+                ->lockForUpdate()
+                ->get();
+
+            if ($batches->contains(fn (BatchStock $batch): bool => $batch->date_exp !== null && $batch->date_exp < $validated['date'])) {
+                throw ValidationException::withMessages([
+                    'date' => 'Tanggal penerimaan tidak boleh setelah tanggal kedaluwarsa barang.',
+                ]);
+            }
+
+            $receipt->update($validated);
+
+            BatchStock::query()
+                ->whereIn('receipt_detail_id', $detailIds)
+                ->update(['date_in' => $validated['date']]);
+        });
 
         return redirect()
-            ->route('receipts.show', $receipt->id)
+            ->route('receipts.show', $id)
             ->with('success', 'Data penerimaan berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(int $id): RedirectResponse
     {
-        $receipt = ReceiptHistory::findOrFail($id);
+        return DB::transaction(function () use ($id): RedirectResponse {
+            $receipt = ReceiptHistory::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $receipt->delete();
+            $detailIds = $receipt->details()->pluck('id');
+            $batches = BatchStock::query()
+                ->whereIn('receipt_detail_id', $detailIds)
+                ->lockForUpdate()
+                ->get();
 
-        return redirect()
-            ->route('receipts.index')
-            ->with('success', 'Data penerimaan berhasil dihapus.');
+            if ($batches->contains(fn (BatchStock $batch): bool => $batch->hasBeenUsed())) {
+                return redirect()
+                    ->route('receipts.show', $receipt->id)
+                    ->with('error', 'Penerimaan tidak dapat dihapus karena sebagian stok batch sudah digunakan.');
+            }
+
+            $batches->each(fn (BatchStock $batch) => $batch->delete());
+            $receipt->delete();
+
+            return redirect()
+                ->route('receipts.index')
+                ->with('success', 'Data penerimaan berhasil dihapus.');
+        });
     }
 }

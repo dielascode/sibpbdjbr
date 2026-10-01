@@ -15,41 +15,9 @@
             </div>
         @endif
 
-        <form action="{{ route('incident_docs.store') }}" method="POST" enctype="multipart/form-data"
+        <form action="{{ route('incident_docs.store', $incidentReport->id) }}" method="POST" enctype="multipart/form-data"
             class="space-y-5">
             @csrf
-
-            <div>
-                <label for="incident_reports_id"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Laporan Insiden
-                </label>
-                <select name="incident_reports_id" id="incident_reports_id" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
-                    <option value="">-- Pilih Laporan Insiden --</option>
-                    @foreach ($incidentReports as $report)
-                        <option value="{{ $report->id }}" @selected(old('incident_reports_id') == $report->id)>
-                            Kejadian #{{ $report->id }} — {{ $report->date }} — {{ $report->event?->name ?? 'Peristiwa' }} / {{ $report->incident?->name ?? 'Insiden' }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label for="user_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Diunggah Oleh
-                </label>
-                <select name="user_id" id="user_id" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
-                    <option value="">-- Pilih Pengguna --</option>
-                    
-                    @foreach ($users as $user)
-                        <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
-                            {{ $user->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
 
             <div>
                 <label for="file_path" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -67,7 +35,7 @@
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
                     Simpan
                 </button>
-                <a href="{{ route('incident_reports.index') }}"
+                <a href="{{ route('incident_reports.show', $incidentReport->id) }}"
                     class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:bg-white/[0.06]">
                     Batal
                 </a>

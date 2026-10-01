@@ -76,7 +76,7 @@ Route::prefix('superadmin')->group(function () {
 
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('incident_docs', IncidentDocsController::class)
-        ->only(['create', 'store', 'edit', 'update'])
+        ->only(['edit', 'update'])
         ->parameters(['incident_docs' => 'incidentDoc']);
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
@@ -87,6 +87,15 @@ Route::prefix('superadmin')->group(function () {
 
     Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])
         ->name('receipts.details.store');
+
+    Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])
+        ->name('receipts.details.edit');
+
+    Route::put('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'update'])
+        ->name('receipts.details.update');
+
+    Route::delete('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'destroy'])
+        ->name('receipts.details.destroy');
 
     Route::get('/stocks', [BatchStockController::class, 'index'])
         ->name('stocks.index');
@@ -104,6 +113,9 @@ Route::prefix('superadmin')->group(function () {
         ]);
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
+        Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
+        Route::post('/incident_docs', [IncidentDocsController::class, 'store'])->name('incident_docs.store');
+
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
         Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
         Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');

@@ -5,6 +5,18 @@
 
     <div class="space-y-5">
 
+        @if (session('success'))
+            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
+                {{ session('error') }}
+            </div>
+        @endif
+
         {{-- Informasi Penerimaan --}}
         <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
 
@@ -31,6 +43,17 @@
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white">
                         Edit
                     </a>
+
+                    <form action="{{ route('receipts.destroy', $receipt->id) }}" method="POST"
+                        onsubmit="return confirm('Yakin ingin menghapus data penerimaan ini?')">
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit"
+                            class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">
+                            Hapus
+                        </button>
+                    </form>
 
                 </div>
 
@@ -133,6 +156,10 @@
                                 Satuan
                             </th>
 
+                            <th class="px-5 py-3 text-left text-sm font-medium text-gray-500">
+                                Aksi
+                            </th>
+
                         </tr>
 
                     </thead>
@@ -158,13 +185,35 @@
                                     {{ $detail->unit->name ?? '-' }}
                                 </td>
 
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('receipts.details.edit', [$receipt->id, $detail->id]) }}"
+                                            class="rounded-lg bg-yellow-500 px-3 py-2 text-xs font-medium text-white hover:bg-yellow-600">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            action="{{ route('receipts.details.destroy', [$receipt->id, $detail->id]) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus barang ini dari penerimaan?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                class="rounded-lg bg-red-500 px-3 py-2 text-xs font-medium text-white hover:bg-red-600">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+
                             </tr>
 
                         @empty
 
                             <tr>
 
-                                <td colspan="4" class="px-5 py-10 text-center text-sm text-gray-500">
+                                <td colspan="5" class="px-5 py-10 text-center text-sm text-gray-500">
                                     Belum ada barang dalam penerimaan ini.
                                 </td>
 
