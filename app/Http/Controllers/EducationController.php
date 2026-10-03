@@ -10,113 +10,113 @@ use Illuminate\Validation\Rule;
 
 class EducationController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD MASTER KATEGORI EDUKASI
-    |--------------------------------------------------------------------------
-    */
+ 
+/*
+|--------------------------------------------------------------------------
+| MASTER KATEGORI EDUKASI
+|--------------------------------------------------------------------------
+*/
 
-    // Menampilkan kategori Edukasi
-    public function categoryIndex()
-    {
-        $categories = Category::where('type', 'edukasi')
-            ->latest()
-            ->get();
+public function categoryIndex()
+{
+    $categories = Category::where('type', 'edukasi')
+        ->latest()
+        ->get();
 
-        return view(
-            'admin.edukasi.categories.index',
-            compact('categories')
-        );
-    }
+    return view(
+        'admin.categories_education.index',
+        compact('categories')
+    );
+}
 
-    // Menyimpan kategori Edukasi baru
-    public function categoryStore(Request $request)
-    {
-        $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'min:3',
-                'max:100',
-                'regex:/^[a-zA-Z0-9\s]+$/',
-                Rule::unique('categories', 'name')
-                    ->where('type', 'edukasi'),
-            ],
-        ], [
-            'name.required' => 'Nama kategori wajib diisi.',
-            'name.min' => 'Nama kategori minimal 3 karakter.',
-            'name.max' => 'Nama kategori maksimal 100 karakter.',
-            'name.regex' => 'Nama kategori hanya boleh berisi huruf, angka, dan spasi.',
-            'name.unique' => 'Kategori Edukasi tersebut sudah tersedia.',
-        ]);
+public function categoryStore(Request $request)
+{
+    $request->merge([
+        'name' => trim($request->name ?? ''),
+    ]);
 
-        Category::create([
-            'name' => trim($request->name),
-            'type' => 'edukasi',
-        ]);
+    $request->validate([
+        'name' => [
+            'required',
+            'string',
+            'max:100',
+            'regex:/^[\p{L}]+(?:[ \t]+[\p{L}]+)*$/u',
+            Rule::unique('categories', 'name')
+                ->where('type', 'edukasi'),
+        ],
+    ], [
+        'name.required' => 'Nama kategori wajib diisi.',
+        'name.max' => 'Nama kategori maksimal 100 karakter.',
+        'name.regex' => 'Nama kategori hanya boleh berisi huruf dan spasi.',
+        'name.unique' => 'Kategori edukasi tersebut sudah tersedia.',
+    ]);
 
+    Category::create([
+        'name' => $request->name,
+        'type' => 'edukasi',
+    ]);
+
+    return redirect()
+        ->route('edukasi.categories.index')
+        ->with('success', 'Kategori edukasi berhasil ditambahkan.');
+}
+
+public function categoryUpdate(Request $request, $id)
+{
+    $category = Category::where('type', 'edukasi')
+        ->findOrFail($id);
+
+    $request->merge([
+        'name' => trim($request->name ?? ''),
+    ]);
+
+    $request->validate([
+        'name' => [
+            'required',
+            'string',
+            'max:100',
+            'regex:/^[\p{L}]+(?:[ \t]+[\p{L}]+)*$/u',
+            Rule::unique('categories', 'name')
+                ->where('type', 'edukasi')
+                ->ignore($category->id),
+        ],
+    ], [
+        'name.required' => 'Nama kategori wajib diisi.',
+        'name.max' => 'Nama kategori maksimal 100 karakter.',
+        'name.regex' => 'Nama kategori hanya boleh berisi huruf dan spasi.',
+        'name.unique' => 'Kategori edukasi tersebut sudah tersedia.',
+    ]);
+
+    $category->update([
+        'name' => $request->name,
+    ]);
+
+    return redirect()
+        ->route('edukasi.categories.index')
+        ->with('success', 'Kategori edukasi berhasil diperbarui.');
+}
+
+public function categoryDestroy($id)
+{
+    $category = Category::where('type', 'edukasi')
+        ->findOrFail($id);
+
+    // Cegah kategori dihapus jika masih digunakan oleh data edukasi.
+    if (Edukasi::where('category_id', $category->id)->exists()) {
         return redirect()
             ->route('edukasi.categories.index')
-            ->with('success', 'Kategori Edukasi berhasil ditambahkan.');
+            ->with(
+                'error',
+                'Kategori tidak dapat dihapus karena masih digunakan oleh data edukasi.'
+            );
     }
 
-    // Memperbarui kategori Edukasi
-    public function categoryUpdate(Request $request, $id)
-    {
-        $category = Category::where('type', 'edukasi')
-            ->findOrFail($id);
+    $category->delete();
 
-        $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'min:3',
-                'max:100',
-                'regex:/^[a-zA-Z0-9\s]+$/',
-                Rule::unique('categories', 'name')
-                    ->where('type', 'edukasi')
-                    ->ignore($category->id),
-            ],
-        ], [
-            'name.required' => 'Nama kategori wajib diisi.',
-            'name.min' => 'Nama kategori minimal 3 karakter.',
-            'name.max' => 'Nama kategori maksimal 100 karakter.',
-            'name.regex' => 'Nama kategori hanya boleh berisi huruf, angka, dan spasi.',
-            'name.unique' => 'Kategori Edukasi tersebut sudah tersedia.',
-        ]);
-
-        $category->update([
-            'name' => trim($request->name),
-        ]);
-
-        return redirect()
-            ->route('edukasi.categories.index')
-            ->with('success', 'Kategori Edukasi berhasil diperbarui.');
-    }
-
-    // Menghapus kategori Edukasi
-    public function categoryDestroy($id)
-    {
-        $category = Category::where('type', 'edukasi')
-            ->findOrFail($id);
-
-        // Cegah kategori dihapus jika masih digunakan konten
-        if (Edukasi::where('category_id', $category->id)->exists()) {
-            return redirect()
-                ->route('edukasi.categories.index')
-                ->with(
-                    'error',
-                    'Kategori tidak dapat dihapus karena masih digunakan oleh data Edukasi.'
-                );
-        }
-
-        $category->delete();
-
-        return redirect()
-            ->route('edukasi.categories.index')
-            ->with('success', 'Kategori Edukasi berhasil dihapus.');
-    }
-
+    return redirect()
+        ->route('edukasi.categories.index')
+        ->with('success', 'Kategori edukasi berhasil dihapus.');
+}
     /*
     |--------------------------------------------------------------------------
     | CRUD KONTEN EDUKASI

@@ -13,13 +13,13 @@ class CategoryController extends Controller
     {
         $categories = Category::latest()->get();
 
-        return view('admin.categories.index', compact('categories'));
+        return view('admin.categories_news.index', compact('categories'));
     }
 
     // Menampilkan form tambah kategori
     public function create()
     {
-        return view('admin.categories.create');
+        return view('admin.categories_news.create');
     }
 
     // Menyimpan kategori baru
@@ -66,14 +66,14 @@ class CategoryController extends Controller
         Category::create($validated);
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories_news.index')
             ->with('success', 'Kategori berita berhasil ditambahkan.');
     }
 
     // Menampilkan form edit
     public function edit(Category $category)
     {
-        return view('admin.categories.edit', compact('category'));
+        return view('admin.categories_news.edit', compact('category'));
     }
 
     // Memperbarui kategori
@@ -122,7 +122,7 @@ class CategoryController extends Controller
         $category->update($validated);
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories_news.index')
             ->with('success', 'Kategori berita berhasil diperbarui.');
     }
 
@@ -132,7 +132,7 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories_news.index')
             ->with('success', 'Kategori berita berhasil dihapus.');
     }
 }
