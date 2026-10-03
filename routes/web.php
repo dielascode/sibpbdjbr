@@ -85,6 +85,28 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
 
+// Edukasi Categories Routes
+    Route::get(
+    '/edukasi/categories',
+    [EducationController::class, 'categoryIndex']
+)->name('edukasi.categories.index');
+
+Route::post(
+    '/edukasi/categories',
+    [EducationController::class, 'categoryStore']
+)->name('edukasi.categories.store');
+
+Route::put(
+    '/edukasi/categories/{id}',
+    [EducationController::class, 'categoryUpdate']
+)->name('edukasi.categories.update');
+
+Route::delete(
+    '/edukasi/categories/{id}',
+    [EducationController::class, 'categoryDestroy']
+)->name('edukasi.categories.destroy');
+
+
     Route::resource('receipts', ReceiptHistoryController::class);
     Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])
         ->name('receipts.details.create');
