@@ -60,6 +60,7 @@ class ExpenseHistoryController extends Controller
             'date' => [
                 'required',
                 'date',
+                'before_or_equal:today',
             ],
 
             'incident_reports_id' => [
@@ -120,10 +121,12 @@ class ExpenseHistoryController extends Controller
         $expense = ExpenseHistory::findOrFail($id);
 
         $validated = $request->validate([
-            'date' => ['required', 'date'],
+            'date' => ['required', 'date', 'before_or_equal:today'],
             'incident_reports_id' => ['required', 'exists:incident_reports,id'],
             'recipient' => ['required', 'string', 'max:150'],
             'desc' => ['nullable', 'string'],
+        ], [
+            'date.before_or_equal' => 'Tanggal pengeluaran tidak boleh lebih dari hari ini.',
         ]);
 
         $expense->update($validated);

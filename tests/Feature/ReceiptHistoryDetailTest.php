@@ -131,6 +131,33 @@ class ReceiptHistoryDetailTest extends TestCase
         ]);
     }
 
+    public function test_future_receipt_date_is_rejected(): void
+    {
+        $timestamp = Carbon::parse('2026-10-01 12:00:00');
+        $sourceId = DB::table('sources')->insertGetId([
+            'name' => 'Source Future',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+        $storageId = DB::table('storages')->insertGetId([
+            'name' => 'Storage Future',
+            'position' => 'F-1',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+
+        $response = $this->post(route('receipts.store'), [
+            'date' => '2030-01-01',
+            'source_id' => $sourceId,
+            'storage_id' => $storageId,
+            'desc' => 'Future date should fail',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'date' => 'Tanggal penerimaan tidak boleh lebih dari hari ini.',
+        ]);
+    }
+
     public function test_receipt_delete_removes_unused_batch_stock_and_details(): void
     {
         $data = $this->createReceiptWithDetail();

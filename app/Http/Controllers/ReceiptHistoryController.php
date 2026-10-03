@@ -60,6 +60,7 @@ class ReceiptHistoryController extends Controller
             'date' => [
                 'required',
                 'date',
+                'before_or_equal:today',
             ],
 
             'source_id' => [
@@ -79,6 +80,7 @@ class ReceiptHistoryController extends Controller
         ], [
             'date.required' => 'Tanggal penerimaan wajib diisi.',
             'date.date' => 'Format tanggal tidak valid.',
+            'date.before_or_equal' => 'Tanggal penerimaan tidak boleh lebih dari hari ini.',
 
             'source_id.required' => 'Sumber penerimaan wajib dipilih.',
             'source_id.exists' => 'Sumber penerimaan tidak valid.',
@@ -163,6 +165,7 @@ class ReceiptHistoryController extends Controller
             'date' => [
                 'required',
                 'date',
+                'before_or_equal:today',
             ],
 
             'source_id' => [
@@ -186,6 +189,7 @@ class ReceiptHistoryController extends Controller
 
             'date.required' => 'Tanggal penerimaan wajib diisi.',
             'date.date' => 'Format tanggal tidak valid.',
+            'date.before_or_equal' => 'Tanggal penerimaan tidak boleh lebih dari hari ini.',
 
             'source_id.required' => 'Sumber penerimaan wajib dipilih.',
             'source_id.exists' => 'Sumber penerimaan tidak valid.',

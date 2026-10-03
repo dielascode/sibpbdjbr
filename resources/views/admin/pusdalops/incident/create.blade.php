@@ -13,7 +13,9 @@
                         <label for="date" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Tanggal Kejadian
                         </label>
-                        <input type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" required
+                        <input type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" required max="{{ date('Y-m-d') }}"
+                            oninvalid="this.setCustomValidity('Tanggal tidak boleh lebih dari hari ini!')"
+                            oninput="this.setCustomValidity('')"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         @error('date')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>

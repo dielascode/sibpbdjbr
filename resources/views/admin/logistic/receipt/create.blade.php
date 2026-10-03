@@ -33,7 +33,9 @@
                         Tanggal Penerimaan
                     </label>
 
-                    <input type="date" name="date" value="{{ old('date', date('Y-m-d')) }}" required
+                    <input type="date" name="date" value="{{ old('date', date('Y-m-d')) }}" required max="{{ date('Y-m-d') }}"
+                        oninvalid="this.setCustomValidity('Tanggal tidak boleh lebih dari hari ini!')"
+                        oninput="this.setCustomValidity('')"
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm">
 
                     @error('date')

@@ -51,7 +51,7 @@
                     </label>
 
                     <input type="date" name="date" id="date"
-                        value="{{ old('date', $receipt->date?->format('Y-m-d')) }}" required
+                        value="{{ old('date', $receipt->date?->format('Y-m-d')) }}" required max="{{ now()->format('Y-m-d') }}"
                         class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
                     @error('date')
