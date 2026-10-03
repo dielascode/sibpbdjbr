@@ -36,6 +36,7 @@ use App\Http\Controllers\PopulationImpactController;
 use App\Http\Controllers\ReceiptHistoryController;
 use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\VictimController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/', function () {
     return view('pages.auth.signin', ['title' => 'Sign In']);
@@ -73,6 +74,9 @@ Route::prefix('superadmin')->group(function () {
     Route::patch('items/{item}/toggle-status', [ItemController::class, 'toggleStatus'])->name('items.toggle-status');
     Route::resource('category_items', CategoryItemController::class)->except(['show']);
     Route::resource('units', UnitController::class)->except(['show']);
+    Route::resource('categories', CategoryController::class)
+        ->except(['show'])
+        ->names('categories');
 
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('incident_docs', IncidentDocsController::class)
