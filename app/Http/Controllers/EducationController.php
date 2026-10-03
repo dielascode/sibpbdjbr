@@ -17,6 +17,13 @@ class EducationController extends Controller
 |--------------------------------------------------------------------------
 */
 
+
+/*
+|--------------------------------------------------------------------------
+| MASTER KATEGORI EDUKASI
+|--------------------------------------------------------------------------
+*/
+
 public function categoryIndex()
 {
     $categories = Category::where('type', 'edukasi')
@@ -26,6 +33,22 @@ public function categoryIndex()
     return view(
         'admin.categories_education.index',
         compact('categories')
+    );
+}
+
+public function categoryCreate()
+{
+    return view('admin.categories_education.create');
+}
+
+public function categoryEdit($id)
+{
+    $category = Category::where('type', 'edukasi')
+        ->findOrFail($id);
+
+    return view(
+        'admin.categories_education.edit',
+        compact('category')
     );
 }
 
@@ -101,7 +124,6 @@ public function categoryDestroy($id)
     $category = Category::where('type', 'edukasi')
         ->findOrFail($id);
 
-    // Cegah kategori dihapus jika masih digunakan oleh data edukasi.
     if (Edukasi::where('category_id', $category->id)->exists()) {
         return redirect()
             ->route('edukasi.categories.index')

@@ -86,25 +86,36 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('storages', StorageController::class);
 
 // Edukasi Categories Routes
-    Route::get(
-    '/edukasi/categories',
-    [EducationController::class, 'categoryIndex']
-)->name('edukasi.categories.index');
+    
+Route::get('/edukasi/categories', [
+    EducationController::class,
+    'categoryIndex'
+])->name('edukasi.categories.index');
 
-Route::post(
-    '/edukasi/categories',
-    [EducationController::class, 'categoryStore']
-)->name('edukasi.categories.store');
+Route::get('/edukasi/categories/create', [
+    EducationController::class,
+    'categoryCreate'
+])->name('edukasi.categories.create');
 
-Route::put(
-    '/edukasi/categories/{id}',
-    [EducationController::class, 'categoryUpdate']
-)->name('edukasi.categories.update');
+Route::post('/edukasi/categories', [
+    EducationController::class,
+    'categoryStore'
+])->name('edukasi.categories.store');
 
-Route::delete(
-    '/edukasi/categories/{id}',
-    [EducationController::class, 'categoryDestroy']
-)->name('edukasi.categories.destroy');
+Route::get('/edukasi/categories/{id}/edit', [
+    EducationController::class,
+    'categoryEdit'
+])->name('edukasi.categories.edit');
+
+Route::put('/edukasi/categories/{id}', [
+    EducationController::class,
+    'categoryUpdate'
+])->name('edukasi.categories.update');
+
+Route::delete('/edukasi/categories/{id}', [
+    EducationController::class,
+    'categoryDestroy'
+])->name('edukasi.categories.destroy');
 
 
     Route::resource('receipts', ReceiptHistoryController::class);

@@ -157,6 +157,10 @@ class MenuHelper
                                 'name' => 'Kategori Berita',
                                 'path' => route('categories.index'),
                             ],
+                            [
+                            'name' => 'Kategori Edukasi',
+                            'path' => route('edukasi.categories.index'),
+                            ],
                         ],
                     ],
                 ],
