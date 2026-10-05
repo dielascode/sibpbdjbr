@@ -37,6 +37,7 @@ use App\Http\Controllers\PopulationImpactController;
 use App\Http\Controllers\ReceiptHistoryController;
 use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\VictimController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/', function () {
     return view('admin.login');
@@ -500,13 +501,49 @@ Route::prefix('superadmin')->group(function () {
     Route::patch('items/{item}/toggle-status', [ItemController::class, 'toggleStatus'])->name('items.toggle-status');
     Route::resource('category_items', CategoryItemController::class)->except(['show']);
     Route::resource('units', UnitController::class)->except(['show']);
+    Route::resource('categories', CategoryController::class)
+        ->except(['show'])
+        ->names('categories');
 
     Route::resource('incident_reports', IncidentReportController::class);
     Route::resource('incident_docs', IncidentDocsController::class)
-        ->only(['create', 'store', 'edit', 'update'])
+        ->only(['edit', 'update'])
         ->parameters(['incident_docs' => 'incidentDoc']);
     Route::resource('sources', SourceController::class);
     Route::resource('storages', StorageController::class);
+
+// Edukasi Categories Routes
+    
+Route::get('/edukasi/categories', [
+    EducationController::class,
+    'categoryIndex'
+])->name('edukasi.categories.index');
+
+Route::get('/edukasi/categories/create', [
+    EducationController::class,
+    'categoryCreate'
+])->name('edukasi.categories.create');
+
+Route::post('/edukasi/categories', [
+    EducationController::class,
+    'categoryStore'
+])->name('edukasi.categories.store');
+
+Route::get('/edukasi/categories/{id}/edit', [
+    EducationController::class,
+    'categoryEdit'
+])->name('edukasi.categories.edit');
+
+Route::put('/edukasi/categories/{id}', [
+    EducationController::class,
+    'categoryUpdate'
+])->name('edukasi.categories.update');
+
+Route::delete('/edukasi/categories/{id}', [
+    EducationController::class,
+    'categoryDestroy'
+])->name('edukasi.categories.destroy');
+
 
     Route::resource('receipts', ReceiptHistoryController::class);
     Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])
@@ -514,6 +551,15 @@ Route::prefix('superadmin')->group(function () {
 
     Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])
         ->name('receipts.details.store');
+
+    Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])
+        ->name('receipts.details.edit');
+
+    Route::put('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'update'])
+        ->name('receipts.details.update');
+
+    Route::delete('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'destroy'])
+        ->name('receipts.details.destroy');
 
     Route::get('/stocks', [BatchStockController::class, 'index'])
         ->name('stocks.index');
@@ -531,6 +577,9 @@ Route::prefix('superadmin')->group(function () {
         ]);
 
     Route::prefix('incident_reports/{incidentReport}')->group(function () {
+        Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
+        Route::post('/incident_docs', [IncidentDocsController::class, 'store'])->name('incident_docs.store');
+
         Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
         Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
         Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');

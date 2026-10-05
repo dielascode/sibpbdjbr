@@ -25,6 +25,7 @@
 
                 <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white">
                     {{ $expense->date?->format('d-m-Y') ?? '-' }}
+                    
                 </p>
             </div>
 

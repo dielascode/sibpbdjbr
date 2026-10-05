@@ -21,38 +21,6 @@
             @method('PUT')
 
             <div>
-                <label for="incident_reports_id"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Laporan Insiden
-                </label>
-                <select name="incident_reports_id" id="incident_reports_id" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
-                    <option value="">-- Pilih Laporan Insiden --</option>
-                    @foreach ($incidentReports as $report)
-                            <option value="{{ $report->id }}"
-                                @selected(old('incident_reports_id', $incidentDoc->incident_reports_id) == $report->id)>
-                                Kejadian #{{ $report->id }} — {{ $report->date }} — {{ $report->event?->name ?? 'Peristiwa' }} / {{ $report->incident?->name ?? 'Insiden' }}
-                            </option>
-                        @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label for="user_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Diunggah Oleh
-                </label>
-                <select name="user_id" id="user_id" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
-                    <option value="">-- Pilih Pengguna --</option>
-                    @foreach ($users as $user)
-                        <option value="{{ $user->id }}" @selected(old('user_id', $incidentDoc->user_id) == $user->id)>
-                            {{ $user->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Berkas Saat Ini
                 </label>

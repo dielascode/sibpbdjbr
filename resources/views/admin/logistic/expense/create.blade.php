@@ -27,7 +27,9 @@
                 </label>
 
                 <input type="date" name="date" id="date" value="{{ old('date', now()->format('Y-m-d')) }}"
-                    required
+                    required max="{{ now()->format('Y-m-d') }}"
+                    oninvalid="this.setCustomValidity('Tanggal tidak boleh lebih dari hari ini!')"
+                    oninput="this.setCustomValidity('')"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
                 @error('date')

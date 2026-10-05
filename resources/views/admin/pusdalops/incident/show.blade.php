@@ -483,9 +483,6 @@
                                     Nama
                                 </th>
                                 <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                                    Satuan
-                                </th>
-                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
                                     Jumlah
                                 </th>
                                 <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
@@ -513,9 +510,6 @@
                                 <tr class="border-b border-gray-100 dark:border-gray-800">
                                     <td class="px-4 py-3 text-sm dark:text-white">
                                         {{ $impact->name }}
-                                    </td>
-                                    <td class="px-4 py-3 text-sm dark:text-white">
-                                        {{ $impact->unit }}
                                     </td>
                                     <td class="px-4 py-3 text-sm dark:text-white">
                                         {{ $impact->qty }}
@@ -560,7 +554,7 @@
                     Dokumen Kejadian
                 </h3>
 
-                <a href="{{ route('incident_docs.create') }}"
+                <a href="{{ route('incident_docs.create', $incident->id) }}"
                     class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
                     Tambah
                 </a>

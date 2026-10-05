@@ -92,6 +92,7 @@ class IncidentReportController extends Controller
             'date' => [
                 'required',
                 'date',
+                'before_or_equal:today',
             ],
 
             'event_id' => [
@@ -167,6 +168,7 @@ class IncidentReportController extends Controller
         ], [
             'date.required' => 'Tanggal kejadian wajib diisi.',
             'date.date' => 'Format tanggal kejadian tidak valid.',
+            'date.before_or_equal' => 'Tanggal kejadian tidak boleh lebih dari hari ini.',
 
             'event_id.required' => 'Jenis event wajib dipilih.',
             'event_id.exists' => 'Jenis event tidak valid.',
