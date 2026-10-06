@@ -196,9 +196,10 @@ public function categoryDestroy($id)
                 'url',
             ],
         ], $messages);
+           
 
         Edukasi::create([
-            'user_id' => Auth::id(),
+            'user_id' => 2,
             'category_id' => $request->category_id,
             'title' => trim($request->title),
             'desc' => trim($request->desc),
