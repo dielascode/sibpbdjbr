@@ -7,7 +7,7 @@
 @endphp
 
 <aside id="sidebar"
-    class="fixed flex flex-col mt-0 top-0 px-5 start-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-99999 ltr:border-r rtl:border-l border-gray-200 w-[90px] [.sidebar-expanded_&]:min-w-[290px]"
+    class="fixed flex flex-col mt-0 top-0 px-5 start-0 bg-navy-900 text-white h-screen transition-all duration-300 ease-in-out z-99999 ltr:border-r rtl:border-l border-navy-700 w-[90px] [.sidebar-expanded_&]:min-w-[290px]"
     x-data="{
         openSubmenus: {},
         init() {
@@ -16,7 +16,7 @@
         },
         initializeActiveMenus() {
             const currentPath = '{{ $currentPath }}';
-
+    
             @foreach ($menuGroups as $groupIndex => $menuGroup)
     @foreach ($menuGroup['items'] as $itemIndex => $item)
         @if (isset($item['subItems']))
@@ -31,7 +31,7 @@
                         this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
                     }
                 @endif @endforeach
-
+    
             @endif
             @endforeach
             @endforeach
@@ -39,12 +39,12 @@
         toggleSubmenu(groupIndex, itemIndex) {
             const key = groupIndex + '-' + itemIndex;
             const newState = !this.openSubmenus[key];
-
+    
             // Close all other submenus when opening a new one
             if (newState) {
                 this.openSubmenus = {};
             }
-
+    
             this.openSubmenus[key] = newState;
         },
         isSubmenuOpen(groupIndex, itemIndex) {
@@ -68,16 +68,14 @@
         'justify-between'">
 
         <a href="/" class="flex items-center">
-            <!-- Logo ketika sidebar diperbesar -->
             <div class="hidden [.sidebar-expanded_&]:block">
-                <span class="text-2xl font-bold text-gray-800 dark:text-white">
-                    SI-BPBD
+                <span class="text-2xl font-bold text-white">
+                    SI-<span class="text-brand-400">BPBD</span>
                 </span>
             </div>
 
-            <!-- Tampilan ketika sidebar mengecil -->
             <div class="block [.sidebar-expanded_&]:hidden">
-                <span class="text-xl font-bold text-gray-800 dark:text-white">
+                <span class="text-xl font-bold text-brand-400">
                     SI
                 </span>
             </div>
@@ -154,9 +152,9 @@
                                             <svg x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="ltr:ml-auto rtl:mr-auto w-5 h-5 transition-transform duration-200"
                                                 :class="{
-                                                    'rotate-180 text-brand-500': isSubmenuOpen({{ $groupIndex }},
+                                                    'rotate-180 text-navy-900': isSubmenuOpen({{ $groupIndex }},
                                                         {{ $itemIndex }}),
-                                                    'text-gray-500 dark:text-gray-400': !isSubmenuOpen(
+                                                    'text-slate-400': !isSubmenuOpen(
                                                         {{ $groupIndex }}, {{ $itemIndex }})
                                                 }"
                                                 viewBox="0 0 20 20" fill="currentColor">

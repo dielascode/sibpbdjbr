@@ -1,13 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+use App\Models\IncidentReport;
+use App\Models\Victim;
+use App\Models\InfrastructureImpact;
+use App\Models\Storage;
 
-use Illuminate\Http\Request;
-
-class DashboardController extends Controller
-{
-    public function index()
-    {
-        return view('pages.dashboard');
-    }
-}
+return view('pages.dashboard.ecommerce', [
+    'title'           => 'Dashboard',
+    'totalIncidents'  => IncidentReport::count(),
+    'totalVictims'    => Victim::count(),
+    'totalFood'       => Storage::count(),
+    'RumahTerdampak'  => InfrastructureImpact::count(),
+    'recentIncidents' => IncidentReport::latest()->take(5)->get(),
+]);

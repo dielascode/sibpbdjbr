@@ -47,18 +47,22 @@
   --color-white: #ffffff;
   --color-black: #101828;
 
-  --color-brand-25: #f2f7ff;
-  --color-brand-50: #ecf3ff;
-  --color-brand-100: #dde9ff;
-  --color-brand-200: #c2d6ff;
-  --color-brand-300: #9cb9ff;
-  --color-brand-400: #7592ff;
-  --color-brand-500: #465fff;
-  --color-brand-600: #3641f5;
-  --color-brand-700: #2a31d8;
-  --color-brand-800: #252dae;
-  --color-brand-900: #262e89;
-  --color-brand-950: #161950;
+  --color-brand-25: #fffbf2;
+  --color-brand-50: #fff7e6;
+  --color-brand-100: #feebc8;
+  --color-brand-200: #fdd893;
+  --color-brand-300: #fbbf4d;
+  --color-brand-400: #f59e0b;
+  --color-brand-500: #d97706;
+  --color-brand-600: #b45309;
+  --color-brand-700: #92400e;
+  --color-brand-800: #78350f;
+  --color-brand-900: #5e2a0c;
+  --color-brand-950: #3a1805;
+
+  --color-navy-700: #12305c;
+  --color-navy-800: #0f2a52;
+  --color-navy-900: #0b1f3f;
 
   --color-blue-light-25: #f5fbff;
   --color-blue-light-50: #f0f9ff;
@@ -1284,6 +1288,50 @@ pre[class*='language-'] {
   &::-webkit-scrollbar-thumb {
     @apply rounded-full bg-gray-200;
   }
+}
+@utility menu-item-active {
+  @apply bg-brand-400 text-navy-900;
+}
+
+@utility menu-item-inactive {
+  @apply text-slate-300 hover:bg-white/10 hover:text-white;
+}
+
+@utility menu-item-icon-active {
+  @apply text-navy-900;
+}
+
+@utility menu-item-icon-inactive {
+  @apply text-slate-400 group-hover:text-white;
+}
+
+@utility menu-dropdown-item-active {
+  @apply bg-white/10 text-brand-400;
+}
+
+@utility menu-dropdown-item-inactive {
+  @apply text-slate-300 hover:bg-white/10 hover:text-white;
+}
+
+@theme {
+  --color-brand-25: #fffbf2;
+  --color-brand-50: #fff7e6;
+  --color-brand-100: #feebc8;
+  --color-brand-200: #fdd893;
+  --color-brand-300: #fbbf4d;
+  --color-brand-400: #f59e0b;
+  --color-brand-500: #d97706;
+  --color-brand-600: #b45309;
+  --color-brand-700: #92400e;
+  --color-brand-800: #78350f;
+  --color-brand-900: #5e2a0c;
+  --color-brand-950: #3a1805;
+
+  --color-navy-700: #12305c;
+  --color-navy-800: #0f2a52;
+  --color-navy-900: #0b1f3f;
+
+  --shadow-focus-ring: 0px 0px 0px 4px rgba(245, 158, 11, 0.18);
 }
 
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
