@@ -8,6 +8,13 @@
 @php
 $disasters = [
     [
+        'id'    => 'banjir',
+        'title' => 'Banjir',
+        'desc'  => 'Banjir adalah bencana paling sering terjadi di Jember. Waspadai luapan sungai dan hujan lebat, terutama di daerah dataran rendah dan sekitar DAS Bedadung.',
+        'img'   => 'https://images.unsplash.com/photo-1741081038901-f258dd2f5a1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
+    ],
+
+    [
         'id'    => 'abrasi',
         'title' => 'Abrasi',
         'desc'  => 'Abrasi pantai terjadi akibat erosi gelombang laut yang mengikis garis pantai. Waspadai wilayah pesisir selatan Jember yang rentan terhadap perubahan garis pantai dan kerusakan ekosistem.',
@@ -18,12 +25,6 @@ $disasters = [
         'title' => 'Angin Kencang',
         'desc'  => 'Angin kencang dan puting beliung dapat terjadi pada masa transisi musim. Pantau peringatan cuaca BMKG secara berkala melalui InaTEWS.',
         'img'   => 'https://images.unsplash.com/photo-1505672678657-cc7037095e60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'banjir',
-        'title' => 'Banjir',
-        'desc'  => 'Banjir adalah bencana paling sering terjadi di Jember. Waspadai luapan sungai dan hujan lebat, terutama di daerah dataran rendah dan sekitar DAS Bedadung.',
-        'img'   => 'https://images.unsplash.com/photo-1741081038901-f258dd2f5a1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
     ],
     [
         'id'    => 'erupsi',
@@ -62,7 +63,7 @@ $disasters = [
         'img'   => 'https://images.unsplash.com/photo-1558448495-5ef3fce92344?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
     ],
 ];
-$defaultActive = 2; 
+$defaultActive = 0; 
 @endphp
 
 <section class="ps-disaster" aria-labelledby="ps-disaster-title">
