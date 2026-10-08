@@ -210,7 +210,7 @@ class IncidentReportController extends Controller
         IncidentReport::create($validated);
 
         return redirect()
-            ->route('incident_reports.index')
+            ->route('pusdalop.incident_reports.index')
             ->with('success', 'Data kejadian berhasil ditambahkan.');
     }
 

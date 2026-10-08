@@ -4,9 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Models\Unit;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UnitController extends Controller
 {
+    /**
+     * Daftar satuan barang yang diperbolehkan
+     * untuk kebutuhan makanan dan bantuan/logistik BPBD.
+     */
+    private const ALLOWED_UNITS = [
+        'Kg',
+        'Gram',
+        'Liter',
+        'Ml',
+        'Karung',
+        'Sak',
+        'Dus',
+        'Karton',
+        'Box',
+        'Paket',
+        'Bungkus',
+        'Sachet',
+        'Botol',
+        'Kaleng',
+        'Pack',
+        'Pcs',
+        'Buah',
+        'Unit',
+        'Set',
+        'Pasang',
+    ];
+
     /**
      * Tampilkan daftar satuan.
      */
@@ -35,7 +63,20 @@ class UnitController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $this->validateUnit($request);
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::in(self::ALLOWED_UNITS),
+                'unique:units,name',
+            ],
+        ], [
+            'name.required' => 'Nama satuan wajib diisi.',
+            'name.max' => 'Nama satuan maksimal 20 karakter.',
+            'name.in' => 'Satuan yang dimasukkan tidak sesuai dengan satuan barang logistik BPBD yang tersedia.',
+            'name.unique' => 'Satuan tersebut sudah tersedia.',
+        ]);
 
         Unit::create($validated);
 
@@ -57,7 +98,20 @@ class UnitController extends Controller
      */
     public function update(Request $request, Unit $unit)
     {
-        $validated = $this->validateUnit($request, $unit->id);
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::in(self::ALLOWED_UNITS),
+                'unique:units,name,' . $unit->id,
+            ],
+        ], [
+            'name.required' => 'Nama satuan wajib diisi.',
+            'name.max' => 'Nama satuan maksimal 20 karakter.',
+            'name.in' => 'Satuan yang dimasukkan tidak sesuai dengan satuan barang logistik BPBD yang tersedia.',
+            'name.unique' => 'Satuan tersebut sudah tersedia.',
+        ]);
 
         $unit->update($validated);
 
@@ -76,17 +130,5 @@ class UnitController extends Controller
         return redirect()
             ->route('units.index')
             ->with('success', 'Satuan berhasil dihapus.');
-    }
-
-    /**
-     * Validasi input form satuan.
-     */
-    private function validateUnit(Request $request, $unitId = null)
-    {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:50', 'regex:/^[\pL\pN\s]+$/u', 'unique:units,name,' . $unitId],
-        ], [
-            'name.regex' => 'Nama satuan hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
-        ]);
     }
 }

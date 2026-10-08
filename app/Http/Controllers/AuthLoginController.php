@@ -9,30 +9,64 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthLoginController extends Controller
 {
-    public function login(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
+    public function showLogin()
+    {
+        return view('admin.login');
+    }
 
-    // Auth::attempt otomatis mengecek email dan hash password
-    if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
+
+        if (!Auth::attempt($credentials)) {
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', 'Email atau password salah.');
+        }
+
+        $request->session()->regenerate();
+
         $user = Auth::user();
 
-        if ($user->role === 'admin_gudang') {
-            return redirect()->route('dashboard');
-        } elseif ($user->role === 'admin_pusdalop') {
-            return redirect()->route(''); // Isi dengan nama route yang benar
-        } elseif ($user->role === 'admin_prabencana') {
-            return redirect()->route('');
-        } elseif ($user->role === 'super_admin') {
-            return redirect()->route('');
+        switch ($user->role) {
+
+            case 'superadmin':
+                return redirect()->route('dashboard');
+
+            case 'admin_pusdalop':
+                return redirect()->route('dashboard');
+
+            case 'admin_logistik':
+                return redirect()->route('dashboard');
+
+            case 'admin_praben':
+                return redirect()->route('dashboard');
+
+            default:
+                Auth::logout();
+
+                return redirect()
+                    ->route('login')
+                    ->with('error', 'Role pengguna tidak dikenali.');
         }
     }
 
-    // Jika kombinasi email dan password salah
-    return back()->with('error', 'Email tidak ditemukan atau password salah.');
-}
+    public function logout(Request $request)
+    {
+        Auth::logout();
 
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('login')
+            ->with('success', 'Berhasil logout.');
+    }
 }
