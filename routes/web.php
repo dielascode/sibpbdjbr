@@ -513,7 +513,7 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('storages', StorageController::class);
 
 // Edukasi Categories Routes
-    
+
 Route::get('/edukasi/categories', [
     EducationController::class,
     'categoryIndex'
@@ -703,3 +703,7 @@ Route::get('/masuk-pusdalop', function () {
 
     return "Akun admin_pusdalop belum ada di database.";
 });
+
+Route::get('/nyobak', function () {
+    return view('public.home');
+})->name('public.nyobak');

@@ -38,16 +38,16 @@ class AuthLoginController extends Controller
         switch ($user->role) {
 
             case 'superadmin':
-                return redirect()->route('superadmin.dashboard');
+                return redirect()->route('dashboard');
 
             case 'admin_pusdalop':
-                return redirect()->route('pusdalop.dashboard');
+                return redirect()->route('dashboard');
 
             case 'admin_logistik':
-                return redirect()->route('logistik.dashboard');
+                return redirect()->route('dashboard');
 
             case 'admin_praben':
-                return redirect()->route('prabencana.dashboard');
+                return redirect()->route('dashboard');
 
             default:
                 Auth::logout();

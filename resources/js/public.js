@@ -1,0 +1,258 @@
+(function () {
+  'use strict';
+
+  // Guard: only initialise when the public site wrapper is present
+  var root = document.querySelector('.public-site');
+  if (!root) return;
+
+  /* ─────────────────────────────────────────────
+     1. NAVBAR: transparent → solid on scroll
+  ───────────────────────────────────────────── */
+  (function initNavbar() {
+    var navbar = root.querySelector('#ps-navbar');
+    if (!navbar) return;
+
+    function onScroll() {
+      if (window.scrollY > 60) {
+        navbar.classList.add('ps-scrolled');
+      } else {
+        navbar.classList.remove('ps-scrolled');
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll(); // apply immediately on page load
+  })();
+
+  /* ─────────────────────────────────────────────
+     2. MOBILE MENU TOGGLE
+  ───────────────────────────────────────────── */
+  (function initMobileMenu() {
+    var toggle = root.querySelector('#ps-hamburger');
+    var menu   = root.querySelector('#ps-mobile-menu');
+    var iconOpen  = root.querySelector('#ps-icon-open');
+    var iconClose = root.querySelector('#ps-icon-close');
+    if (!toggle || !menu) return;
+
+    toggle.addEventListener('click', function () {
+      var isOpen = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      if (iconOpen)  iconOpen.style.display  = isOpen ? 'none'  : 'block';
+      if (iconClose) iconClose.style.display = isOpen ? 'block' : 'none';
+    });
+
+    // Close on nav link click
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-hidden', 'true');
+        if (iconOpen)  iconOpen.style.display  = 'block';
+        if (iconClose) iconClose.style.display = 'none';
+      });
+    });
+  })();
+
+  /* ─────────────────────────────────────────────
+     3. SMOOTH SCROLL for anchor links
+  ───────────────────────────────────────────── */
+  (function initSmoothScroll() {
+    root.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+      anchor.addEventListener('click', function (e) {
+        var id = this.getAttribute('href').slice(1);
+        if (!id) return;
+        var target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        var navHeight = 72;
+        var top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      });
+    });
+  })();
+
+  /* ─────────────────────────────────────────────
+     4. SCROLL REVEAL (.ps-reveal → .ps-visible)
+  ───────────────────────────────────────────── */
+  (function initScrollReveal() {
+    var items = root.querySelectorAll('.ps-reveal');
+    if (!items.length) return;
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+          setTimeout(function () {
+            el.classList.add('ps-visible');
+          }, delay);
+          observer.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    items.forEach(function (el) {
+      observer.observe(el);
+    });
+  })();
+
+  /* ─────────────────────────────────────────────
+     5. DISASTER PANELS (expanding flex panels)
+  ───────────────────────────────────────────── */
+  (function initDisasterPanels() {
+    var panels = root.querySelectorAll('.ps-panel');
+    if (!panels.length) return;
+
+    function activatePanel(idx) {
+      panels.forEach(function (p, i) {
+        var isActive = i === idx;
+        p.classList.toggle('active', isActive);
+        p.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        p.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+        p.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+
+      root.querySelectorAll('.ps-disaster-mobile-card').forEach(function (card, i) {
+        card.classList.toggle('active', i === idx);
+      });
+
+      root.querySelectorAll('.ps-disaster-dot').forEach(function (dot, i) {
+        var isActive = i === idx;
+        dot.classList.toggle('active', isActive);
+        dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    panels.forEach(function (panel, idx) {
+      panel.addEventListener('click', function () {
+        activatePanel(idx);
+      });
+      panel.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activatePanel(idx);
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          activatePanel((idx + 1) % panels.length);
+          panels[(idx + 1) % panels.length].focus();
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          var prev = (idx - 1 + panels.length) % panels.length;
+          activatePanel(prev);
+          panels[prev].focus();
+        }
+      });
+    });
+
+    // Mobile dot indicators
+    var dots = root.querySelectorAll('.ps-disaster-dot');
+    if (dots.length) {
+      dots.forEach(function (dot, idx) {
+        dot.addEventListener('click', function () {
+          activatePanel(idx);
+        });
+      });
+    }
+
+    root.querySelectorAll('.ps-disaster-mobile-card').forEach(function (card, idx) {
+      card.addEventListener('click', function () {
+        activatePanel(idx);
+      });
+      card.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activatePanel(idx);
+        }
+      });
+    });
+
+    activatePanel(Array.from(panels).findIndex(function (panel) {
+      return panel.classList.contains('active');
+    }));
+  })();
+
+  /* ─────────────────────────────────────────────
+     6. FAQ ACCORDION
+  ───────────────────────────────────────────── */
+  (function initFaqAccordion() {
+    var triggers = root.querySelectorAll('.ps-faq-trigger');
+    if (!triggers.length) return;
+
+    triggers.forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        var item  = trigger.closest('.ps-faq-item');
+        var body  = item  ? item.querySelector('.ps-faq-body') : null;
+        if (!item || !body) return;
+
+        var isOpen = item.classList.toggle('open');
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+        if (isOpen) {
+          body.style.maxHeight = body.scrollHeight + 'px';
+        } else {
+          body.style.maxHeight = '0';
+        }
+
+        // Close siblings (single-open accordion)
+        triggers.forEach(function (other) {
+          if (other === trigger) return;
+          var otherItem = other.closest('.ps-faq-item');
+          var otherBody = otherItem ? otherItem.querySelector('.ps-faq-body') : null;
+          if (otherItem && otherBody) {
+            otherItem.classList.remove('open');
+            other.setAttribute('aria-expanded', 'false');
+            otherBody.style.maxHeight = '0';
+          }
+        });
+      });
+    });
+  })();
+
+  /* ─────────────────────────────────────────────
+     7. STATISTICS COUNT-UP
+  ───────────────────────────────────────────── */
+  (function initCountUp() {
+    var statEls = root.querySelectorAll('[data-target]');
+    if (!statEls.length) return;
+
+    var triggered = false;
+    var section   = root.querySelector('#ps-stats-section');
+    if (!section) return;
+
+    var observer = new IntersectionObserver(function (entries) {
+      if (triggered) return;
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        triggered = true;
+        observer.disconnect();
+
+        statEls.forEach(function (el) {
+          var target   = parseInt(el.getAttribute('data-target') || '0', 10);
+          var duration = 1800;
+          var start    = null;
+
+          function tick(ts) {
+            if (!start) start = ts;
+            var progress = Math.min((ts - start) / duration, 1);
+            var eased    = 1 - Math.pow(1 - progress, 3); // cubic ease-out
+            var current  = Math.floor(eased * target);
+            el.textContent = current.toLocaleString('id-ID');
+            if (progress < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              el.textContent = target.toLocaleString('id-ID');
+            }
+          }
+
+          requestAnimationFrame(tick);
+        });
+      });
+    }, { threshold: 0.3 });
+
+    observer.observe(section);
+  })();
+
+})();
