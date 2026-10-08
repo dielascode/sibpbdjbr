@@ -37,6 +37,7 @@ use App\Http\Controllers\ReceiptHistoryController;
 use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\VictimController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PrabencanaController;
 
 Route::get('/', function () {
     return view('pages.auth.signin', ['title' => 'Sign In']);
@@ -61,6 +62,7 @@ Route::prefix('superadmin')->group(function () {
     Route::resource('edukasi', EducationController::class)->except(['show']);
     Route::resource('call_centers', CallCenterController::class)->except(['show']);
     Route::resource('tools', ToolsController::class)->except(['show']);
+    Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
 
 
     //new
