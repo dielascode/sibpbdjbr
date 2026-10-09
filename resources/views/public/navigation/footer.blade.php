@@ -18,16 +18,16 @@
                     <p>bpbd.jemberkab@gmail.com</p>
                 </div>
                 <div class="ps-social-links">
-                    <a href="#" class="ps-social-link" aria-label="Instagram BPBD Jember">
+                    <a href="https://www.instagram.com/bpbd_kab.jember?utm_source=ig_web_button_share_sheet&mdxt=ZDNlZDc0MzIxNw==" class="ps-social-link" aria-label="Instagram BPBD Jember">
                         <img src="{{ asset('assets/1bab9.svg') }}" alt="" aria-hidden="true" width="18" height="18">
                     </a>
-                    <a href="#" class="ps-social-link" aria-label="Facebook BPBD Jember">
+                    <a href="https://www.facebook.com/bpbd.jember" class="ps-social-link" aria-label="Facebook BPBD Jember">
                         <img src="{{ asset('assets/0e500.svg') }}" alt="" aria-hidden="true" width="18" height="18">
                     </a>
-                    <a href="#" class="ps-social-link" aria-label="Twitter BPBD Jember">
+                    <a href="https://twitter.com/BPBD_Jember" class="ps-social-link" aria-label="Twitter BPBD Jember">
                         <img src="{{ asset('assets/865ca.svg') }}" alt="" aria-hidden="true" width="18" height="18">
                     </a>
-                    <a href="#" class="ps-social-link" aria-label="YouTube BPBD Jember">
+                    <a href="https://www.youtube.com/UC-P3juG5uZ6Fv-cxTbD4a3Q" class="ps-social-link" aria-label="YouTube BPBD Jember">
                         <img src="{{ asset('assets/b5998.svg') }}" alt="" aria-hidden="true" width="18" height="18">
                     </a>
                 </div>
