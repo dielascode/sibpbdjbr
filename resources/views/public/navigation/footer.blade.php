@@ -38,9 +38,9 @@
                 <p class="ps-footer-col-title">Tautan Pemerintah</p>
                 <ul class="ps-footer-links">
                     <li><a href="https://jemberkab.go.id" target="_blank" rel="noopener">Pemerintah Kab. Jember</a></li>
-                    <li><a href="#" target="_blank" rel="noopener">BPBD Provinsi Jawa Timur</a></li>
+                    <li><a href="https://web.bpbd.jatimprov.go.id" target="_blank" rel="noopener">BPBD Provinsi Jawa Timur</a></li>
                     <li><a href="https://bnpb.go.id" target="_blank" rel="noopener">BNPB RI</a></li>
-                    <li><a href="#" target="_blank" rel="noopener">Kementerian Sosial</a></li>
+                    <li><a href="https://kemensos.go.id" target="_blank" rel="noopener">Kementerian Sosial</a></li>
                     <li><a href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG Indonesia</a></li>
                 </ul>
             </div>
