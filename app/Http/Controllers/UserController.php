@@ -59,7 +59,7 @@ class UserController extends Controller
 
             'role' => [
                 'required',
-                'in:admin_pusdalop,admin_praben,admin_logistik',
+                'in:admin_pusdalop,admin_praben,admin_gudang',
             ],
 
             'position' => [
@@ -107,7 +107,7 @@ class UserController extends Controller
                 'required',
                 'email',
                 'max:255',
-                'unique:users,email,' . $user->id,
+                'unique:users,email,'.$user->id,
             ],
 
             'password' => [
@@ -124,7 +124,7 @@ class UserController extends Controller
 
             'role' => [
                 'required',
-                'in:admin_pusdalop,admin_praben,admin_logistik',
+                'in:admin_pusdalop,admin_praben,admin_gudang',
             ],
 
             'position' => [
@@ -141,7 +141,7 @@ class UserController extends Controller
         $user->position = $validated['position'];
 
         // Password hanya diubah kalau user mengisinya.
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
         }
 
@@ -163,6 +163,4 @@ class UserController extends Controller
             ->route('user.index')
             ->with('success', 'User berhasil dihapus.');
     }
-
-
 }

@@ -17,6 +17,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_detail_edit_page_renders_and_updates_unused_batch_stock(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail();
 
         $this->get(route('receipts.details.edit', [$data['receipt']->id, $data['detail']->id]))
@@ -54,6 +55,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_used_receipt_detail_is_not_updated(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail(5, 3);
 
         $updateResponse = $this->put(
@@ -84,6 +86,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_used_receipt_detail_is_not_deleted(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail(5, 3);
 
         $deleteResponse = $this->delete(
@@ -101,6 +104,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_detail_from_another_receipt_is_not_found(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail();
         $otherReceipt = $data['receipt']->replicate();
         $otherReceipt->rec_number = 'RC-TEST-002';
@@ -112,6 +116,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_receipt_date_update_synchronizes_batch_date_in(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail();
         $newDate = '2026-10-02';
 
@@ -133,6 +138,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_future_receipt_date_is_rejected(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $timestamp = Carbon::parse('2026-10-01 12:00:00');
         $sourceId = DB::table('sources')->insertGetId([
             'name' => 'Source Future',
@@ -160,6 +166,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_receipt_delete_removes_unused_batch_stock_and_details(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail();
 
         $response = $this->delete(route('receipts.destroy', $data['receipt']->id));
@@ -172,6 +179,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_unused_receipt_detail_delete_removes_its_batch_stock(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail();
 
         $response = $this->delete(
@@ -185,6 +193,7 @@ class ReceiptHistoryDetailTest extends TestCase
 
     public function test_receipt_with_used_stock_is_not_deleted(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'admin_gudang']));
         $data = $this->createReceiptWithDetail(5, 3);
 
         $response = $this->delete(route('receipts.destroy', $data['receipt']->id));

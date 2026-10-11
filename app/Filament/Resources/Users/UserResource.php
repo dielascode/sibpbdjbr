@@ -30,7 +30,7 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         // return UserForm::configure($schema);
-        return $schema //cara pertama bisa langsung di taro disini, cara kedua bisa pake userform schema itu
+        return $schema 
             ->components([
                 TextInput::make('name')
                     ->required(),
@@ -49,8 +49,8 @@ class UserResource extends Resource
                 Select::make('role')
                     ->options([
                         'admin_pusdalop' => 'Admin Pusdalops',
-                        'admin_prabencana' => 'Admin Prabencana',
-                        'admin_logistik' => 'Admin Logistik',
+                        'admin_praben' => 'Admin Prabencana',
+                        'admin_gudang' => 'Admin Logistik',
                     ])
                     ->required(),
 
@@ -61,12 +61,12 @@ class UserResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return UserInfolist::configure($schema); //awalnya ngikutin form tapi memang harus di costom
+        return UserInfolist::configure($schema); // awalnya ngikutin form tapi memang harus di costom
     }
 
     public static function table(Table $table): Table
     {
-        return UsersTable::configure($table); //contoh cara kedua disini
+        return UsersTable::configure($table); // contoh cara kedua disini
     }
 
     public static function getRelations(): array

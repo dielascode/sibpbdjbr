@@ -1,11 +1,12 @@
-<div class="relative" x-data="{ isOpen: false }" @click.outside="isOpen = false">
+@auth
+<div class="relative flex shrink-0 items-center" x-data="{ isOpen: false }" @click.outside="isOpen = false">
     <!-- User Trigger -->
     <button type="button" @click="isOpen = !isOpen" class="flex items-center text-gray-700 dark:text-gray-400">
         <span class="mr-3 overflow-hidden rounded-full h-11 w-11">
             <img src="/images/user/owner.png" alt="User" class="h-full w-full object-cover" />
         </span>
 
-        <span class="block mr-1 font-medium text-theme-sm">
+        <span class="mr-1 block max-w-[160px] truncate font-medium text-theme-sm">
             {{ Auth::user()->name }}
         </span>
 
@@ -83,3 +84,9 @@
 
     </div>
 </div>
+@else
+    <a href="{{ route('login') }}"
+        class="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">
+        Masuk
+    </a>
+@endauth

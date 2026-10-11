@@ -101,7 +101,7 @@
                     <option value="admin_praben" >
                         Admin Prabencana
                     </option>
-                    <option value="admin_logistik">
+                    <option value="admin_gudang">
                         Admin Logistik
                     </option>
                 </select>

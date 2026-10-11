@@ -5,14 +5,21 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth;
 
-class CheckRole {
-    public function handle(Request $request, Closure $next, string $role):Response
+class CheckRole
+{
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if(!Auth::check() || Auth::user()->role !==$role) {
-            return redirect('/');
+        $user = $request->user();
+
+        if ($user === null) {
+            return redirect()->guest(route('login'));
         }
+
+        if (! in_array($user->role, $roles, true)) {
+            abort(403);
+        }
+
         return $next($request);
     }
 }
