@@ -580,6 +580,7 @@ Route::prefix('superadmin')->group(function () {
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
     });
 });
+});
 
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -662,4 +663,3 @@ Route::get('/videos', function () {
 Route::get('/nyobak', function () {
     return view('public.home');
 })->name('public.nyobak');
-});
