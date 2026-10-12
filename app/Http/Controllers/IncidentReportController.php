@@ -3,11 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\IncidentReport;
-use App\Models\TypeOfEvent;
-use App\Models\TypeOfIncident;
-use App\Models\TypeOfSpot;
 use App\Models\IncidentStatus;
 use App\Models\SubDistrict;
+use App\Models\TypeOfEvent;
+use App\Models\TypeOfIncident;
 use App\Models\TypeOfSpots;
 use App\Models\Village;
 use Illuminate\Http\Request;
@@ -15,7 +14,6 @@ use Illuminate\Support\Facades\Auth;
 
 class IncidentReportController extends Controller
 {
-
     public function index(Request $request)
     {
         $query = IncidentReport::with([
@@ -24,7 +22,7 @@ class IncidentReportController extends Controller
             'spot',
             'subdistrict',
             'village',
-            'status'
+            'status',
         ]);
 
         if ($request->filled('search')) {
@@ -210,7 +208,7 @@ class IncidentReportController extends Controller
         IncidentReport::create($validated);
 
         return redirect()
-            ->route('pusdalop.incident_reports.index')
+            ->route('incident_reports.index')
             ->with('success', 'Data kejadian berhasil ditambahkan.');
     }
 
@@ -233,6 +231,7 @@ class IncidentReportController extends Controller
             'handlingHistories.user',
             'handlingHistories.status',
         ])->findOrFail($id);
+
         return view(
             'admin.pusdalops.incident.show',
             compact('incident')

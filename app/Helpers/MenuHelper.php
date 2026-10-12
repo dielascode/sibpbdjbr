@@ -9,14 +9,14 @@ class MenuHelper
      */
     public static function getMainNavItems()
     {
-        return [
+        $items = [
             // ==========================================
             // DASHBOARD
             // ==========================================
             [
                 'icon' => 'dashboard',
                 'name' => 'Dashboard',
-                'path' => route('dashboard'),
+                'path' => route('admin.dashboard'),
             ],
 
             // ==========================================
@@ -73,7 +73,7 @@ class MenuHelper
                             ],
                             [
                                 'name' => 'Status Kejadian',
-                                'path' => '/',
+                                'path' => route('statuses.index'),
                             ],
                         ],
                     ],
@@ -158,14 +158,30 @@ class MenuHelper
                                 'path' => route('categories.index'),
                             ],
                             [
-                            'name' => 'Kategori Edukasi',
-                            'path' => route('edukasi.categories.index'),
+                                'name' => 'Kategori Edukasi',
+                                'path' => route('edukasi.categories.index'),
                             ],
                         ],
                     ],
                 ],
             ],
         ];
+
+        $allowedItems = match (auth()->user()?->role) {
+            'admin_praben' => ['Dashboard', 'Prabencana'],
+            'admin_pusdalop' => ['Dashboard', 'Pusdalops', 'Others'],
+            'admin_gudang' => ['Dashboard', 'Logistik'],
+            default => null,
+        };
+
+        if ($allowedItems === null) {
+            return $items;
+        }
+
+        return array_values(array_filter(
+            $items,
+            fn (array $item): bool => in_array($item['name'], $allowedItems, true),
+        ));
     }
 
     /**
@@ -173,6 +189,10 @@ class MenuHelper
      */
     public static function getOthersItems()
     {
+        if (auth()->user()?->role !== 'super_admin') {
+            return [];
+        }
+
         return [
             [
                 'icon' => 'user-profile',
@@ -196,7 +216,7 @@ class MenuHelper
      */
     public static function getMenuGroups()
     {
-        return [
+        $groups = [
             [
                 'title' => 'Menu Utama',
                 'items' => self::getMainNavItems(),
@@ -206,6 +226,11 @@ class MenuHelper
                 'items' => self::getOthersItems(),
             ],
         ];
+
+        return array_values(array_filter(
+            $groups,
+            fn (array $group): bool => $group['items'] !== [],
+        ));
     }
 
     /**
@@ -336,4 +361,3 @@ class MenuHelper
         ';
     }
 }
-

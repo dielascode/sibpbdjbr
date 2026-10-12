@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class AuthLoginController extends Controller
 {
-    public function showLogin()
+    public function showLogin(): View
     {
         return view('admin.login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -25,7 +25,7 @@ class AuthLoginController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (!Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials)) {
             return back()
                 ->withInput($request->only('email'))
                 ->with('error', 'Email atau password salah.');
@@ -33,21 +33,15 @@ class AuthLoginController extends Controller
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
+        $user = $request->user();
 
         switch ($user->role) {
 
-            case 'superadmin':
-                return redirect()->route('dashboard');
-
             case 'admin_pusdalop':
-                return redirect()->route('dashboard');
-
-            case 'admin_logistik':
-                return redirect()->route('dashboard');
-
+            case 'admin_gudang':
             case 'admin_praben':
-                return redirect()->route('dashboard');
+            case 'super_admin':
+                return redirect()->route('admin.dashboard');
 
             default:
                 Auth::logout();
@@ -58,7 +52,7 @@ class AuthLoginController extends Controller
         }
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
 

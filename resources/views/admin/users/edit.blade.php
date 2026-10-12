@@ -94,15 +94,15 @@
                 >
                     <option value="">Pilih Role</option>
 
-                    <option value="admin_pusdalop">
+                    <option value="admin_pusdalop" @selected(old('role', $user->role) === 'admin_pusdalop')>
                         Admin Pusdalops
                     </option>
 
-                    <option value="admin_praben">
+                    <option value="admin_praben" @selected(old('role', $user->role) === 'admin_praben')>
                         Admin Prabencana
                     </option>
 
-                    <option value="admin_logistik">
+                    <option value="admin_gudang" @selected(old('role', $user->role) === 'admin_gudang')>
                         Admin Logistik
                     </option>
                 </select>

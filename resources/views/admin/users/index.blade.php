@@ -159,8 +159,8 @@
                                 @php
                                     $roleLabel = match ($user->role) {
                                         'admin_pusdalop' => 'Admin Pusdalop',
-                                        'admin_prabencana' => 'Admin Prabencan',
-                                        'admin_logistik' => 'Admin Logisti',
+                                        'admin_praben' => 'Admin Prabencana',
+                                        'admin_gudang' => 'Admin Logistik',
                                         default => $user->role,
                                     };
                                 @endphp
