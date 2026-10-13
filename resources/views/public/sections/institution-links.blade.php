@@ -1,6 +1,5 @@
 <div class="ps-institution-wrap">
     <div class="ps-institution-card">
-
         <p class="ps-institution-label">Tautan Lembaga Terkait</p>
 
         <div class="ps-institution-logos">
