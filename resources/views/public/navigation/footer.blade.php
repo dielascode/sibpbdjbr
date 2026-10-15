@@ -9,12 +9,12 @@
                     <img src="{{ asset('assets/ee611.png') }}" alt="Logo BPBD Jember" width="44" height="44">
                     <div>
                         <p class="ps-footer-brand-name">BPBD JEMBER</p>
-                        <p class="ps-footer-brand-sub">Pemerintah Kabupaten Jember</p>
+                        <p class="ps-footer-brand-sub"></p>
                     </div>
                 </div>
                 <div class="ps-footer-contact">
                     <p>Jl. KH Sidiq No.&thinsp;10, Jember, Jawa Timur, Indonesia</p>
-                    <p>Telp / Fax: (0331) 322965</p>
+                    <p>Telp / Fax: (0331) 321111</p>
                     <p>bpbd.jemberkab@gmail.com</p>
                 </div>
                 <div class="ps-social-links">
@@ -45,15 +45,15 @@
                 </ul>
             </div>
 
-            {{-- Navigasi Cepat --}}
+            {{-- Menu Utama  --}}
             <div>
-                <p class="ps-footer-col-title">Navigasi Cepat</p>
+                <p class="ps-footer-col-title">Menu Utama</p>
                 <ul class="ps-footer-links">
-                    <li><a href="#">Peringatan Dini</a></li>
-                    <li><a href="#">Peta Kerawanan Bencana</a></li>
-                    <li><a href="#">SOP Kesiapsiagaan</a></li>
-                    <li><a href="#">Daftar Relawan</a></li>
-                    <li><a href="#">Kontak Pengaduan</a></li>
+                    <li><a href="#">Beranda</a></li>
+                    <li><a href="#">Profil</a></li>
+                    <li><a href="#">Informasi</a></li>
+                    <li><a href="#">Berita</a></li>
+                    <li><a href="#">Kontak</a></li>
                 </ul>
             </div>
 
@@ -62,9 +62,9 @@
                 <p class="ps-footer-col-title">Pusdalops PB Jember</p>
                 <div class="ps-emergency-box">
                     <p class="ps-emergency-label">Siaga 24 Jam / 7 Hari</p>
-                    <p class="ps-emergency-number">0812-4948-243</p>
+                    <p class="ps-emergency-number">0851-1103-8166</p>
                     <p class="ps-emergency-note">
-                        Hubungi via WhatsApp / Telepon untuk darurat selain 112.
+                        Hubungi via WhatsApp / Telepon untuk darurat selain 112 (Bebas pulsa).
                     </p>
                 </div>
             </div>
