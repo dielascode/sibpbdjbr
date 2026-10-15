@@ -474,34 +474,28 @@ Route::post('/logout', [AuthLoginController::class, 'logout'])
 //     });
 
 Route::middleware('auth')->prefix('superadmin')->group(function () {
+
+    // Dashboard: semua role
     Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:super_admin,admin_pusdalop,admin_gudang,admin_praben')
+        ->middleware('role:super_admin,admin_pusdalop,admin_praben,admin_logistik')
         ->name('admin.dashboard');
 
-Route::prefix('superadmin')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('user', UserController::class)->except(['show']);
-    Route::resource('destana', DestanaController::class)->except(['show']);
-    Route::resource('kencana', KencanaController::class)->except(['show']);
-    Route::resource('pestana', PestanaController::class)->except(['show']);
-    Route::resource('spab', SpabController::class);
-    Route::resource('News', NewsController::class)->except(['show']);
-    Route::resource('edukasi', EducationController::class)->except(['show']);
-    Route::resource('call_centers', CallCenterController::class)->except(['show']);
-    Route::resource('tools', ToolsController::class)->except(['show']);
-    Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
+    // ===== SUPER ADMIN SAJA =====
     Route::middleware('role:super_admin')->group(function () {
         Route::resource('user', UserController::class)->except(['show']);
         Route::resource('tools', ToolsController::class)->except(['show']);
     });
 
+    // ===== PRABENCANA =====
     Route::middleware('role:super_admin,admin_praben')->group(function () {
+        Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
         Route::resource('destana', DestanaController::class)->except(['show']);
         Route::resource('kencana', KencanaController::class)->except(['show']);
         Route::resource('pestana', PestanaController::class)->except(['show']);
         Route::resource('spab', SpabController::class);
     });
 
+    // ===== PUSDALOP =====
     Route::middleware('role:super_admin,admin_pusdalop')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
         Route::resource('edukasi', EducationController::class)->except(['show']);
@@ -511,26 +505,17 @@ Route::prefix('superadmin')->group(function () {
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
         Route::resource('statuses', IncidentStatusController::class)->except(['show']);
-        Route::resource('categories', CategoryController::class)
-            ->except(['show'])
-            ->names('categories');
+        Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
         Route::resource('incident_reports', IncidentReportController::class);
         Route::resource('incident_docs', IncidentDocsController::class)
             ->only(['edit', 'update'])
             ->parameters(['incident_docs' => 'incidentDoc']);
-
-        Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])
-            ->name('edukasi.categories.index');
-        Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])
-            ->name('edukasi.categories.create');
-        Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])
-            ->name('edukasi.categories.store');
-        Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])
-            ->name('edukasi.categories.edit');
-        Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])
-            ->name('edukasi.categories.update');
-        Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])
-            ->name('edukasi.categories.destroy');
+                Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
+        Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
+        Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
+        Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
+        Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])->name('edukasi.categories.update');
+        Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])->name('edukasi.categories.destroy');
 
         Route::prefix('incident_reports/{incidentReport}')->group(function () {
             Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
@@ -554,9 +539,11 @@ Route::prefix('superadmin')->group(function () {
             Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
             Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
         });
+
     });
 
-    Route::middleware('role:super_admin,admin_gudang')->group(function () {
+    // ===== LOGISTIK =====
+    Route::middleware('role:super_admin,admin_logistik')->group(function () {
         Route::resource('items', ItemController::class)->except(['show', 'destroy']);
         Route::patch('items/{item}/toggle-status', [ItemController::class, 'toggleStatus'])->name('items.toggle-status');
         Route::resource('category_items', CategoryItemController::class)->except(['show']);
@@ -564,22 +551,16 @@ Route::prefix('superadmin')->group(function () {
         Route::resource('sources', SourceController::class);
         Route::resource('storages', StorageController::class);
         Route::resource('receipts', ReceiptHistoryController::class);
-        Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])
-            ->name('receipts.details.create');
-        Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])
-            ->name('receipts.details.store');
-        Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])
-            ->name('receipts.details.edit');
-        Route::put('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'update'])
-            ->name('receipts.details.update');
-        Route::delete('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'destroy'])
-            ->name('receipts.details.destroy');
+        Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])->name('receipts.details.create');
+        Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])->name('receipts.details.store');
+        Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])->name('receipts.details.edit');
+        Route::put('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'update'])->name('receipts.details.update');
+        Route::delete('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'destroy'])->name('receipts.details.destroy');
         Route::get('/stocks', [BatchStockController::class, 'index'])->name('stocks.index');
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
     });
-});
 });
 
 // Locale Switch Route

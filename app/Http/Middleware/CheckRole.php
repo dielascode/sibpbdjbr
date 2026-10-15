@@ -17,7 +17,24 @@ class CheckRole
         }
 
         if (! in_array($user->role, $roles, true)) {
-            abort(403);
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        // Super admin = view only
+        if ($user->role === 'super_admin') {
+        $routeName = $request->route()?->getName() ?? '';
+
+        // user & tools dikecualikan dari aturan view-only
+        $exempt = str_starts_with($routeName, 'user.')
+            || str_starts_with($routeName, 'tools.');
+
+        $isWrite = ! $request->isMethodSafe();
+        $isForm  = str_ends_with($routeName, '.create')
+                || str_ends_with($routeName, '.edit');
+
+    if (! $exempt && ($isWrite || $isForm)) {
+        abort(403, 'Super admin hanya dapat melihat data.');
+    }
         }
 
         return $next($request);
