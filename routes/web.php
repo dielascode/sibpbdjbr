@@ -560,6 +560,20 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
+        // ===== LOGISTIK =====
+
+        // Dashboard Logistik beserta statistik dari database
+        Route::get('/logistic-dashboard', function () {
+            return view('admin.logistic.dashboard', [
+                'title' => 'Dashboard Logistik',
+                'totalItems' => \App\Models\Item::count(),
+                'totalReceipts' => \App\Models\ReceiptHistory::count(),
+                'totalExpenses' => \App\Models\ExpenseHistory::count(),
+                'totalStorages' => \App\Models\Storage::count(),
+            ]);
+        })
+            ->middleware('role:super_admin,admin_logistik')
+            ->name('logistic.dashboard');
     });
 });
 

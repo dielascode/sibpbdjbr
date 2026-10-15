@@ -24,7 +24,6 @@ class ItemController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
-
         return view('admin.logistic.masterdata.item.index', compact('items'));
     }
 

@@ -38,7 +38,7 @@ class AuthLoginController extends Controller
         switch ($user->role) {
 
             case 'admin_pusdalop':
-            case 'admin_gudang':
+            case 'admin_logistik':
             case 'admin_praben':
             case 'super_admin':
                 return redirect()->route('admin.dashboard');

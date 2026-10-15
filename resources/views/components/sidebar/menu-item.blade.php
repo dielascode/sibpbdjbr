@@ -1,6 +1,7 @@
 @php
     $hasChildren = isset($item['subItems']) && count($item['subItems']) > 0;
     $hasPath = isset($item['path']);
+    $isLogistik = ($item['name'] ?? '') === 'Logistik';
 @endphp
 
 @if ($hasChildren)
@@ -11,58 +12,112 @@
         class="relative"
     >
 
-        <button
-            type="button"
-            @click="open = !open"
-            class="menu-item group w-full"
-        >
-            <div class="flex items-center gap-3">
+        @if ($isLogistik && $hasPath)
 
-                @if (isset($item['icon']))
-                    <span class="menu-item-icon">
-                        {!! \App\Helpers\MenuHelper::getIconSvg($item['icon']) !!}
-                    </span>
-                @endif
+            {{-- Khusus Logistik: nama menu membuka Dashboard --}}
+            <div class="flex items-center w-full">
 
-                <span class="menu-item-text">
-                    {{ $item['name'] }}
-                </span>
+                <a
+                    href="{{ $item['path'] }}"
+                    class="menu-item group flex-1"
+                    @click="openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true"
+                >
+                    <div class="flex items-center gap-3">
+
+                        @if (isset($item['icon']))
+                            <span class="menu-item-icon">
+                                {!! \App\Helpers\MenuHelper::getIconSvg($item['icon']) !!}
+                            </span>
+                        @endif
+
+                        <span class="menu-item-text">
+                            {{ $item['name'] }}
+                        </span>
+
+                    </div>
+                </a>
+
+                {{-- Panah untuk membuka submenu --}}
+                <button
+                    type="button"
+                    @click="open = !open"
+                    class="menu-item-arrow flex items-center justify-center shrink-0"
+                    aria-label="Buka atau tutup submenu Logistik"
+                    :aria-expanded="open.toString()"
+                >
+                    <svg
+                        class="transition-transform duration-200"
+                        :class="{ 'rotate-180': open }"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                    >
+                        <path
+                            d="M5 7.5L10 12.5L15 7.5"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </button>
 
             </div>
 
-            {{-- Arrow --}}
-            <svg
-                class="menu-item-arrow transition-transform duration-200"
-                :class="{ 'rotate-180': open }"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
+        @else
+
+            {{-- Menu bersubmenu lainnya tetap seperti semula --}}
+            <button
+                type="button"
+                @click="open = !open"
+                class="menu-item group w-full"
             >
-                <path
-                    d="M5 7.5L10 12.5L15 7.5"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                />
-            </svg>
-        </button>
+                <div class="flex items-center gap-3">
 
+                    @if (isset($item['icon']))
+                        <span class="menu-item-icon">
+                            {!! \App\Helpers\MenuHelper::getIconSvg($item['icon']) !!}
+                        </span>
+                    @endif
 
-        {{-- Submenu --}}
+                    <span class="menu-item-text">
+                        {{ $item['name'] }}
+                    </span>
+
+                </div>
+
+                <svg
+                    class="menu-item-arrow transition-transform duration-200"
+                    :class="{ 'rotate-180': open }"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                >
+                    <path
+                        d="M5 7.5L10 12.5L15 7.5"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </button>
+
+        @endif
+
+        {{-- Render submenu cukup satu kali --}}
         <div
             x-show="open"
             x-collapse
             class="mt-1 ml-8 space-y-1"
         >
-
             @foreach ($item['subItems'] as $child)
                 @include('components.sidebar.menu-item', [
                     'item' => $child
                 ])
             @endforeach
-
         </div>
 
     </div>
@@ -77,7 +132,6 @@
             aria-current="page"
         @endif
     >
-
         <div class="flex items-center gap-3">
 
             @if (isset($item['icon']))
@@ -91,7 +145,6 @@
             </span>
 
         </div>
-
     </a>
 
 @endif

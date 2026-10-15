@@ -86,6 +86,7 @@ class MenuHelper
             [
                 'icon' => 'box',
                 'name' => 'Logistik',
+                'path' => route('logistic.dashboard'),
                 'subItems' => [
                     [
                         'name' => 'Data Barang',

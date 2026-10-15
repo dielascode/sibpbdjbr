@@ -14,39 +14,53 @@
             // Auto-open Dashboard menu on page load
             this.initializeActiveMenus();
         },
+
         initializeActiveMenus() {
-            const currentPath = '{{ $currentPath }}';
-    
+            const currentPath = window.location.pathname;
+
             @foreach ($menuGroups as $groupIndex => $menuGroup)
-    @foreach ($menuGroup['items'] as $itemIndex => $item)
-        @if (isset($item['subItems']))
+                @foreach ($menuGroup['items'] as $itemIndex => $item)
 
-            @foreach ($item['subItems'] as $subIndex => $subItem)
+                    @if (($item['name'] ?? '') === 'Logistik' && isset($item['path']))
+                        if (
+                            currentPath === new URL(
+                                @js($item['path']),
+                                window.location.origin
+                            ).pathname
+                        ) {
+                            this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+                        }
+                    @endif
 
-                @if (isset($subItem['path']))
-                    if (
-                        currentPath === '{{ ltrim($subItem['path'], '/') }}' ||
-                        window.location.pathname === '{{ $subItem['path'] }}'
-                    ) {
-                        this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
-                    }
-                @endif @endforeach
-    
-            @endif
-            @endforeach
+                    @if (isset($item['subItems']))
+                        @foreach ($item['subItems'] as $subItem)
+                            @if (isset($subItem['path']))
+                                if (
+                                    currentPath === new URL(
+                                        @js($subItem['path']),
+                                        window.location.origin
+                                    ).pathname
+                                ) {
+                                    this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+                                }
+                            @endif
+                        @endforeach
+                    @endif
+
+                @endforeach
             @endforeach
         },
+
         toggleSubmenu(groupIndex, itemIndex) {
-            const key = groupIndex + '-' + itemIndex;
-            const newState = !this.openSubmenus[key];
-    
-            // Close all other submenus when opening a new one
-            if (newState) {
-                this.openSubmenus = {};
-            }
-    
-            this.openSubmenus[key] = newState;
-        },
+    const key = groupIndex + '-' + itemIndex;
+    const newState = !this.openSubmenus[key];
+
+    if (newState) {
+        this.openSubmenus = {};
+    }
+
+    this.openSubmenus[key] = newState;
+    },
         isSubmenuOpen(groupIndex, itemIndex) {
             const key = groupIndex + '-' + itemIndex;
             return this.openSubmenus[key] || false;
@@ -112,61 +126,68 @@
                         <ul class="flex flex-col gap-1">
                             @foreach ($menuGroup['items'] as $itemIndex => $item)
                                 <li>
-                                    @if (isset($item['subItems']))
-                                        <!-- Dropdown Menu Item -->
-                                        <button @click="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
-                                            class="menu-item group w-full"
-                                            :class="[
-                                                isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
-                                                'menu-item-active' :
-                                                'menu-item-inactive',
-                                                (!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store
-                                                    .sidebar.isMobileOpen) ?
-                                                'xl:justify-center' :
-                                                'xl:justify-start'
-                                            ]">
-                                            <!-- Left Icon -->
-                                            <span
-                                                :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
-                                                    'menu-item-icon-active' :
-                                                    'menu-item-icon-inactive'">
-                                                {!! MenuHelper::getIconSvg($item['icon']) !!}
-                                            </span>
 
-                                            <!-- Item Text -->
-                                            <span
-                                                x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                                                class="menu-item-text flex items-center gap-2">
-                                                {{ __($item['name']) }}
-                                                @if (!empty($item['new']))
-                                                    <span class="absolute ltr:right-10 rtl:left-10"
-                                                        :class="isActive('{{ $item['path'] ?? '' }}') ?
-                                                            'menu-dropdown-badge menu-dropdown-badge-active' :
-                                                            'menu-dropdown-badge menu-dropdown-badge-inactive'">
-                                                        {{ __('new') }}
+                                @if (isset($item['subItems']))
+
+                                    @if (($item['name'] ?? '') === 'Logistik' && isset($item['path']))
+
+ 
+                                            {{-- Satu baris Logistik dengan area klik penuh --}}
+                                            <div
+                                                class="menu-item group w-full flex items-center"
+                                                :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})
+                                                    ? 'menu-item-active'
+                                                    : 'menu-item-inactive'"
+                                            >
+                                                
+                                                {{-- Ikon dan tulisan menuju Dashboard Logistik --}}
+                                                <a
+                                                    href="{{ $item['path'] }}"
+                                                    class="flex items-center gap-3 flex-1 min-w-0 text-left"
+                                                >
+                                                    <span
+                                                        :class="isActive('{{ $item['path'] }}')
+                                                            ? 'menu-item-icon-active'
+                                                            : 'menu-item-icon-inactive'">
+                                                        {!! MenuHelper::getIconSvg($item['icon']) !!}
                                                     </span>
-                                                @endif
-                                            </span>
 
-                                            <!-- Dropdown Chevron -->
-                                            <svg x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                                                class="ltr:ml-auto rtl:mr-auto w-5 h-5 transition-transform duration-200"
-                                                :class="{
-                                                    'rotate-180 text-navy-900': isSubmenuOpen({{ $groupIndex }},
-                                                        {{ $itemIndex }}),
-                                                    'text-slate-400': !isSubmenuOpen(
-                                                        {{ $groupIndex }}, {{ $itemIndex }})
-                                                }"
-                                                viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                    clip-rule="evenodd" />
-                                            </svg>
-                                        </button>
+                                                    <span
+                                                        x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
+                                                        class="menu-item-text">
+                                                        {{ $item['name'] }}
+                                                    </span>
+                                                </a>
+
+                                                {{-- Panah berada di dalam baris Logistik yang sama --}}
+                                                <button
+                                                    type="button"
+                                                    class="flex items-center justify-center w-7 h-8 shrink-0"
+                                                    @click.stop="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
+                                                    aria-label="Buka atau tutup submenu Logistik"
+                                                    :aria-expanded="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})"
+                                                >
+                                                    <svg
+                                                        class="w-4 h-4 transition-transform duration-200"
+                                                        :class="{ 'rotate-180': isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) }"
+                                                        viewBox="0 0 20 20"
+                                                        fill="currentColor">
+                                                        <path
+                                                            fill-rule="evenodd"
+                                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 011.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                            clip-rule="evenodd" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+                                    @endif
+                                
 
                                         <!-- Submenu -->
-                                        <div x-show="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)"
-                                            x-collapse>
+                                        <div
+                                                x-show="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)"
+                                                x-collapse
+                                            >
                                             <ul class="mt-2 space-y-1 ltr:ml-9 rtl:mr-9">
 
                                                 @foreach ($item['subItems'] as $subIndex => $subItem)
