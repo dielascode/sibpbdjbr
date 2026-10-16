@@ -25,6 +25,7 @@ class MenuHelper
             [
                 'icon' => 'shield',
                 'name' => 'Prabencana',
+                'path' => route('prabencana.index'),
                 'subItems' => [
                     [
                         'name' => 'Destana',

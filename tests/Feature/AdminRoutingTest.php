@@ -42,7 +42,7 @@ class AdminRoutingTest extends TestCase
             ->assertOk()
             ->assertSee($user->name)
             ->assertSee('Profil Saya')
-            ->assertDontSee('href="' . route('login') . '"');
+            ->assertDontSee('href="'.route('login').'"');
     }
 
     public function test_guest_can_open_a_public_page_without_rendering_authenticated_user_data(): void
@@ -64,6 +64,22 @@ class AdminRoutingTest extends TestCase
 
         $this->get(route('items.index'))
             ->assertForbidden();
+    }
+
+    public function test_prabencana_admin_dashboard_displays_its_sidebar_menu(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_praben',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.dashboard'))
+            ->assertSee('aria-label="Buka atau tutup submenu Prabencana"', false)
+            ->assertSee('href="'.route('prabencana.index').'"', false)
+            ->assertSee('href="'.route('destana.index').'"', false)
+            ->assertSee('href="'.route('kencana.index').'"', false)
+            ->assertSee('href="'.route('pestana.index').'"', false)
+            ->assertSee('href="'.route('spab.index').'"', false);
     }
 
     public function test_pusdalop_admin_can_open_its_module_but_not_prabencana(): void

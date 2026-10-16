@@ -21,7 +21,11 @@
             @foreach ($menuGroups as $groupIndex => $menuGroup)
                 @foreach ($menuGroup['items'] as $itemIndex => $item)
 
-                    @if (($item['name'] ?? '') === 'Logistik' && isset($item['path']))
+                    @if (auth()->user()?->role === 'admin_praben' && ($item['name'] ?? '') === 'Prabencana')
+                        this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+                    @endif
+
+                    @if (in_array($item['name'] ?? '', ['Logistik', 'Prabencana'], true) && isset($item['path']))
                         if (
                             currentPath === new URL(
                                 @js($item['path']),
@@ -129,10 +133,9 @@
 
                                 @if (isset($item['subItems']))
 
-                                    @if (($item['name'] ?? '') === 'Logistik' && isset($item['path']))
+                                    @if (in_array($item['name'] ?? '', ['Logistik', 'Prabencana'], true) && isset($item['path']))
 
  
-                                            {{-- Satu baris Logistik dengan area klik penuh --}}
                                             <div
                                                 class="menu-item group w-full flex items-center"
                                                 :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})
@@ -140,7 +143,6 @@
                                                     : 'menu-item-inactive'"
                                             >
                                                 
-                                                {{-- Ikon dan tulisan menuju Dashboard Logistik --}}
                                                 <a
                                                     href="{{ $item['path'] }}"
                                                     class="flex items-center gap-3 flex-1 min-w-0 text-left"
@@ -159,12 +161,11 @@
                                                     </span>
                                                 </a>
 
-                                                {{-- Panah berada di dalam baris Logistik yang sama --}}
                                                 <button
                                                     type="button"
                                                     class="flex items-center justify-center w-7 h-8 shrink-0"
                                                     @click.stop="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
-                                                    aria-label="Buka atau tutup submenu Logistik"
+                                                    aria-label="Buka atau tutup submenu {{ $item['name'] }}"
                                                     :aria-expanded="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})"
                                                 >
                                                     <svg
@@ -180,6 +181,40 @@
                                                 </button>
                                             </div>
 
+                                    @else
+                                        <button
+                                            type="button"
+                                            class="menu-item group w-full"
+                                            :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})
+                                                ? 'menu-item-active'
+                                                : 'menu-item-inactive'"
+                                            @click="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
+                                            aria-label="Buka atau tutup menu {{ $item['name'] }}"
+                                            :aria-expanded="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})"
+                                        >
+                                            <span
+                                                :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})
+                                                    ? 'menu-item-icon-active'
+                                                    : 'menu-item-icon-inactive'">
+                                                {!! MenuHelper::getIconSvg($item['icon']) !!}
+                                            </span>
+
+                                            <span
+                                                x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
+                                                class="menu-item-text flex flex-1 items-center justify-between gap-2">
+                                                {{ __($item['name']) }}
+                                                <svg
+                                                    class="h-4 w-4 shrink-0 transition-transform duration-200"
+                                                    :class="{ 'rotate-180': isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) }"
+                                                    viewBox="0 0 20 20"
+                                                    fill="currentColor">
+                                                    <path
+                                                        fill-rule="evenodd"
+                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 011.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                        clip-rule="evenodd" />
+                                                </svg>
+                                            </span>
+                                        </button>
                                     @endif
                                 
 
