@@ -12,11 +12,6 @@
         <div class="ps-container" style="width:100%">
             <div class="ps-hero-content-inner">
 
-                <div class="ps-hero-badge hero-a0">
-                    <span class="ps-hero-badge-dot"></span>
-                    Portal Resmi BPBD Kabupaten Jember
-                </div>
-
                 <h1 class="ps-hero-title hero-a1">
                     Siaga Bencana, <span>Lindungi</span> Jember
                 </h1>

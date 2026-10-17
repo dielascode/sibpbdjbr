@@ -240,7 +240,7 @@
   overflow: hidden;
 }
 @media (min-width: 1024px) {
-  .ps-hero { min-height: 65vh; }
+  .ps-hero { min-height: 80vh; }
 }
 
 .ps-hero-bg {
@@ -373,7 +373,8 @@
 .ps-institution-wrap {
   position: relative;
   z-index: 20;
-  margin-top: 2rem;
+  margin-top: -4rem;
+  margin-bottom: -6rem;
   padding: 0 1.5rem 2rem;
 }
 @media (min-width: 1024px) {
