@@ -382,7 +382,7 @@
 }
 
 .ps-institution-card {
-  background: var(--c-white);
+  background: var(--c-slate-50);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 1.75rem 3rem;
