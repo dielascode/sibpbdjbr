@@ -35,21 +35,26 @@ class AuthLoginController extends Controller
 
         $user = $request->user();
 
-        switch ($user->role) {
+        // Tiap role diarahkan ke dashboard divisinya masing-masing
+        $route = match ($user->role) {
+            'super_admin'    => 'admin.dashboard',
+            'admin_praben'   => 'prabencana.index',
+            'admin_logistik' => 'logistic.dashboard',
+            'admin_pusdalop' => 'pusdalop.dashboard',
+            default          => null,
+        };
 
-            case 'admin_pusdalop':
-            case 'admin_logistik':
-            case 'admin_praben':
-            case 'super_admin':
-                return redirect()->route('admin.dashboard');
+        if ($route === null) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-            default:
-                Auth::logout();
-
-                return redirect()
-                    ->route('login')
-                    ->with('error', 'Role pengguna tidak dikenali.');
+            return redirect()
+                ->route('login')
+                ->with('error', 'Role pengguna tidak dikenali.');
         }
+
+        return redirect()->route($route);
     }
 
     public function logout(Request $request): RedirectResponse

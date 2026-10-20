@@ -1,6 +1,81 @@
 @php
     use App\Helpers\MenuHelper;
-    $menuGroups = MenuHelper::getMenuGroups();
+
+    // ============================================================
+    // 1. ROLE & DASHBOARD SESUAI DIVISI
+    // ============================================================
+    $role = auth()->user()?->role;
+
+    $dashboardRoute = match ($role) {
+        'admin_praben'   => 'prabencana.index',
+        'admin_logistik' => 'logistic.dashboard',
+        'admin_pusdalop' => 'pusdalop.dashboard',
+        default          => 'admin.dashboard',   // super_admin
+    };
+    $dashboardPath = route($dashboardRoute, [], false); // path relatif, mis. /superadmin/prabencana
+
+    // ============================================================
+    // 2. ATURAN KEPEMILIKAN MENU
+    //    Cara paling tepat: beri kunci 'roles' => [...] pada item/menu di MenuHelper.
+    //    Kalau item tidak punya 'roles', dipakai pencocokan kata kunci di bawah
+    //    (terhadap nama item atau judul grup). Edit kata kunci sesuai nama menu Anda.
+    //    Item yang tidak cocok dengan apa pun tetap tampil untuk semua role.
+    // ============================================================
+    $ownerKeywords = [
+        'admin_praben'   => ['prabencana', 'destana', 'kencana', 'pestana', 'spab'],
+        'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news', 'edukasi'],
+        'admin_logistik' => ['logistik', 'logistic', 'barang', 'penerimaan', 'pengeluaran', 'stok', 'gudang'],
+        'super_admin'    => ['pengguna', 'user', 'tools', 'manajemen'],
+    ];
+
+    $isVisible = function (array $entry, string $groupTitle = '') use ($role, $ownerKeywords) {
+        // a) kalau ada 'roles' di MenuHelper, itu yang dipakai
+        if (isset($entry['roles'])) {
+            return in_array($role, $entry['roles'], true);
+        }
+
+        // b) fallback: cocokkan kata kunci
+        $label      = mb_strtolower($entry['name'] ?? '');
+        $groupLabel = mb_strtolower($groupTitle);
+
+        foreach ($ownerKeywords as $owner => $words) {
+            foreach ($words as $word) {
+                if (str_contains($label, $word) || str_contains($groupLabel, $word)) {
+                    return $role === 'super_admin' || $role === $owner;
+                }
+            }
+        }
+
+        return true;
+    };
+
+    // ============================================================
+    // 3. SARING MENU (indeks dirapikan ulang karena dipakai Alpine)
+    // ============================================================
+    $menuGroups = [];
+
+    foreach (MenuHelper::getMenuGroups() as $group) {
+        $items = [];
+
+        foreach ($group['items'] as $item) {
+            // Menu Dashboard selalu tampil, dan diarahkan ke dashboard divisi
+            if (mb_strtolower($item['name'] ?? '') === 'dashboard') {
+                $item['path'] = $dashboardPath;
+                $items[] = $item;
+                continue;
+            }
+
+            if ($isVisible($item, $group['title'] ?? '')) {
+                $items[] = $item;
+            }
+        }
+
+        // Grup yang itemnya kosong tidak ditampilkan
+        if (! empty($items)) {
+            $group['items'] = $items;
+            $menuGroups[] = $group;
+        }
+    }
 
     // Get current path
     $currentPath = request()->path();
@@ -85,7 +160,8 @@
         'justify-center' :
         'justify-between'">
 
-        <a href="/" class="flex items-center">
+        {{-- Logo mengarah ke dashboard sesuai divisi --}}
+        <a href="{{ $dashboardPath }}" class="flex items-center">
             <div class="hidden [.sidebar-expanded_&]:block">
                 <span class="text-2xl font-bold text-white">
                     SI-<span class="text-brand-400">BPBD</span>
@@ -135,14 +211,14 @@
 
                                     @if (in_array($item['name'] ?? '', ['Logistik', 'Prabencana'], true) && isset($item['path']))
 
- 
+
                                             <div
                                                 class="menu-item group w-full flex items-center"
                                                 :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})
                                                     ? 'menu-item-active'
                                                     : 'menu-item-inactive'"
                                             >
-                                                
+
                                                 <a
                                                     href="{{ $item['path'] }}"
                                                     class="flex items-center gap-3 flex-1 min-w-0 text-left"
@@ -216,7 +292,7 @@
                                             </span>
                                         </button>
                                     @endif
-                                
+
 
                                         <!-- Submenu -->
                                         <div
