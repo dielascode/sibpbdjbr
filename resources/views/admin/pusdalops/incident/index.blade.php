@@ -24,29 +24,120 @@
             </a>
         </div>
 
-        <!-- Banner Card Pusdalops (Sesuai Referensi Warna Biru & Ukuran Full) -->
+        <!-- Banner Card Pusdalops -->
         <div class="relative w-full overflow-hidden rounded-2xl bg-[#3056D3] p-8 shadow-sm">
-            <!-- Ornamen Latar Belakang (Lingkaran di Kanan) -->
+            <!-- Ornaments -->
             <div class="absolute -right-16 -top-24 h-96 w-96 rounded-full bg-white opacity-10"></div>
             <div class="absolute -bottom-24 right-24 h-80 w-80 rounded-full bg-white opacity-10"></div>
 
-            <div class="relative z-0">
-                <!-- Badge Status (Meniru layout "SISTEM INFORMASI" -> "BPBD Kabupaten Jember") -->
+            <div class="relative z-10">
                 <div class="mb-4 flex items-center gap-3">
                     <span class="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                        <span class="mr-4 h-2 w-2 rounded-full bg-green-400"></span>
+                        <span class="mr-2 h-2 w-2 rounded-full bg-green-400"></span>
                         AKTIF 24 JAM
                     </span>
                     <span class="text-sm font-medium text-white/90">BPBD Kabupaten Jember</span>
                 </div>
 
-                <!-- Judul & Deskripsi -->
-                <h2 class="ps-3 text-5xl font-bold text-white sm:text-4xl">Pusdalop PB Jember</h2>
-                <p class="ps-3.5 max-w-12xl text-sm leading-relaxed text-white/90 md:text-base">
+                <h2 class="mb-3 text-3xl font-bold text-white sm:text-4xl">Pusdalop PB Jember</h2>
+                <p class="mb-0 max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
                     Pusat komando komunikasi, pemantauan wilayah tanggap darurat bencana 24/7 di Kabupaten Jember.
                 </p>
+            </div>
+        </div>
 
-                <!-- Informasi Tim Reaksi (Disesuaikan agar elegan di dalam banner biru) -->
+        <!-- 4 Kartu Metrik Kejadian -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <!-- Total Kejadian -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Total Kejadian
+                        </p>
+                        <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
+                            {{ $totalKejadian ?? 1 }}
+                        </h3>
+                    </div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
+                        <svg class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M12 9v4m0 4h.01M10.29 3.86l-8.18 14A2 2 0 003.84 21h16.32a2 2 0 001.73-3.14l-8.18-14a2 2 0 00-3.42 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-gray-400">
+                    Jumlah seluruh kejadian
+                </p>
+            </div>
+
+            <!-- KK Terdampak -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            KK Terdampak
+                        </p>
+                        <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
+                            {{ $kkTerdampak ?? 0 }}
+                        </h3>
+                    </div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-50 dark:bg-yellow-500/10">
+                        <svg class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-10a4 4 0 110 8 4 4 0 010-8z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-gray-400">
+                    Total KK terdampak
+                </p>
+            </div>
+
+            <!-- Rumah Rusak -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Rumah Rusak
+                        </p>
+                        <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
+                            {{ $rumahRusak ?? 0 }}
+                        </h3>
+                    </div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10">
+                        <svg class="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M3 10l9-7 9 7v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-gray-400">
+                    Total rumah terdampak
+                </p>
+            </div>
+
+            <!-- Korban -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Korban
+                        </p>
+                        <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
+                            {{ $korban ?? 0 }}
+                        </h3>
+                    </div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
+                        <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M12 21s-7-4.35-9-9.1C1.5 8.3 3.4 5 6.5 5c1.74 0 3.41 1.01 4.5 2.5C12.09 6.01 13.76 5 15.5 5 18.6 5 20.5 8.3 19 11.9 17 16.65 12 21 12 21z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-gray-400">
+                    Total korban
+                </p>
             </div>
         </div>
 
