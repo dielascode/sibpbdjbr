@@ -1,26 +1,17 @@
 @php
     use App\Helpers\MenuHelper;
 
-    // ============================================================
-    // 1. ROLE & DASHBOARD SESUAI DIVISI
-    // ============================================================
     $role = auth()->user()?->role;
 
     $dashboardRoute = match ($role) {
         'admin_praben'   => 'prabencana.index',
         'admin_logistik' => 'logistic.dashboard',
-        'admin_pusdalop' => 'pusdalop.dashboard',
+        'admin_pusdalop' => 'incident_reports.index', // Pusdalop tanpa beranda
         default          => 'admin.dashboard',   // super_admin
     };
     $dashboardPath = route($dashboardRoute, [], false); // path relatif, mis. /superadmin/prabencana
 
-    // ============================================================
-    // 2. ATURAN KEPEMILIKAN MENU
-    //    Cara paling tepat: beri kunci 'roles' => [...] pada item/menu di MenuHelper.
-    //    Kalau item tidak punya 'roles', dipakai pencocokan kata kunci di bawah
-    //    (terhadap nama item atau judul grup). Edit kata kunci sesuai nama menu Anda.
-    //    Item yang tidak cocok dengan apa pun tetap tampil untuk semua role.
-    // ============================================================
+   
     $ownerKeywords = [
         'admin_praben'   => ['prabencana', 'destana', 'kencana', 'pestana', 'spab'],
         'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news', 'edukasi'],
@@ -58,10 +49,13 @@
         $items = [];
 
         foreach ($group['items'] as $item) {
-            // Menu Dashboard selalu tampil, dan diarahkan ke dashboard divisi
+            // Menu Dashboard: disembunyikan untuk Pusdalop (tidak punya beranda),
+            // untuk role lain diarahkan ke dashboard divisinya
             if (mb_strtolower($item['name'] ?? '') === 'dashboard') {
-                $item['path'] = $dashboardPath;
-                $items[] = $item;
+                if ($role !== 'admin_pusdalop') {
+                    $item['path'] = $dashboardPath;
+                    $items[] = $item;
+                }
                 continue;
             }
 

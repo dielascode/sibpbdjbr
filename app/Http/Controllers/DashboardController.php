@@ -8,21 +8,13 @@ use App\Models\IncidentReport;
 
 class DashboardController extends Controller
 {
-    /**
-     * Dashboard umum (khusus super_admin).
-     * Admin divisi dialihkan ke dashboard divisinya.
-     */
+    
     public function index()
     {
         $user = auth()->user();
 
         if ($user->role !== 'super_admin') {
-            return redirect()->route(match ($user->role) {
-                'admin_praben'   => 'prabencana.index',
-                'admin_logistik' => 'logistic.dashboard',
-                'admin_pusdalop' => 'pusdalop.dashboard',
-                default          => 'login',
-            });
+            return redirect()->route($user->dashboardRoute());
         }
 
         $totalKejadian = IncidentReport::count();
@@ -45,29 +37,6 @@ class DashboardController extends Controller
             'laporanMasuk',
             'totalLogistik',
             'totalDestana',
-            'kejadianTerbaru'
-        ));
-    }
-
-    /**
-     * Dashboard khusus admin_pusdalop.
-     */
-    public function pusdalop()
-    {
-        $totalKejadian = IncidentReport::count();
-
-        $kejadianTerbaru = IncidentReport::with([
-            'subdistrict',
-            'village',
-            'event',
-            'incident',
-        ])
-            ->latest()
-            ->take(5)
-            ->get();
-
-        return view('admin.pusdalop.dashboard', compact(
-            'totalKejadian',
             'kejadianTerbaru'
         ));
     }

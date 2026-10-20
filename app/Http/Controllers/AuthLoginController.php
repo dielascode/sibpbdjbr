@@ -40,7 +40,7 @@ class AuthLoginController extends Controller
             'super_admin'    => 'admin.dashboard',
             'admin_praben'   => 'prabencana.index',
             'admin_logistik' => 'logistic.dashboard',
-            'admin_pusdalop' => 'pusdalop.dashboard',
+            'admin_pusdalop' => 'incident_reports.index', // Pusdalop tanpa beranda, langsung ke daftar insiden
             default          => null,
         };
 
