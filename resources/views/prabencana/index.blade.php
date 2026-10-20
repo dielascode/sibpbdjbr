@@ -36,6 +36,7 @@
             <button class="px-4 py-2 bg-white rounded-lg font-bold text-xs md:text-sm shadow-md transition hover:bg-gray-100 text-[#1d4ed8]">Semua Pilar (4)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">DESTANA (Desa)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">PESTANA (Pesantren)</button>
+            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">KENCANA (Kecamatan)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">SPAB (Sekolah)</button>
         </div>
     </div>
@@ -136,9 +137,63 @@
                     </div>
                 </div>
                 
-                <div class="flex h-48 items-center justify-center">
-                    <p class="text-gray-500 dark:text-gray-400">Belum ada data prabencana.</p>
-                </div>
+                @php
+    $badge = [
+        'blue'   => 'bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300',
+        'green'  => 'bg-green-50 text-green-600 dark:bg-green-500/20 dark:text-green-300',
+        'purple' => 'bg-purple-50 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300',
+        'orange' => 'bg-orange-50 text-orange-600 dark:bg-orange-500/20 dark:text-orange-300',
+    ];
+@endphp
+
+@if (empty($dataTerbaru) || $dataTerbaru->isEmpty())
+    <div class="flex h-48 items-center justify-center">
+        <p class="text-gray-500 dark:text-gray-400">Belum ada data prabencana.</p>
+    </div>
+@else
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                    <th class="py-3 px-2">#</th>
+                    <th class="py-3 px-2">Pilar</th>
+                    <th class="py-3 px-2">Nama</th>
+                    <th class="py-3 px-2">Lokasi</th>
+                    <th class="py-3 px-2">Kontak</th>
+                    <th class="py-3 px-2">Status</th>
+                    <th class="py-3 px-2">Tanggal Dibuat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($dataTerbaru as $i => $row)
+                    <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/40">
+                        <td class="py-3 px-2 text-gray-600 dark:text-gray-300">{{ $i + 1 }}</td>
+                        <td class="py-3 px-2">
+                            <a href="{{ $row->url }}"
+                               class="rounded-full px-3 py-1 text-xs font-semibold {{ $badge[$row->warna] }}">
+                                {{ $row->pilar }}
+                            </a>
+                        </td>
+                        <td class="py-3 px-2">
+                            <div class="font-semibold text-gray-900 dark:text-white">{{ $row->nama }}</div>
+                            @if ($row->keterangan)
+                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $row->keterangan }}</div>
+                            @endif
+                        </td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->lokasi }}</td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->kontak }}</td>
+                        <td class="py-3 px-2">
+                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                                {{ $row->status }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->tanggal->format('d-m-Y H:i') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
             </div>
         </div>
 
