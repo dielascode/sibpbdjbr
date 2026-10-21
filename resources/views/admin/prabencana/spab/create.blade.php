@@ -318,6 +318,36 @@
 
             </div>
 
+                {{-- LINK VIDEO YOUTUBE --}}
+                <div class="md:col-span-2">
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Link Video YouTube (Opsional)
+                    </label>
+
+                    <input
+                        type="url"
+                        name="video_url"
+                        value="{{ old('video_url') }}"
+                        maxlength="2048"
+                        placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    >
+
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Masukkan tautan video YouTube. Kolom ini boleh dikosongkan.
+                    </p>
+
+                    <p id="youtubeUrlError" class="mt-1 text-sm text-red-500 hidden"></p>
+
+                    @error('youtube_url')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
         </div>
 
 
@@ -354,12 +384,24 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    youtubeUrl.addEventListener('input', function () {
+    const error = validateYoutubeUrl(youtubeUrl.value);
+
+    showError(
+        youtubeUrl,
+        youtubeUrlError,
+        error
+    );
+});
+
     const form = document.getElementById('spabForm');
 
     const name = document.getElementById('name');
     const address = document.getElementById('address');
     const desc = document.getElementById('desc');
+    const youtubeUrl = document.getElementById('youtube_url');
 
+    const youtubeUrlError = document.getElementById('youtubeUrlError');
     const nameError = document.getElementById('nameError');
     const addressError = document.getElementById('addressError');
     const descError = document.getElementById('descError');
@@ -371,6 +413,27 @@ document.addEventListener('DOMContentLoaded', function () {
     */
 
     function validateText(value, fieldName, minLength) {
+
+        
+        function validateYoutubeUrl(value) {
+            value = value.trim();
+
+            // Link boleh dikosongkan
+            if (value === '') {
+                return '';
+            }
+
+            // Harus berupa URL video YouTube yang valid formatnya
+            const youtubePattern =
+                /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
+
+            if (!youtubePattern.test(value)) {
+                return 'Link tidak valid. Masukkan URL video YouTube, bukan link dari situs lain.';
+            }
+
+            return '';
+        }
+
 
         value = value.trim();
 
@@ -532,6 +595,11 @@ document.addEventListener('DOMContentLoaded', function () {
             desc,
             descError,
             validateText(desc.value, 'Deskripsi', 10)
+        );
+        const youtubeUrlValid = showError(
+            youtubeUrl,
+            youtubeUrlError,
+            validateYoutubeUrl(youtubeUrl.value)
         );
 
         if (!nameValid || !addressValid || !descValid) {
