@@ -577,6 +577,9 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     });
 });
 
+//tampilan news
+
+
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
@@ -658,3 +661,11 @@ Route::get('/videos', function () {
 Route::get('/nyobak', function () {
     return view('public.home');
 })->name('public.nyobak');
+
+Route::get('/berita', function () {
+    return view('public.news.index');
+})->name('berita.index');
+
+Route::get('/berita/{slug}', function ($slug) {
+    return view('public.news.show', ['slug' => $slug]);
+})->name('berita.show');
