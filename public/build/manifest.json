@@ -21,7 +21,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-BUw0pJOn.css",
+    "file": "assets/public-C9c5YCrH.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -111,7 +111,7 @@
     ]
   },
   "resources/js/public.js": {
-    "file": "assets/public-CgR5IElQ.js",
+    "file": "assets/public-HtQgx_j2.js",
     "name": "public",
     "src": "resources/js/public.js",
     "isEntry": true

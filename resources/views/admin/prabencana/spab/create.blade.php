@@ -219,10 +219,8 @@
 
             </div>
 
-
             {{-- STATUS --}}
             <div>
-
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Status
                 </label>
@@ -232,31 +230,42 @@
                     required
                     class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                 >
-
                     <option value="">-- Pilih Status --</option>
 
-                    <option
-                        value="Aktif"
-                        {{ old('status') == 'Aktif' ? 'selected' : '' }}
-                    >
+                    <option value="Aktif" {{ old('status') == 'Aktif' ? 'selected' : '' }}>
                         Aktif
                     </option>
 
-                    <option
-                        value="Pratama"
-                        {{ old('status') == 'Pratama' ? 'selected' : '' }}
-                    >
+                    <option value="Pratama" {{ old('status') == 'Pratama' ? 'selected' : '' }}>
                         Pratama
                     </option>
-
                 </select>
 
                 @error('status')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
+            </div>
 
+            {{-- TANGGAL PELAKSANAAN SPAB --}}
+            <div>
+                <label for="tanggal_pelaksanaan"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Tanggal Pelaksanaan SPAB
+                </label>
+
+                <input
+                    type="date"
+                    name="tanggal_pelaksanaan"
+                    id="tanggal_pelaksanaan"
+                    value="{{ old('tanggal_pelaksanaan') }}"
+                    min="{{ now()->format('Y-m-d') }}"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                @error('tanggal_pelaksanaan')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
 
 
@@ -318,6 +327,37 @@
 
             </div>
 
+                {{-- LINK VIDEO YOUTUBE --}}
+                <div class="md:col-span-2">
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Link Video YouTube (Opsional)
+                    </label>
+
+                    <input
+                        type="url"
+                        name="youtube_url"
+                        id="youtube_url"
+                        value="{{ old('youtube_url', $spab->youtube_url ?? '') }}"
+                        maxlength="2048"
+                        placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    >
+
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Masukkan tautan video YouTube. Kolom ini boleh dikosongkan.
+                    </p>
+
+                    <p id="youtubeUrlError" class="mt-1 text-sm text-red-500 hidden"></p>
+
+                    @error('youtube_url')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+                   
+                </div>
+
         </div>
 
 
@@ -354,12 +394,24 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    youtubeUrl.addEventListener('input', function () {
+    const error = validateYoutubeUrl(youtubeUrl.value);
+
+    showError(
+        youtubeUrl,
+        youtubeUrlError,
+        error
+    );
+});
+
     const form = document.getElementById('spabForm');
 
     const name = document.getElementById('name');
     const address = document.getElementById('address');
     const desc = document.getElementById('desc');
+    const youtubeUrl = document.getElementById('youtube_url');
 
+    const youtubeUrlError = document.getElementById('youtubeUrlError');
     const nameError = document.getElementById('nameError');
     const addressError = document.getElementById('addressError');
     const descError = document.getElementById('descError');
@@ -371,6 +423,26 @@ document.addEventListener('DOMContentLoaded', function () {
     */
 
     function validateText(value, fieldName, minLength) {
+
+        
+    function validateYoutubeUrl(value) {
+        value = value.trim();
+
+        // Link boleh dikosongkan karena sifatnya opsional.
+        if (value === '') {
+            return '';
+        }
+
+        const pattern =
+            /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
+
+        if (!pattern.test(value)) {
+            return 'Link tidak valid. Masukkan URL video YouTube yang benar.';
+        }
+
+        return '';
+    }
+
 
         value = value.trim();
 
@@ -532,6 +604,11 @@ document.addEventListener('DOMContentLoaded', function () {
             desc,
             descError,
             validateText(desc.value, 'Deskripsi', 10)
+        );
+        const youtubeUrlValid = showError(
+            youtubeUrl,
+            youtubeUrlError,
+            validateYoutubeUrl(youtubeUrl.value)
         );
 
         if (!nameValid || !addressValid || !descValid) {

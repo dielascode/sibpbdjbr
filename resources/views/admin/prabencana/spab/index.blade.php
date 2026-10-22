@@ -94,6 +94,8 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Instansi</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kecamatan / Desa</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Video YouTube</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Pelaksanaan</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Dibuat</th>
                             <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
                         </tr>
@@ -146,6 +148,32 @@
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400">
                                             {{ $item->status }}
                                         </span>
+                                    </div>
+                                </td>
+                                
+                                {{-- Video YouTube --}}
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    @if ($item->youtube_url)
+                                        <a
+                                            href="{{ $item->youtube_url }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+                                        >
+                                            Tonton Video
+                                        </a>
+                                    @else
+                                        <span class="text-sm text-gray-400">
+                                            Belum ada video
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        {{ $item->tanggal_pelaksanaan
+                                            ? \Carbon\Carbon::parse($item->tanggal_pelaksanaan)->format('d-m-Y')
+                                            : '-' }}
                                     </div>
                                 </td>
 

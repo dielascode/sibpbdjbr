@@ -87,6 +87,17 @@ class SPABController extends Controller
                 'max:1000',
                 'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
             ],
+            'youtube_url' => [
+                'nullable',
+                'string',
+                'url',
+                'regex:/^https?:\/\/(www\.)?(youtube\.com\/(watch\?v=[a-zA-Z0-9_-]{11}(&[a-zA-Z0-9_=&%-]*)?|embed\/[a-zA-Z0-9_-]{11}|shorts\/[a-zA-Z0-9_-]{11}|live\/[a-zA-Z0-9_-]{11})|youtu\.be\/[a-zA-Z0-9_-]{11})([?&][a-zA-Z0-9_=&%-]*)?$/i',
+            ],
+            'tanggal_pelaksanaan' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+            ],
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
             'name.min' => 'Nama SPAB minimal 3 karakter.',
@@ -117,6 +128,14 @@ class SPABController extends Controller
             'desc.min' => 'Deskripsi minimal 10 karakter.',
             'desc.max' => 'Deskripsi maksimal 1000 karakter.',
             'desc.regex' => 'Deskripsi harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'youtube_url.string' => 'Link video YouTube harus berupa teks yang valid.',
+            'youtube_url.url' => 'Link video yang dimasukkan bukan URL yang valid.',
+            'youtube_url.regex' => 'Masukkan link video YouTube yang benar.',
+
+            'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
+            'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
+            'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
         ]);
 
         /*
@@ -231,6 +250,17 @@ class SPABController extends Controller
                 'max:1000',
                 'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
             ],
+            'youtube_url' => [
+                'nullable',
+                'string',
+                'url',
+                'regex:/^https?:\/\/(www\.)?(youtube\.com\/(watch\?v=[a-zA-Z0-9_-]{11}(&[a-zA-Z0-9_=&%-]*)?|embed\/[a-zA-Z0-9_-]{11}|shorts\/[a-zA-Z0-9_-]{11}|live\/[a-zA-Z0-9_-]{11})|youtu\.be\/[a-zA-Z0-9_-]{11})([?&][a-zA-Z0-9_=&%-]*)?$/i',
+            ],
+            'tanggal_pelaksanaan' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+            ],
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
             'name.min' => 'Nama SPAB minimal 3 karakter.',
@@ -258,6 +288,14 @@ class SPABController extends Controller
             'desc.required' => 'Deskripsi wajib diisi.',
             'desc.min' => 'Deskripsi minimal 10 karakter.',
             'desc.regex' => 'Deskripsi harus mengandung huruf dan tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.',
+
+            'youtube_url.string' => 'Link video YouTube harus berupa teks yang valid.',
+            'youtube_url.url' => 'Link video yang dimasukkan bukan URL yang valid.',
+            'youtube_url.regex' => 'Masukkan link video YouTube yang benar.',
+
+            'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
+            'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
+            'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
         ]);
 
         /*

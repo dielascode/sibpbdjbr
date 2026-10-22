@@ -255,4 +255,73 @@
     observer.observe(section);
   })();
 
+/* ─────────────────────────────────────────────
+     8. PROFIL PAGE (hanya aktif jika [data-ps-profile] ada)
+  ───────────────────────────────────────────── */
+  (function initProfilePage() {
+    var page = root.querySelector('[data-ps-profile]');
+    if (!page) return;
+
+    var links = page.querySelectorAll('[data-ps-profile-link]');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var track = page.querySelector('.ps-profile-tabs-track');
+
+    // Anchor + smooth scroll (offset ditangani CSS scroll-margin-top)
+    links.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        var id = link.getAttribute('data-ps-profile-link');
+        var target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+      });
+    });
+
+    // Indikator bagian aktif
+    function setActive(id) {
+      links.forEach(function (l) {
+        var on = l.getAttribute('data-ps-profile-link') === id;
+        l.classList.toggle('is-active', on);
+        if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+        if (on && track && track.contains(l)) {
+          track.scrollTo({ left: l.offsetLeft - 16, behavior: reduce.matches ? 'auto' : 'smooth' });
+        }
+      });
+    }
+    var sections = [];
+    links.forEach(function (l) {
+      var el = document.getElementById(l.getAttribute('data-ps-profile-link'));
+      if (el && sections.indexOf(el) === -1) sections.push(el);
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+      sections.forEach(function (s) { io.observe(s); });
+    }
+    if (sections.length) setActive(sections[0].id);
+
+    // Zoom bagan organisasi
+    var chart = page.querySelector('[data-ps-orgchart]');
+    if (chart) {
+      var inner = chart.querySelector('[data-ps-orgchart-inner]');
+      var label = chart.querySelector('[data-ps-zoom-value]');
+      var zoom = 1;
+      function applyZoom() {
+        inner.style.zoom = zoom;
+        label.textContent = Math.round(zoom * 100) + '%';
+      }
+      chart.querySelectorAll('[data-ps-zoom]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var a = btn.getAttribute('data-ps-zoom');
+          if (a === 'in') zoom = Math.min(1.6, +(zoom + 0.15).toFixed(2));
+          else if (a === 'out') zoom = Math.max(0.7, +(zoom - 0.15).toFixed(2));
+          else zoom = 1;
+          applyZoom();
+        });
+      });
+    }
+  })();
+
 })();
