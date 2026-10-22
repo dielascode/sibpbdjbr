@@ -168,6 +168,13 @@
                                     @endif
                                 </td>
 
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        {{ $item->tanggal_pelaksanaan
+                                            ? \Carbon\Carbon::parse($item->tanggal_pelaksanaan)->format('d-m-Y')
+                                            : '-' }}
+                                    </div>
+                                </td>
 
                                 <!-- Created At -->
                                 <td class="px-4 py-4 whitespace-nowrap">

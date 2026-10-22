@@ -182,7 +182,7 @@
                 @enderror
             </div>
 
-            {{-- Status --}}
+            {{-- STATUS --}}
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Status
@@ -192,35 +192,48 @@
                     name="status"
                     id="status"
                     required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                 >
+                    <option value="">-- Pilih Status --</option>
 
-                    <option value="">
-                        -- Pilih Status --
-                    </option>
-
-                    <option
-                        value="Aktif"
-                        {{ old('status', $spab->status) == 'Aktif' ? 'selected' : '' }}
-                    >
+                    <option value="Aktif"
+                        {{ old('status', $spab->status) == 'Aktif' ? 'selected' : '' }}>
                         Aktif
                     </option>
 
-                    <option
-                        value="Pratama"
-                        {{ old('status', $spab->status) == 'Pratama' ? 'selected' : '' }}
-                    >
+                    <option value="Pratama"
+                        {{ old('status', $spab->status) == 'Pratama' ? 'selected' : '' }}>
                         Pratama
                     </option>
-
                 </select>
 
                 @error('status')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
             </div>
+
+            {{-- TANGGAL PELAKSANAAN SPAB --}}
+            <div>
+                <label for="tanggal_pelaksanaan"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Tanggal Pelaksanaan SPAB
+                </label>
+
+                <input
+                    type="date"
+                    name="tanggal_pelaksanaan"
+                    id="tanggal_pelaksanaan"
+                    value="{{ old('tanggal_pelaksanaan', $spab->tanggal_pelaksanaan ?? '') }}"
+                    min="{{ now()->format('Y-m-d') }}"
+                    required
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                @error('tanggal_pelaksanaan')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
 
             {{-- Alamat --}}
             <div class="md:col-span-2">
@@ -341,6 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function validateYoutubeUrl(value) {
         value = value.trim();
 
+        // Link boleh dikosongkan karena sifatnya opsional.
         if (value === '') {
             return '';
         }
@@ -349,7 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
             /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
 
         if (!pattern.test(value)) {
-            return 'Link tidak valid. Masukkan URL video YouTube, bukan link dari situs lain.';
+            return 'Link tidak valid. Masukkan URL video YouTube yang benar.';
         }
 
         return '';

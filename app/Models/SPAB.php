@@ -21,6 +21,8 @@ class Spab extends Model
         'status',
         'address',
         'desc',
+        'youtube_url',
+        'tanggal_pelaksanaan',
     ];
 
     /**
