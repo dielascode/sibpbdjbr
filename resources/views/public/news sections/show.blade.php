@@ -1,5 +1,5 @@
 @php
-    $semuaBerita = require resource_path('views/public/news/data.php');
+    $semuaBerita = require resource_path('views/public/news sections/data.php');
     $berita = collect($semuaBerita)->firstWhere('slug', $slug);
     abort_if(! $berita, 404);
     $lainnya = collect($semuaBerita)->where('slug', '!=', $slug)->values()->all();

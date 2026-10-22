@@ -1,5 +1,5 @@
 @php
-    $beritaList = require resource_path('views/public/news/data.php');
+    $beritaList = require resource_path('views/public/news sections/data.php');
     $fallback = "this.onerror=null;this.style.opacity=0;";
 @endphp
 

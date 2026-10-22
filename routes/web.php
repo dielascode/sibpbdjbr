@@ -662,10 +662,14 @@ Route::get('/nyobak', function () {
     return view('public.home');
 })->name('public.nyobak');
 
+Route::get('/profil', function () {
+    return view('public.profil');
+})->name('public.profil');
+
 Route::get('/berita', function () {
-    return view('public.news.index');
+    return view('public.news sections.index');
 })->name('berita.index');
 
 Route::get('/berita/{slug}', function ($slug) {
-    return view('public.news.show', ['slug' => $slug]);
+    return view('public.news sections.show', ['slug' => $slug]);
 })->name('berita.show');
