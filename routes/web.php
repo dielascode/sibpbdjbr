@@ -658,3 +658,7 @@ Route::get('/videos', function () {
 Route::get('/nyobak', function () {
     return view('public.home');
 })->name('public.nyobak');
+
+Route::get('/profil', function () {
+    return view('public.profil'); 
+})->name('profil');

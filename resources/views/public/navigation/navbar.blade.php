@@ -12,8 +12,8 @@
 
             {{-- Desktop links --}}
             <ul class="ps-nav-links" role="list">
-                <li><a href="#" class="active">Beranda</a></li>
-                <li><a href="#">Profil</a></li>
+                <li><a href="{{ url('nyobak') }}" class="active">Beranda</a></li>
+                <li><a href="{{ url('profil') }}">Profil</a></li>
                 <li><a href="#">Informasi</a></li>
                 <li><a href="#">Berita</a></li>
                 <li><a href="#">Data</a></li>
@@ -35,8 +35,8 @@
     {{-- Mobile menu --}}
     <div class="ps-mobile-menu" id="ps-mobile-menu" aria-hidden="true">
         <div class="ps-mobile-menu-inner">
-            <a href="#">Beranda</a>
-            <a href="#">Profil</a>
+            <a href="{{ url('/') }}">Beranda</a>
+            <a href="{{ url('profil') }}">Profil</a>
             <a href="#">Informasi</a>
             <a href="#">Berita</a>
             <a href="#">Data</a>

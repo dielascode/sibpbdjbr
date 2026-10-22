@@ -49,8 +49,8 @@
             <div>
                 <p class="ps-footer-col-title">Menu Utama</p>
                 <ul class="ps-footer-links">
-                    <li><a href="#">Beranda</a></li>
-                    <li><a href="#">Profil</a></li>
+                    <li><a href="{{ url('nyobak') }}">Beranda</a></li>
+                    <li><a href="{{ url('profil') }}">Profil</a></li>
                     <li><a href="#">Informasi</a></li>
                     <li><a href="#">Berita</a></li>
                     <li><a href="#">Kontak</a></li>

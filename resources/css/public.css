@@ -1457,3 +1457,418 @@
   font-size: .75rem;
   margin: 0;
 }
+
+/* ══════════════════════════════════════════════════════════
+   Halaman                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       PROFIL (.ps-profile-*)
+   Hanya dipakai oleh pages/profil.blade.php
+   ══════════════════════════════════════════════════════════ */
+
+.ps-navbar.ps-navbar--scrolled {
+  background-color: var(--c-navy-deep);
+  box-shadow: 0 4px 24px rgba(0,0,0,.3);
+}
+.ps-mobile-menu.ps-mobile-menu--open { max-height: 16rem; opacity: 1; }
+
+/* ── Hero ───────────────────────────────────────────────── */
+.ps-profile-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 78vh;
+  overflow: hidden;
+  background: var(--c-black);
+}
+@media (min-width: 1024px) { .ps-profile-hero { min-height: 70vh; } }
+
+.ps-profile-hero-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 60% 78%;
+}
+.ps-profile-hero-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, rgba(4, 4, 4, 0.85), rgba(2, 2, 2, 0.35) 55%, transparent),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(7, 7, 7, 0.45) 45%, rgba(11,19,43,.95));
+}
+.ps-profile-hero > .ps-container { position: relative; width: 100%; }
+.ps-profile-hero-grid {
+  display: grid;
+  gap: 2rem;
+  padding: 8rem 0 3rem;
+}
+@media (min-width: 1024px) {
+  .ps-profile-hero-grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    gap: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+.ps-profile-eyebrow {
+  display: inline-flex; align-items: center; gap: .75rem;
+  margin: 0 0 1.25rem;
+  font-size: .75rem; font-weight: 600;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--c-amber);
+}
+.ps-profile-eyebrow span { width: 2.5rem; height: 1px; background: var(--c-amber); }
+.ps-profile-hero-title {
+  margin: 0;
+  font-family: var(--font-outfit);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  line-height: .98;
+  letter-spacing: -.02em;
+  color: var(--c-white);
+}
+.ps-profile-hero-title em { font-style: normal; color: var(--c-amber); }
+.ps-profile-hero-desc {
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--c-amber);
+  font-size: 1rem; line-height: 1.7;
+  color: #e2e8f0;
+}
+
+/* ── Layout ─────────────────────────────────────────────── */
+.ps-profile-body { background: var(--c-white); }
+.ps-profile-layout { display: block; }
+.ps-profile-content { min-width: 0; }
+@media (min-width: 1024px) {
+  .ps-profile-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+@media (min-width: 1280px) { .ps-profile-layout { gap: 6rem; } }
+
+/* ── Navigasi sekunder ──────────────────────────────────── */
+.ps-profile-sidebar { display: none; }
+@media (min-width: 1024px) {
+  .ps-profile-sidebar { display: block; padding-top: 5rem; }
+  .ps-profile-sidenav { position: sticky; top: 6rem; }
+}
+.ps-profile-sidegroup + .ps-profile-sidegroup {
+  margin-top: 2rem; padding-top: 2rem;
+  border-top: 1px solid var(--c-border);
+}
+.ps-profile-sidelabel {
+  margin: 0 0 .75rem;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--c-slate-500);
+}
+.ps-profile-sidenav ul { list-style: none; margin: 0; padding: 0; }
+.ps-profile-sidenav a {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .65rem 0 .65rem 1rem;
+  border-left: 2px solid var(--c-border);
+  font-size: 14px; color: var(--c-slate-600);
+  transition: color .2s, border-color .2s;
+}
+.ps-profile-sidenav a span {
+  font-family: var(--font-outfit);
+  font-size: 12px; font-weight: 700; letter-spacing: .1em;
+  color: var(--c-slate-400);
+}
+.ps-profile-sidenav a:hover { color: var(--c-navy-deep); border-color: var(--c-slate-400); }
+.ps-profile-sidenav a.is-active {
+  color: var(--c-navy-deep); font-weight: 600;
+  border-color: var(--c-amber);
+}
+.ps-profile-sidenav a.is-active span { color: var(--c-amber-brown); }
+
+.ps-profile-tabs {
+  position: sticky; top: 4rem; z-index: 40;
+  margin: 0 -1.5rem;
+  background: rgba(255,255,255,.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--c-border);
+}
+@media (min-width: 1024px) { .ps-profile-tabs { display: none; } }
+.ps-profile-tabs-track {
+  display: flex; align-items: center; gap: .25rem;
+  padding: .5rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ps-profile-tabs-track::-webkit-scrollbar { display: none; }
+.ps-profile-tabs-track a {
+  flex: none;
+  white-space: nowrap;
+  padding: .55rem .9rem;
+  border-radius: var(--radius-full);
+  font-size: 13px; color: var(--c-slate-600);
+  transition: background-color .2s, color .2s;
+}
+.ps-profile-tabs-track a span {
+  margin-right: .4rem;
+  font-family: var(--font-outfit);
+  font-size: 11px; font-weight: 700; color: var(--c-slate-400);
+}
+.ps-profile-tabs-track a:hover { background: var(--c-slate-50); }
+.ps-profile-tabs-track a.is-active { background: var(--c-navy-deep); color: var(--c-white); font-weight: 600; }
+.ps-profile-tabs-track a.is-active span { color: var(--c-amber); }
+.ps-profile-tabs-sep { flex: none; width: 1px; height: 1.25rem; margin: 0 .5rem; background: #cbd5e1; }
+
+/* ── Section dasar ──────────────────────────────────────── */
+.ps-profile-section {
+  padding: 4rem 0;
+  scroll-margin-top: 8.5rem;
+}
+.ps-profile-section + .ps-profile-section { border-top: 1px solid var(--c-border); }
+@media (min-width: 1024px) {
+  .ps-profile-section { padding: 5rem 0; scroll-margin-top: 6rem; }
+}
+
+.ps-profile-head { margin-bottom: 2.5rem; }
+@media (min-width: 1024px) { .ps-profile-head { margin-bottom: 3.5rem; } }
+.ps-profile-kicker {
+  display: flex; align-items: center; gap: 1rem;
+  margin: 0 0 1rem;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--c-slate-600);
+}
+.ps-profile-kicker b {
+  font-family: var(--font-outfit);
+  font-size: 14px; letter-spacing: .2em;
+  color: var(--c-amber-brown);
+}
+.ps-profile-kicker i { width: 3rem; height: 1px; background: var(--c-amber); }
+.ps-profile-head h2 {
+  margin: 0;
+  font-family: var(--font-outfit);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  color: var(--c-navy-deep);
+}
+
+.ps-profile-lead {
+  margin: 0;
+  font-family: var(--font-outfit);
+  font-weight: 600; font-size: 1.5rem; line-height: 1.35;
+  color: var(--c-navy-deep);
+}
+.ps-profile-text {
+  margin: 1.25rem 0 0;
+  max-width: 60ch;
+  font-size: 1rem; line-height: 1.8;
+  color: #334155;
+}
+.ps-profile-text:first-child { margin-top: 0; }
+
+.ps-profile-todo {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: .15rem .5rem;
+  border: 1px dashed rgba(180,83,9,.5);
+  border-radius: 2px;
+  background: #fffbeb;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: #92400e;
+}
+
+/* ── 01 Tentang ─────────────────────────────────────────── */
+.ps-profile-about { display: grid; gap: 2.5rem; align-items: start; }
+@media (min-width: 1280px) { .ps-profile-about { grid-template-columns: 1.1fr 1fr; } }
+.ps-profile-photo-slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 1.5rem; text-align: center;
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius-lg);
+  background: var(--c-slate-50);
+  color: var(--c-slate-500);
+}
+.ps-profile-photo-slot svg { width: 2.25rem; height: 2.25rem; margin-bottom: .75rem; color: var(--c-slate-400); }
+.ps-profile-photo-slot strong { font-family: var(--font-outfit); font-size: .875rem; color: #334155; }
+.ps-profile-photo-slot span { margin-top: .25rem; font-size: 12px; }
+
+/* ── 02 Sejarah ─────────────────────────────────────────── */
+.ps-profile-timeline {
+  list-style: none; margin: 0 0 0 .5rem; padding: 0;
+  border-left: 1px solid #cbd5e1;
+}
+.ps-profile-timeline li { position: relative; padding: 0 0 2.5rem 2rem; }
+.ps-profile-timeline li:last-child { padding-bottom: 0; }
+@media (min-width: 640px) { .ps-profile-timeline li { padding-left: 3rem; } }
+.ps-profile-timeline-dot {
+  position: absolute; left: -7px; top: .4rem;
+  width: 14px; height: 14px;
+  border: 2px solid var(--c-amber);
+  border-radius: 50%;
+  background: var(--c-white);
+}
+.ps-profile-year {
+  margin: 0;
+  font-family: var(--font-outfit);
+  font-size: .875rem; font-weight: 700; letter-spacing: .14em;
+  color: var(--c-amber-brown);
+}
+.ps-profile-timeline h3 {
+  margin: .25rem 0 0;
+  font-family: var(--font-outfit);
+  font-size: 1.25rem; font-weight: 700; color: var(--c-navy-deep);
+}
+.ps-profile-timeline .ps-profile-text { margin-top: .5rem; font-size: .9375rem; line-height: 1.65; color: var(--c-slate-600); }
+
+/* ── 03 Visi & Misi ─────────────────────────────────────── */
+.ps-profile-vision {
+  position: relative; overflow: hidden;
+  padding: 3rem 1.75rem;
+  border-radius: var(--radius-xl);
+  background: var(--c-navy-deep);
+}
+@media (min-width: 640px) { .ps-profile-vision { padding: 4rem 3rem; } }
+.ps-profile-vision-quote {
+  position: absolute; right: -.5rem; top: -2.5rem;
+  font-family: var(--font-outfit); font-weight: 800;
+  font-size: 14rem; line-height: 1;
+  color: rgba(255,255,255,.04);
+  pointer-events: none; user-select: none;
+}
+.ps-profile-vision-label {
+  margin: 0;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--c-amber);
+}
+.ps-profile-label-dark { color: var(--c-amber-brown); }
+.ps-profile-vision blockquote {
+  position: relative;
+  margin: 1.25rem 0 0; max-width: 24ch;
+  font-family: var(--font-outfit);
+  font-weight: 800;
+  font-size: clamp(1.875rem, 4.5vw, 3rem);
+  line-height: 1.15; letter-spacing: -.01em;
+  color: var(--c-white);
+}
+.ps-profile-vision-note {
+  position: relative;
+  margin: 2rem 0 0; max-width: 62ch;
+  font-size: 13px; font-style: italic; line-height: 1.7;
+  color: var(--c-slate-400);
+}
+
+.ps-profile-mission { display: grid; gap: 2rem; margin-top: 3.5rem; }
+@media (min-width: 1280px) { .ps-profile-mission { grid-template-columns: 220px 1fr; gap: 3rem; } }
+.ps-profile-mission-intro { margin: .75rem 0 0; max-width: 30ch; font-size: .9375rem; line-height: 1.7; color: var(--c-slate-600); }
+.ps-profile-mission-list {
+  list-style: none; margin: 0; padding: 0;
+  border-top: 1px solid var(--c-border);
+}
+.ps-profile-mission-list li {
+  display: flex; gap: 1.25rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--c-border);
+}
+@media (min-width: 640px) { .ps-profile-mission-list li { gap: 2rem; } }
+.ps-profile-mission-list b {
+  flex: none; width: 2.5rem;
+  font-family: var(--font-outfit);
+  font-size: 1.875rem; font-weight: 800; line-height: 1;
+  color: var(--c-amber);
+}
+.ps-profile-mission-list p { margin: 0; max-width: 60ch; line-height: 1.7; color: var(--c-text-body); }
+
+.ps-profile-motto { margin-top: 3.5rem; }
+.ps-profile-motto-title {
+  margin: .75rem 0 0;
+  font-family: var(--font-outfit);
+  font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 800;
+  letter-spacing: .04em; color: var(--c-navy-deep);
+}
+.ps-profile-motto dl { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; }
+@media (min-width: 768px) { .ps-profile-motto dl { grid-template-columns: repeat(3, 1fr); } }
+.ps-profile-motto dl > div { padding-top: 1rem; border-top: 2px solid var(--c-navy-deep); }
+.ps-profile-motto dt { font-family: var(--font-outfit); font-size: 1.125rem; font-weight: 700; color: var(--c-navy-deep); }
+.ps-profile-motto dd { margin: .5rem 0 0; font-size: .875rem; line-height: 1.7; color: var(--c-slate-600); }
+.ps-profile-source { margin: 1.5rem 0 0; font-size: 12px; color: var(--c-slate-500); }
+
+/* ── 04 Tugas & Fungsi ──────────────────────────────────── */
+.ps-profile-phases { border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border); }
+.ps-profile-phase { display: grid; gap: 1rem; padding: 2rem 0; }
+.ps-profile-phase + .ps-profile-phase { border-top: 1px solid var(--c-border); }
+@media (min-width: 768px) { .ps-profile-phase { grid-template-columns: 200px 1fr; gap: 2.5rem; } }
+.ps-profile-phase h3 { margin: 0; font-family: var(--font-outfit); font-size: 1.5rem; font-weight: 800; color: var(--c-navy-deep); }
+.ps-profile-todo-list { list-style: none; margin: 1rem 0 0; padding: 0; font-size: .875rem; color: var(--c-slate-500); }
+.ps-profile-todo-list li { position: relative; padding-left: 1.5rem; margin-top: .5rem; }
+.ps-profile-todo-list li::before {
+  content: ""; position: absolute; left: 0; top: .6em;
+  width: .75rem; height: 4px; background: var(--c-amber);
+}
+
+/* ── 05 Struktur organisasi ─────────────────────────────── */
+.ps-profile-org-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .75rem; margin-bottom: 1rem;
+}
+.ps-profile-org-toolbar p { margin: 0; font-size: .875rem; color: var(--c-slate-600); }
+.ps-profile-org-toolbar div { display: flex; gap: .5rem; }
+.ps-profile-org-toolbar button {
+  min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem;
+  border: 1px solid #cbd5e1; border-radius: var(--radius-sm);
+  background: var(--c-white);
+  font: 600 .875rem var(--font-geist); color: var(--c-navy-deep);
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.ps-profile-org-toolbar button:hover { border-color: var(--c-amber); background: #fffbeb; }
+.ps-profile-org-scroll {
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-slate-100);
+}
+@media (min-width: 640px) { .ps-profile-org-scroll { padding: 2.5rem; } }
+.ps-profile-tree { min-width: 720px; margin: 0 auto; }
+.ps-profile-tree-root { position: relative; display: flex; justify-content: center; padding-bottom: 32px; }
+.ps-profile-tree-root::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 32px; background: var(--c-slate-400); }
+.ps-profile-tree-row { display: flex; gap: 16px; }
+.ps-profile-tree-item { position: relative; flex: 1; padding-top: 32px; }
+.ps-profile-tree-item::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 32px; background: var(--c-slate-400); }
+.ps-profile-tree-item::after { content: ""; position: absolute; top: 0; left: -8px; right: -8px; height: 2px; background: var(--c-slate-400); }
+.ps-profile-tree-item:first-child::after { left: 50%; }
+.ps-profile-tree-item:last-child::after { right: 50%; }
+.ps-profile-node {
+  display: flex; flex-direction: column; gap: .25rem;
+  padding: 1rem; text-align: center;
+  border: 2px dashed var(--c-slate-400);
+  border-radius: var(--radius-md);
+  background: var(--c-white);
+}
+.ps-profile-node strong { font-family: var(--font-outfit); font-size: 15px; font-weight: 700; color: var(--c-navy-deep); }
+.ps-profile-node span { font-size: 12px; color: var(--c-slate-500); }
+.ps-profile-node--head { padding: 1rem 1.5rem; border: 0; background: var(--c-navy-deep); }
+.ps-profile-node--head strong { color: var(--c-white); font-size: 1rem; }
+.ps-profile-node--head span { color: var(--c-amber); }
+.ps-profile-org-note { margin: 1rem 0 0; font-size: 13px; line-height: 1.7; color: var(--c-slate-500); }
+.ps-profile-org-note .ps-profile-todo { margin: 0 .5rem 0 0; }
+
+/* ── 06 Bidang ──────────────────────────────────────────── */
+.ps-profile-division { display: grid; gap: 1rem; padding: 2rem 0; border-top: 1px solid var(--c-border); }
+.ps-profile-division:last-child { border-bottom: 1px solid var(--c-border); }
+@media (min-width: 768px) { .ps-profile-division { grid-template-columns: 90px 1fr 1fr; gap: 2.5rem; } }
+.ps-profile-division-no {
+  font-family: var(--font-outfit); font-size: 3rem; font-weight: 800; line-height: 1;
+  color: var(--c-slate-200); transition: color .2s;
+}
+.ps-profile-division:hover .ps-profile-division-no { color: var(--c-amber); }
+.ps-profile-division h3 { margin: 0; font-family: var(--font-outfit); font-size: 1.25rem; font-weight: 700; color: var(--c-navy-deep); }
+.ps-profile-division p { margin: .5rem 0 0; font-size: .875rem; line-height: 1.65; color: var(--c-slate-500); }
+.ps-profile-division > p { margin: 0; }
+
+/* ── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .public-site, html { scroll-behavior: auto; }
+  .hero-a0, .hero-a1, .hero-a2, .hero-a3 { animation: none; }
+  .ps-reveal { opacity: 1; transform: none; transition: none; }
+}
