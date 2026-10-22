@@ -1,7 +1,10 @@
 @extends('layouts.app')
+
 @section('content')
     <x-common.page-breadcrumb pageTitle="Data Kejadian" />
+    
     <div class="space-y-6">
+        <!-- Header Section -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-semibold text-gray-800 dark:text-white/90">
@@ -20,7 +23,32 @@
                 Tambah Kejadian
             </a>
         </div>
+
+        <!-- Banner Card Pusdalops -->
+        <div class="relative w-full overflow-hidden rounded-2xl bg-[#3056D3] p-8 shadow-sm">
+            <!-- Ornaments -->
+            <div class="absolute -right-16 -top-24 h-96 w-96 rounded-full bg-white opacity-10"></div>
+            <div class="absolute -bottom-24 right-24 h-80 w-80 rounded-full bg-white opacity-10"></div>
+
+            <div class="relative z-10">
+                <div class="mb-4 flex items-center gap-3">
+                    <span class="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                        <span class="mr-2 h-2 w-2 rounded-full bg-green-400"></span>
+                        AKTIF 24 JAM
+                    </span>
+                    <span class="text-sm font-medium text-white/90">BPBD Kabupaten Jember</span>
+                </div>
+
+                <h2 class="mb-3 text-3xl font-bold text-white sm:text-4xl">Pusdalop PB Jember</h2>
+                <p class="mb-0 max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
+                    Pusat komando komunikasi, pemantauan wilayah tanggap darurat bencana 24/7 di Kabupaten Jember.
+                </p>
+            </div>
+        </div>
+
+        <!-- 4 Kartu Metrik Kejadian -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <!-- Total Kejadian -->
             <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="flex items-center justify-between">
                     <div>
@@ -28,7 +56,7 @@
                             Total Kejadian
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            0
+                            {{ $totalKejadian ?? 1 }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
@@ -42,6 +70,8 @@
                     Jumlah seluruh kejadian
                 </p>
             </div>
+
+            <!-- KK Terdampak -->
             <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="flex items-center justify-between">
                     <div>
@@ -49,7 +79,7 @@
                             KK Terdampak
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            0
+                            {{ $kkTerdampak ?? 0 }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-50 dark:bg-yellow-500/10">
@@ -63,6 +93,8 @@
                     Total KK terdampak
                 </p>
             </div>
+
+            <!-- Rumah Rusak -->
             <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="flex items-center justify-between">
                     <div>
@@ -70,7 +102,7 @@
                             Rumah Rusak
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            0
+                            {{ $rumahRusak ?? 0 }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10">
@@ -84,6 +116,8 @@
                     Total rumah terdampak
                 </p>
             </div>
+
+            <!-- Korban -->
             <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="flex items-center justify-between">
                     <div>
@@ -91,7 +125,7 @@
                             Korban
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            0
+                            {{ $korban ?? 0 }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
@@ -106,9 +140,10 @@
                 </p>
             </div>
         </div>
+
+        <!-- Tabel Daftar Kejadian -->
         <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-            <div
-                class="flex flex-col gap-4 border-b border-gray-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
+            <div class="flex flex-col gap-4 border-b border-gray-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
                 <div>
                     <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
                         Daftar Kejadian
@@ -124,29 +159,17 @@
                     </div>
                 </form>
             </div>
+            
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px]">
                     <thead>
                         <tr class="border-b border-gray-200 dark:border-gray-800">
-                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                No
-                            </th>
-                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                Tanggal
-                            </th>
-                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                Jenis Kejadian
-                            </th>
-                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                Lokasi
-                            </th>
-                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                Status
-                            </th>
-                            <th
-                                class="px-5 py-4 text-center text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                                Aksi
-                            </th>
+                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">No</th>
+                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Tanggal</th>
+                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Jenis Kejadian</th>
+                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Lokasi</th>
+                            <th class="px-5 py-4 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Status</th>
+                            <th class="px-5 py-4 text-center text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
@@ -180,18 +203,15 @@
                                         $status = strtolower($item->status->name ?? '');
                                     @endphp
                                     @if ($status === 'selesai')
-                                        <span
-                                            class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
+                                        <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
                                             {{ $item->status->name }}
                                         </span>
                                     @elseif ($status === 'proses')
-                                        <span
-                                            class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400">
+                                        <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400">
                                             {{ $item->status->name }}
                                         </span>
                                     @else
-                                        <span
-                                            class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-500/10 dark:text-gray-400">
+                                        <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-500/10 dark:text-gray-400">
                                             {{ $item->status->name ?? '-' }}
                                         </span>
                                     @endif
@@ -213,12 +233,9 @@
                             <tr>
                                 <td colspan="6" class="px-5 py-12 text-center">
                                     <div class="flex flex-col items-center justify-center">
-                                        <div
-                                            class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-                                            <svg class="h-7 w-7 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                                stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
+                                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                                            <svg class="h-7 w-7 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
                                             </svg>
                                         </div>
                                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">

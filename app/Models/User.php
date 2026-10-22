@@ -41,4 +41,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(CallCenter::class, 'user_id');
     }
+
+    // app/Models/User.php
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            'admin_praben'   => 'prabencana.index',
+            'admin_logistik' => 'logistic.dashboard',
+            'admin_pusdalop' => 'pusdalop.dashboard',   // dibuat di langkah 4
+            default          => 'admin.dashboard',      // super_admin
+        };
+    }
 }

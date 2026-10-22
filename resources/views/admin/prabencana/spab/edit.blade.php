@@ -271,7 +271,37 @@
                     </p>
                 @enderror
             </div>
+            
+            {{-- LINK VIDEO YOUTUBE --}}
+            <div class="md:col-span-2">
 
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Link Video YouTube (Opsional)
+                </label>
+
+                <input
+                    type="url"
+                    name="youtube_url"
+                    id="youtube_url"
+                    value="{{ old('youtube_url', $spab->youtube_url) }}"
+                    maxlength="2048"
+                    placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Masukkan tautan video YouTube yang valid. Kosongkan jika tidak ada video.
+                </p>
+
+                <p id="youtubeUrlError" class="mt-1 text-sm text-red-500 hidden"></p>
+
+                @error('youtube_url')
+                    <p class="mt-1 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
+                @enderror
+
+            </div>
         </div>
 
 
@@ -296,4 +326,58 @@
 
     </form>
 </x-common.component-card>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('form[action*="/spab/"]');
+    const input = document.getElementById('youtube_url');
+    const error = document.getElementById('youtubeUrlError');
+
+    if (!form || !input || !error) {
+        return;
+    }
+
+    function validateYoutubeUrl(value) {
+        value = value.trim();
+
+        if (value === '') {
+            return '';
+        }
+
+        const pattern =
+            /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
+
+        if (!pattern.test(value)) {
+            return 'Link tidak valid. Masukkan URL video YouTube, bukan link dari situs lain.';
+        }
+
+        return '';
+    }
+
+    function checkYoutubeUrl() {
+        const message = validateYoutubeUrl(input.value);
+
+        error.textContent = message;
+        error.classList.toggle('hidden', !message);
+        input.classList.toggle('border-red-500', !!message);
+
+        return !message;
+    }
+
+    input.addEventListener('input', checkYoutubeUrl);
+
+    form.addEventListener('submit', function (event) {
+        if (!checkYoutubeUrl()) {
+            event.preventDefault();
+            input.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+            input.focus();
+        }
+    });
+});
+</script>
+
 @endsection

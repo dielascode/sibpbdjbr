@@ -1,234 +1,257 @@
-@extends('layouts.app')
+@extends('layouts.app') 
 
 @section('content')
-<!-- BUNGKUS UTAMA (Jangan dihapus div ini) -->
-<div class="p-4 md:p-6 2xl:p-10 bg-gray-50 min-h-screen">
+<!-- BUNGKUS UTAMA -->
+<div class="p-4 md:p-6 2xl:p-10 bg-gray-50 dark:bg-gray-900 min-h-screen">
     
-    <!-- HEADER HERO SECTION -->
-    <div class="rounded-xl p-8 mb-8 relative overflow-hidden" style="background: linear-gradient(to bottom right, #c95a1e, #9c3b09);">
-        <!-- Badge -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm font-medium text-white mb-6" style="background-color: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2);">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            SISTEM KETAHANAN PRABENCANA TERPADU
+    <!-- HEADER HERO SECTION (Warna & Hiasan Lingkaran Disamakan Persis Dengan Referensi) -->
+    <div class="rounded-2xl p-5 md:p-6 mb-6 relative overflow-hidden shadow-lg" style="background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 35%, #4f46e5 75%, #6366f1 100%);">
+        
+        <!-- Hiasan Lingkaran Transparan di Kanan (Persis seperti gambar referensi) -->
+        <div class="absolute right-[-40px] top-[-60px] w-72 h-72 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute right-[80px] bottom-[-100px] w-96 h-96 rounded-full bg-white/10 pointer-events-none"></div>
+
+        <!-- Badge Header -->
+        <div class="relative z-10 flex items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold text-white bg-white/20 backdrop-blur-sm border border-white/20 uppercase tracking-wider">
+                SISTEM KETAHANAN PRABENCANA
+            </span>
+            <span class="text-xs font-medium text-white/80">
+                BPBD Kabupaten Jember
+            </span>
         </div>
 
         <!-- Title -->
-        <h1 class="font-extrabold text-white leading-tight mb-4" style="font-size: 2.25rem;">
+        <h1 class="relative z-10 font-bold text-white leading-tight mb-2 text-xl md:text-2xl">
             Pusat Data Kesiapsiagaan & Mitigasi Bencana Kabupaten Jember
         </h1>
         
         <!-- Subtitle -->
-        <p class="mb-8 max-w-2xl text-lg text-white" style="opacity: 0.9;">
+        <p class="relative z-10 mb-5 max-w-3xl text-sm text-white/90">
             Pantau kesiapsiagaan bencana BPBD Kabupaten Jember mulai dari daerah tangguh bencana yang adaptif, terstandarisasi, dan terpadu. Berprinsip Tanggap, Tangkas, Tangguh.
         </p>
 
         <!-- Filter Buttons -->
-        <div class="flex flex-wrap gap-3">
-            <button class="px-5 py-2.5 bg-white rounded-lg font-bold text-sm shadow-sm" style="color: #c95a1e;">Semua Pilar (4)</button>
-            <button class="px-5 py-2.5 text-white rounded-lg font-medium text-sm border transition" style="background-color: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.2);">DESTANA (Desa)</button>
-            <button class="px-5 py-2.5 text-white rounded-lg font-medium text-sm border transition" style="background-color: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.2);">PESTANA (Pesantren)</button>
-            <button class="px-5 py-2.5 text-white rounded-lg font-medium text-sm border transition" style="background-color: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.2);">SPAB (Sekolah)</button>
+        <div class="relative z-10 flex flex-wrap gap-2.5">
+            <button class="px-4 py-2 bg-white rounded-lg font-bold text-xs md:text-sm shadow-md transition hover:bg-gray-100 text-[#1d4ed8]">Semua Pilar (4)</button>
+            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">DESTANA (Desa)</button>
+            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">PESTANA (Pesantren)</button>
+            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">KENCANA (Kecamatan)</button>
+            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">SPAB (Sekolah)</button>
         </div>
     </div>
 
-    <!-- 4 PILAR CARDS (GRID UTAMA) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+    <!-- 4 PILAR CARDS -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 2xl:gap-6 mb-6">
         
         <!-- CARD 1: DESTANA -->
-        <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative flex flex-col">
-            <div class="absolute left-0 top-0 bottom-0 w-2" style="background-color: #c25828;"></div>
-            <div class="p-6 pl-8 flex-1 flex flex-col">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: #fff3ec; color: #c25828;">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5">Pilar 01</p>
-                        <h3 class="text-lg font-extrabold text-gray-900 leading-none">DESTANA</h3>
-                    </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">Destana</h4>
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 01</span>
                 </div>
-                
-                <div class="flex items-end gap-3 mb-5">
-                    <span class="font-extrabold leading-none" style="font-size: 3.5rem; color: #c25828;">{{ $totalDestana ?? 1 }}</span>
-                    <span class="text-sm font-semibold text-gray-600 mb-2">Desa /<br>Kelurahan</span>
+                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#fff3ec] text-[#c25828] dark:bg-[#c25828]/20 dark:text-[#ffb38e]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 </div>
-
-                <div class="flex gap-2 mb-6">
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        <span class="font-bold text-gray-900 mr-1">{{ $destanaMandiri ?? '-' }}</span>Mandiri
-                    </div>
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        <span class="font-bold text-gray-900 mr-1">{{ $destanaMadya ?? '-' }}</span>Madya
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-600 mb-6 flex-1">Program peningkatan kapasitas dan kemandirian masyarakat desa dalam menghadapi bencana.</p>
-
-                <div class="grid grid-cols-2 gap-3 bg-gray-50 rounded-lg p-3 border border-gray-200 mt-auto">
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Relawan<br>Tanggap</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Personel</p>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Warga<br>Terlatih</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Warga</p>
-                    </div>
+            </div>
+            <div class="mt-4 flex items-end justify-between">
+                <div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 dark:text-white">{{ $totalDestana ?? 0 }}</h3>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Desa / Kelurahan</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 2: PESTANA -->
-        <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative flex flex-col">
-            <div class="absolute left-0 top-0 bottom-0 w-2" style="background-color: #d4a017;"></div>
-            <div class="p-6 pl-8 flex-1 flex flex-col">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: #fff8e1; color: #d4a017;">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5">Pilar 02</p>
-                        <h3 class="text-lg font-extrabold text-gray-900 leading-none">PESTANA</h3>
-                    </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">Pestana</h4>
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 02</span>
                 </div>
-                
-                <div class="flex items-end gap-3 mb-5">
-                    <span class="font-extrabold leading-none" style="font-size: 3.5rem; color: #d4a017;">{{ $totalPestana ?? 1 }}</span>
-                    <span class="text-sm font-semibold text-gray-600 mb-2">Pondok<br>Pesantren</span>
+                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#fff8e1] text-[#d4a017] dark:bg-[#d4a017]/20 dark:text-[#fde047]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                 </div>
-
-                <div class="flex gap-2 mb-6">
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        <span class="font-bold text-gray-900 mr-1">{{ $santriSiaga ?? '-' }}</span>Santri Siaga
-                    </div>
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        <span class="font-bold text-gray-900 mr-1">{{ $tahapDrill ?? '-' }}</span>Tahap Drill
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-600 mb-6 flex-1">Kesiapsiagaan lingkungan pesantren melalui kurikulum kebencanaan dan pembentukan santri siaga.</p>
-
-                <div class="grid grid-cols-2 gap-3 bg-gray-50 rounded-lg p-3 border border-gray-200 mt-auto">
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Santri &<br>Ustadz</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Orang</p>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Fasilitator<br>Ponpes</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Orang</p>
-                    </div>
+            </div>
+            <div class="mt-4 flex items-end justify-between">
+                <div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 dark:text-white">{{ $totalPestana ?? 0 }}</h3>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Pondok Pesantren</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 3: SPAB -->
-        <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative flex flex-col">
-            <div class="absolute left-0 top-0 bottom-0 w-2" style="background-color: #64748b;"></div>
-            <div class="p-6 pl-8 flex-1 flex flex-col">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: #f1f5f9; color: #64748b;">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5">Pilar 03</p>
-                        <h3 class="text-lg font-extrabold text-gray-900 leading-none">SPAB</h3>
-                    </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">SPAB</h4>
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 03</span>
                 </div>
-                
-                <div class="flex items-end gap-3 mb-5">
-                    <span class="font-extrabold leading-none" style="font-size: 3.5rem; color: #64748b;">{{ $totalSpab ?? 1 }}</span>
-                    <span class="text-sm font-semibold text-gray-600 mb-2">Sekolah /<br>Madrasah</span>
+                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] dark:bg-[#64748b]/30 dark:text-[#cbd5e1]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
                 </div>
-
-                <div class="flex gap-2 mb-6">
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        SD/MI: <span class="font-bold text-gray-900">{{ $spabSd ?? '-' }}</span>
-                    </div>
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        SMP/SMA: <span class="font-bold text-gray-900">{{ $spabSmp ?? '-' }}</span>
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-600 mb-6 flex-1">Pemberdayaan sekolah ramah anak dan tanggap bencana, melindungi hak pendidikan.</p>
-
-                <div class="grid grid-cols-2 gap-3 bg-gray-50 rounded-lg p-3 border border-gray-200 mt-auto">
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Guru<br>Terlatih</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Pengajar</p>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Siswa<br>Terlibat</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Siswa</p>
-                    </div>
+            </div>
+            <div class="mt-4 flex items-end justify-between">
+                <div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 dark:text-white">{{ $totalSpab ?? 0 }}</h3>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Sekolah / Madrasah</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 4: KENCANA -->
-        <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative flex flex-col">
-            <div class="absolute left-0 top-0 bottom-0 w-2" style="background-color: #475569;"></div>
-            <div class="p-6 pl-8 flex-1 flex flex-col">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: #f1f5f9; color: #475569;">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5">Pilar 04</p>
-                        <h3 class="text-lg font-extrabold text-gray-900 leading-none">KENCANA</h3>
-                    </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">Kencana</h4>
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 04</span>
                 </div>
-                
-                <div class="flex items-end gap-3 mb-5">
-                    <span class="font-extrabold leading-none" style="font-size: 3.5rem; color: #475569;">{{ $totalKencana ?? 1 }}</span>
-                    <span class="text-sm font-semibold text-gray-600 mb-2">Kecamatan<br>Aktif</span>
+                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#475569] dark:bg-[#475569]/30 dark:text-[#cbd5e1]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                 </div>
-
-                <div class="flex gap-2 mb-6">
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        <span class="font-bold text-gray-900 mr-1">{{ $poskoSiaga ?? '-' }}</span>Posko Siaga
-                    </div>
-                    <div class="bg-gray-100 px-2 py-1.5 rounded text-xs font-medium text-gray-600 w-full text-center border border-gray-200">
-                        SK Muspika Valid
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-600 mb-6 flex-1">Koordinasi lintas sektor tingkat muspika, sinkronisasi kebijakan dan sumber daya mitigasi.</p>
-
-                <div class="grid grid-cols-2 gap-3 bg-gray-50 rounded-lg p-3 border border-gray-200 mt-auto">
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Posko<br>Siaga</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Titik</p>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-1 text-gray-600">
-                            <p class="text-[10px] font-bold uppercase">Relawan<br>Muspika</p>
-                        </div>
-                        <p class="font-bold text-gray-900 text-base">0</p>
-                        <p class="text-xs text-gray-500">Personel</p>
-                    </div>
+            </div>
+            <div class="mt-4 flex items-end justify-between">
+                <div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 dark:text-white">{{ $totalKencana ?? 0 }}</h3>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Kecamatan Aktif</span>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- SECTION BAWAH -->
+    <div class="mt-4 grid grid-cols-12 gap-4 md:mt-6 md:gap-6 2xl:mt-7.5 2xl:gap-7.5">
+        
+        <!-- KOLOM KIRI: Data Terkini Prabencana -->
+        <div class="col-span-12 xl:col-span-8">
+            <div class="rounded-xl border border-gray-200 bg-white px-5 pt-6 pb-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200 sm:px-7.5 xl:pb-6">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900 dark:text-white">Data Prabencana Terbaru</h4>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Lima entri data terakhir yang diverifikasi</span>
+                    </div>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                        <svg class="fill-current w-4 h-4 text-gray-600 dark:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM13 12H17V14H11V7H13V12Z"></path></svg>
+                    </div>
+                </div>
+                
+                @php
+    $badge = [
+        'blue'   => 'bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300',
+        'green'  => 'bg-green-50 text-green-600 dark:bg-green-500/20 dark:text-green-300',
+        'purple' => 'bg-purple-50 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300',
+        'orange' => 'bg-orange-50 text-orange-600 dark:bg-orange-500/20 dark:text-orange-300',
+    ];
+@endphp
+
+@if (empty($dataTerbaru) || $dataTerbaru->isEmpty())
+    <div class="flex h-48 items-center justify-center">
+        <p class="text-gray-500 dark:text-gray-400">Belum ada data prabencana.</p>
+    </div>
+@else
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                    <th class="py-3 px-2">#</th>
+                    <th class="py-3 px-2">Pilar</th>
+                    <th class="py-3 px-2">Nama</th>
+                    <th class="py-3 px-2">Lokasi</th>
+                    <th class="py-3 px-2">Kontak</th>
+                    <th class="py-3 px-2">Status</th>
+                    <th class="py-3 px-2">Tanggal Dibuat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($dataTerbaru as $i => $row)
+                    <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/40">
+                        <td class="py-3 px-2 text-gray-600 dark:text-gray-300">{{ $i + 1 }}</td>
+                        <td class="py-3 px-2">
+                            <a href="{{ $row->url }}"
+                               class="rounded-full px-3 py-1 text-xs font-semibold {{ $badge[$row->warna] }}">
+                                {{ $row->pilar }}
+                            </a>
+                        </td>
+                        <td class="py-3 px-2">
+                            <div class="font-semibold text-gray-900 dark:text-white">{{ $row->nama }}</div>
+                            @if ($row->keterangan)
+                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $row->keterangan }}</div>
+                            @endif
+                        </td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->lokasi }}</td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->kontak }}</td>
+                        <td class="py-3 px-2">
+                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                                {{ $row->status }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->tanggal->format('d-m-Y H:i') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: Informasi / Ringkasan -->
+        <div class="col-span-12 xl:col-span-4">
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+                <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Informasi Kesiapsiagaan</h4>
+                <span class="text-sm text-gray-500 dark:text-gray-400 block mb-6">Ringkasan detail data pilar</span>
+
+                <div class="flex flex-col gap-6">
+                    <!-- Item 1 -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#fff3ec] text-[#c25828] dark:bg-[#c25828]/20 dark:text-[#ffb38e]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-medium text-gray-500 dark:text-gray-400">Total Destana Mandiri</span>
+                            <span class="block text-gray-900 dark:text-white font-bold">{{ $destanaMandiri ?? 0 }} Desa</span>
+                        </div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#fff8e1] text-[#d4a017] dark:bg-[#d4a017]/20 dark:text-[#fde047]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-medium text-gray-500 dark:text-gray-400">Pesantren Tahap Drill</span>
+                            <span class="block text-gray-900 dark:text-white font-bold">{{ $tahapDrill ?? 0 }} Pondok</span>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] dark:bg-[#64748b]/30 dark:text-[#cbd5e1]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-medium text-gray-500 dark:text-gray-400">SPAB SD/MI | SMP/SMA</span>
+                            <span class="block text-gray-900 dark:text-white font-bold">{{ $spabSd ?? 0 }} Sekolah | {{ $spabSmp ?? 0 }} Sekolah</span>
+                        </div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#475569] dark:bg-[#475569]/30 dark:text-[#cbd5e1]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-medium text-gray-500 dark:text-gray-400">Posko Siaga Kencana</span>
+                            <span class="block text-gray-900 dark:text-white font-bold">{{ $poskoSiaga ?? 0 }} Titik</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 <!-- AKHIR BUNGKUS UTAMA -->
 </div>
