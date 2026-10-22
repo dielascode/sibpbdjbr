@@ -15,7 +15,7 @@
                 <li><a href="{{ url('nyobak') }}" class="active">Beranda</a></li>
                 <li><a href="{{ url('profil') }}">Profil</a></li>
                 <li><a href="#">Informasi</a></li>
-                <li><a href="#">Berita</a></li>
+                <li><a href="{{ url('berita') }}">Berita</a></li>
                 <li><a href="#">Data</a></li>
                 <li><a href="#">Kontak</a></li>
             </ul>
