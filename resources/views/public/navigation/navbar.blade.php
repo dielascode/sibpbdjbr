@@ -38,7 +38,7 @@
             <a href="{{ url('/') }}">Beranda</a>
             <a href="{{ url('profil') }}">Profil</a>
             <a href="#">Informasi</a>
-            <a href="#">Berita</a>
+            <a href="{{ url('berita') }}">Berita</a>
             <a href="#">Data</a>
             <a href="#">Kontak</a>
         </div>

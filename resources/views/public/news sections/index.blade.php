@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $heroList = require resource_path('views/public/news/data.php');
+        $heroList = require resource_path('views/public/news sections/data.php');
         $fallback = "this.onerror=null;this.style.opacity=0;";
     @endphp
 
@@ -43,7 +43,7 @@
     </section>
 
     <div class="berita-page">
-        @include('public.news.section', ['halamanBerita' => true])
+        @include('public.news sections.section', ['halamanBerita' => true])
     </div>
 @endsection
 
