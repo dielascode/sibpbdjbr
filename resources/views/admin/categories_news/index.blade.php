@@ -30,11 +30,12 @@
                         Kelola kategori berita sistem SIBPBD.
                     </p>
                 </div>
-
+                @canedit
                 <a href="{{ route('categories.create') }}"
                    class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-600">
                     + Tambah Kategori
                 </a>
+                @endcanedit
             </div>
 
             <div class="w-full overflow-x-auto px-5 pb-5">

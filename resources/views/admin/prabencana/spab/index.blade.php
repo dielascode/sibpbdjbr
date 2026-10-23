@@ -68,6 +68,7 @@
                 </form>
 
                 <!-- Add Button -->
+                @canedit
                 <a href="{{ route('spab.create') }}"
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
@@ -77,6 +78,7 @@
                     </svg>
                     Tambah SPAB
                 </a>
+                @endcanedit
 
             </div>
         </div>

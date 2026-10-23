@@ -34,10 +34,12 @@
 
             {{-- Tombol tambah kategori --}}
             <div class="mb-5 flex justify-end">
+                @canedit
                 <a href="{{ route('edukasi.categories.create') }}"
                    class="inline-flex items-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700">
                     + Tambah Kategori
                 </a>
+                @endcanedit
             </div>
 
             {{-- Tabel kategori edukasi --}}
