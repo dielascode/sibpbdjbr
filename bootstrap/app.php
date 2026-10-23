@@ -20,10 +20,23 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (PostTooLargeException $exception, Request $request) {
-            if ($request->is('superadmin/destana') && $request->isMethod('POST')) {
+            $isPostRequest = $request->server('REQUEST_METHOD', $request->method()) === 'POST';
+
+            if ($request->is('superadmin/destana') && $isPostRequest) {
                 return redirect()->route('destana.create', [
                     'upload_error' => 'file_too_large',
                 ]);
+            }
+
+            if ($request->is('superadmin/destana/*') && $isPostRequest) {
+                preg_match('/^superadmin\/destana\/(\d+)$/', $request->path(), $matches);
+
+                if (isset($matches[1])) {
+                    return redirect()->route('destana.edit', [
+                        'destana' => $matches[1],
+                        'upload_error' => 'file_too_large',
+                    ]);
+                }
             }
         });
 

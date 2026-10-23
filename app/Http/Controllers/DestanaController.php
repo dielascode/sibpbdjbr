@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Destana;
 use App\Models\Village;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class DestanaController extends Controller
@@ -110,6 +111,8 @@ class DestanaController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $destana = Destana::findOrFail($id);
+
         // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
         $request->merge([
             'leader_name' => strtoupper($request->leader_name),
@@ -120,11 +123,12 @@ class DestanaController extends Controller
             'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,'.$id,
             'phone_number' => 'required|digits_between:10,13',
             'status' => 'required|in:Tanggap,Tangkas,Tangguh',
-            'file_sk' => 'nullable|mimes:pdf|max:2048', // Maksimal 2MB, harus PDF
+            'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
             'file_sk.max' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
             'file_sk.mimes' => 'File SK harus berupa PDF.',
+            'file_sk.uploaded' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
 
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
             'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
@@ -138,8 +142,23 @@ class DestanaController extends Controller
             'status.required' => 'Status wajib dipilih.',
         ]);
 
-        $destana = Destana::findOrFail($id);
+        $oldFilePath = $destana->file_sk;
+
+        if ($request->hasFile('file_sk')) {
+            $filePath = $request->file('file_sk')->store('destana/sk', 'public');
+
+            if ($filePath === false) {
+                throw new RuntimeException('File SK Destana gagal disimpan.');
+            }
+
+            $validated['file_sk'] = $filePath;
+        }
+
         $destana->update($validated);
+
+        if (isset($validated['file_sk']) && $oldFilePath && $oldFilePath !== $validated['file_sk']) {
+            Storage::disk('public')->delete($oldFilePath);
+        }
 
         return redirect()
             ->route('destana.index')

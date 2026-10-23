@@ -109,4 +109,127 @@ class DestanaControllerTest extends TestCase
         $this->get($response->headers->get('Location'))
             ->assertSee('Ukuran file SK tidak boleh lebih dari 2MB. Silakan pilih file yang lebih kecil.');
     }
+
+    public function test_edit_form_displays_the_current_sk_and_accepts_a_replacement(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'role' => 'admin_praben',
+        ]));
+
+        $subDistrict = SubDistrict::create([
+            'name' => 'Kecamatan Uji',
+        ]);
+        $village = Village::create([
+            'subdistrict_id' => $subDistrict->id,
+            'name' => 'Desa Uji',
+        ]);
+        Storage::fake('public');
+        Storage::disk('public')->put('destana/sk/sk-lama.pdf', 'old pdf');
+        $destana = Destana::create([
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA UJI',
+            'phone_number' => '081234567890',
+            'status' => 'Tanggap',
+            'file_sk' => 'destana/sk/sk-lama.pdf',
+        ]);
+
+        $this->get(route('destana.edit', $destana))
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('Ganti SK Prabencana (PDF, maksimal 2MB)')
+            ->assertSee('Kosongkan jika tidak ingin mengganti SK saat ini.')
+            ->assertSee('href="'.asset('storage/'.$destana->file_sk).'"', false);
+
+        $response = $this->put(route('destana.update', $destana), [
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA UJI',
+            'phone_number' => '081234567890',
+            'status' => 'Tanggap',
+            'file_sk' => UploadedFile::fake()->create('sk-baru.pdf', 10, 'application/pdf'),
+        ]);
+
+        $response->assertRedirect(route('destana.index'));
+        $response->assertSessionHasNoErrors();
+
+        $destana->refresh();
+        $this->assertDatabaseHas('destanas', [
+            'id' => $destana->id,
+            'file_sk' => $destana->file_sk,
+        ]);
+        Storage::disk('public')->assertExists($destana->file_sk);
+        Storage::disk('public')->assertMissing('destana/sk/sk-lama.pdf');
+    }
+
+    public function test_editing_destana_without_a_new_sk_keeps_the_current_file(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'role' => 'admin_praben',
+        ]));
+
+        $subDistrict = SubDistrict::create([
+            'name' => 'Kecamatan Uji',
+        ]);
+        $village = Village::create([
+            'subdistrict_id' => $subDistrict->id,
+            'name' => 'Desa Uji',
+        ]);
+        Storage::fake('public');
+        Storage::disk('public')->put('destana/sk/sk-lama.pdf', 'old pdf');
+        $destana = Destana::create([
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA UJI',
+            'phone_number' => '081234567890',
+            'status' => 'Tanggap',
+            'file_sk' => 'destana/sk/sk-lama.pdf',
+        ]);
+
+        $response = $this->put(route('destana.update', $destana), [
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA UJI',
+            'phone_number' => '081234567890',
+            'status' => 'Tanggap',
+        ]);
+
+        $response->assertRedirect(route('destana.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('destanas', [
+            'id' => $destana->id,
+            'file_sk' => 'destana/sk/sk-lama.pdf',
+        ]);
+        Storage::disk('public')->assertExists('destana/sk/sk-lama.pdf');
+    }
+
+    public function test_oversized_edit_request_redirects_to_edit_form_with_a_friendly_error(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'role' => 'admin_praben',
+        ]));
+
+        $subDistrict = SubDistrict::create([
+            'name' => 'Kecamatan Uji',
+        ]);
+        $village = Village::create([
+            'subdistrict_id' => $subDistrict->id,
+            'name' => 'Desa Uji',
+        ]);
+        $destana = Destana::create([
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA UJI',
+            'phone_number' => '081234567890',
+            'status' => 'Tanggap',
+        ]);
+
+        $response = $this->from(route('destana.edit', $destana))
+            ->call('POST', route('destana.update', $destana), [
+                '_method' => 'PUT',
+            ], [], [], [
+                'CONTENT_LENGTH' => (string) (20 * 1024 * 1024),
+            ])
+            ->assertRedirect(route('destana.edit', [
+                'destana' => $destana->id,
+                'upload_error' => 'file_too_large',
+            ]));
+
+        $this->get($response->headers->get('Location'))
+            ->assertSee('Ukuran file SK tidak boleh lebih dari 2MB. Silakan pilih file yang lebih kecil.');
+    }
 }
