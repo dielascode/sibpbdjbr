@@ -53,7 +53,7 @@ class DestanaController extends Controller
             // Update: min:1 dan max:15
             'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name',
             'phone_number' => 'required|digits_between:10,13',
-            'status' => 'required|in:Pratama,Madya,Utama',
+            'status' => 'required|in:Tanggap,Tangkas,Tangguh',
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
             'village_id.exists' => 'Desa yang dipilih tidak valid.',
@@ -103,7 +103,7 @@ class DestanaController extends Controller
             'village_id' => 'required|exists:villages,id', 
             'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,' . $id,
             'phone_number' => 'required|digits_between:10,13',
-            'status' => 'required|in:Pratama,Madya,Utama',
+            'status' => 'required|in:Tanggap,Tangkas,Tangguh',
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
             
