@@ -33,7 +33,6 @@
 
         <!-- Filter Buttons -->
         <div class="relative z-10 flex flex-wrap gap-2.5">
-            <button class="px-4 py-2 bg-white rounded-lg font-bold text-xs md:text-sm shadow-md transition hover:bg-gray-100 text-[#1d4ed8]">Semua Pilar (4)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">DESTANA (Desa)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">PESTANA (Pesantren)</button>
             <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">KENCANA (Kecamatan)</button>
@@ -49,7 +48,6 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Destana</h4>
-                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 01</span>
                 </div>
                 <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#fff3ec] text-[#c25828] dark:bg-[#c25828]/20 dark:text-[#ffb38e]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -68,7 +66,6 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Pestana</h4>
-                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 02</span>
                 </div>
                 <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#fff8e1] text-[#d4a017] dark:bg-[#d4a017]/20 dark:text-[#fde047]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -87,7 +84,6 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">SPAB</h4>
-                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 03</span>
                 </div>
                 <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] dark:bg-[#64748b]/30 dark:text-[#cbd5e1]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
@@ -106,7 +102,6 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Kencana</h4>
-                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pilar 04</span>
                 </div>
                 <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#475569] dark:bg-[#475569]/30 dark:text-[#cbd5e1]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
