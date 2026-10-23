@@ -10,32 +10,50 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name' => 'Super Admin',
-            'email' => 'superadmin@gmail.com',
-            'password' => Hash::make('superadmin123'),
-            'role' => 'super_admin',
-        ]);
+        $users = [
+            [
+                'name' => 'Super Admin',
+                'email' => 'superadmin@gmail.com',
+                'password' => 'superadmin123',
+                'role' => 'super_admin',
+            ],
+            [
+                'name' => 'Admin Pusdalop',
+                'email' => 'pusdaladmin@gmail.com',
+                'password' => 'pusdalopsadmin123',
+                'role' => 'admin_pusdalop',
+            ],
+            [
+                'name' => 'Admin Prabencana',
+                'email' => 'prabenadmin@gmail.com',
+                'password' => 'prabencanaadmin123',
+                'role' => 'admin_praben',
+            ],
+            [
+                'name' => 'Admin Gudang',
+                'email' => 'gudangadmin@gmail.com',
+                'password' => 'gudangadmin123',
+                'role' => 'admin_gudang',
+            ],
+            [
+                'name' => 'Admin Logistik',
+                'email' => 'logistikadmin@gmail.com',
+                'password' => 'logistikadmin123',
+                'role' => 'admin_logistik',
+            ],
+        ];
 
-        User::create([
-            'name' => 'Admin Pusdalop',
-            'email' => 'pusdaladmin@gmail.com',
-            'password' => Hash::make('pusdalopsadmin123'),
-            'role' => 'admin_pusdalop',
-        ]);
-
-        User::create([
-            'name' => 'Admin Prabencana',
-            'email' => 'prabenadmin@gmail.com',
-            'password' => Hash::make('prabencanaadmin123'),
-            'role' => 'admin_praben',
-        ]);
-
-        User::create([
-            'name' => 'Admin Gudang',
-            'email' => 'gudangdmin@gmail.com',
-            'password' => Hash::make('gudangadmin123'),
-            'role' => 'admin_gudang',
-        ]);
+        foreach ($users as $user) {
+            User::updateOrCreate(
+                ['email' => $user['email']],
+                [
+                    'name' => $user['name'],
+                    'password' => Hash::make($user['password']),
+                    'role' => $user['role'],
+                    'phone_number' => '080000000000',
+                    'position' => $user['name'],
+                ]
+            );
+        }
     }
 }

@@ -23,6 +23,7 @@ class Spab extends Model
         'desc',
         'youtube_url',
         'tanggal_pelaksanaan',
+        'peserta_spab',
     ];
 
     /**

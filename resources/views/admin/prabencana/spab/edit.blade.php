@@ -234,6 +234,38 @@
                 @enderror
             </div>
 
+            
+            {{-- PESERTA SPAB --}}
+            <div>
+                <label for="peserta_spab"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Peserta SPAB
+                </label>
+
+                <input
+                    type="text"
+                    name="peserta_spab"
+                    id="peserta_spab"
+                    value="{{ old('peserta_spab', $spab->peserta_spab ?? '') }}"
+                    minlength="3"
+                    maxlength="500"
+                    required
+                    placeholder="Contoh: Siswa, Guru, Kepala Sekolah"
+                    autocomplete="off"
+                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Masukkan kelompok peserta SPAB yang sesuai. Pisahkan dengan koma jika lebih dari satu.
+                </p>
+
+                <p id="pesertaSpabError" class="mt-1 text-sm text-red-500 hidden"></p>
+
+                @error('peserta_spab')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
 
             {{-- Alamat --}}
             <div class="md:col-span-2">
@@ -379,6 +411,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return !message;
     }
 
+    
+
     input.addEventListener('input', checkYoutubeUrl);
 
     form.addEventListener('submit', function (event) {
@@ -391,7 +425,118 @@ document.addEventListener('DOMContentLoaded', function () {
             input.focus();
         }
     });
+    
+    const pesertaSpab = document.getElementById('peserta_spab');
+    const pesertaSpabError = document.getElementById('pesertaSpabError');
+
+    const daftarPesertaSpab = [
+        'siswa',
+        'peserta didik',
+        'guru',
+        'kepala sekolah',
+        'tenaga kependidikan',
+        'komite sekolah',
+        'orang tua',
+        'wali murid'
+    ];
+
+    function validasiPesertaSpab(value) {
+        if (!value.trim()) {
+            return 'Peserta SPAB wajib diisi.';
+        }
+
+        const peserta = value.split(',').map(item =>
+            item.trim().toLocaleLowerCase('id-ID')
+        );
+
+        if (peserta.some(item => item === '')) {
+            return 'Jangan biarkan kelompok peserta kosong di antara tanda koma.';
+        }
+
+        if (/(.)\1{2,}/u.test(value)) {
+            return 'Input tidak boleh berisi karakter yang sama berulang kali.';
+        }
+
+        const pesertaTidakValid = peserta.filter(
+            item => !daftarPesertaSpab.includes(item)
+        );
+
+        if (pesertaTidakValid.length > 0) {
+            return 'Peserta tidak dikenali. Gunakan kelompok peserta SPAB yang tersedia, seperti Siswa, Guru, atau Kepala Sekolah.';
+        }
+
+        return '';
+    }
+
+    function cekPesertaSpab() {
+        const pesan = validasiPesertaSpab(pesertaSpab.value);
+
+        pesertaSpabError.textContent = pesan;
+        pesertaSpabError.classList.toggle('hidden', !pesan);
+        pesertaSpab.classList.toggle('border-red-500', !!pesan);
+
+        return !pesan;
+    }
+
+    pesertaSpab.addEventListener('input', cekPesertaSpab);
+
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('peserta_spab');
+    const error = document.getElementById('pesertaSpabError');
+    const form = document.getElementById('spabForm');
+
+    if (!input || !error || !form) return;
+
+    const daftar = [
+        'siswa', 'peserta didik', 'guru', 'kepala sekolah',
+        'tenaga kependidikan', 'komite sekolah',
+        'orang tua/wali murid', 'orang tua', 'wali murid',
+        'bpbd', 'relawan', 'masyarakat sekitar',
+        'puskesmas', 'pmi'
+    ];
+
+    function periksa() {
+        const nilai = input.value.trim();
+        let pesan = '';
+
+        if (!nilai) {
+            pesan = 'Peserta SPAB wajib diisi.';
+        } else {
+            const daftarIsi = nilai.split(',').map(x =>
+                x.trim().toLocaleLowerCase('id-ID')
+            );
+
+            if (daftarIsi.some(x => x === '')) {
+                pesan = 'Periksa kembali pemisah koma pada daftar peserta.';
+            } else if (/(.)\1{2,}/u.test(nilai)) {
+                pesan = 'Input tidak boleh berisi karakter berulang seperti aaa atau !!!.';
+            } else if (daftarIsi.some(x => !daftar.includes(x))) {
+                pesan = 'Kelompok peserta tidak dikenali. Contoh: Siswa, Guru, Kepala Sekolah.';
+            }
+        }
+
+        error.textContent = pesan;
+        error.classList.toggle('hidden', !pesan);
+        input.classList.toggle('border-red-500', !!pesan);
+
+        return pesan === '';
+    }
+
+    input.addEventListener('input', periksa);
+
+    form.addEventListener('submit', function (event) {
+        if (!periksa()) {
+            event.preventDefault();
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+});
+</script>
+
 
 @endsection

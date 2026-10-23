@@ -98,6 +98,40 @@ class SPABController extends Controller
                 'date',
                 'after_or_equal:today',
             ],
+            'peserta_spab' => [
+                'required',
+                'string',
+                'min:3',
+                'max:500',
+                function ($attribute, $value, $fail) {
+                    $daftarPeserta = [
+                        'siswa',
+                        'peserta didik',
+                        'guru',
+                        'kepala sekolah',
+                        'tenaga kependidikan',
+                        'komite sekolah',
+                        'orang tua',
+                        'wali murid'
+                    ];
+
+                    $peserta = array_map(
+                        fn ($item) => mb_strtolower(trim($item)),
+                        explode(',', $value)
+                    );
+
+                    if (in_array('', $peserta, true)) {
+                        $fail('Daftar peserta tidak boleh memiliki bagian yang kosong.');
+                        return;
+                    }
+
+                    if (count(array_diff($peserta, $daftarPeserta)) > 0) {
+                        $fail(
+                            'Peserta tidak valid. Gunakan kelompok peserta SPAB yang tersedia, seperti Siswa, Guru, atau Kepala Sekolah.'
+                        );
+                    }
+                },
+            ],
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
             'name.min' => 'Nama SPAB minimal 3 karakter.',
@@ -136,6 +170,11 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
             'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
+
+            'peserta_spab.required' => 'Peserta SPAB wajib diisi.',
+            'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
+            'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
+            'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
         ]);
 
         /*
@@ -261,6 +300,40 @@ class SPABController extends Controller
                 'date',
                 'after_or_equal:today',
             ],
+            
+            'peserta_spab' => [
+                'required',
+                'string',
+                'max:500',
+                function ($attribute, $value, $fail) {
+                    $daftarPeserta = [
+                        'siswa',
+                        'peserta didik',
+                        'guru',
+                        'kepala sekolah',
+                        'tenaga kependidikan',
+                        'komite sekolah',
+                        'orang tua',
+                        'wali murid',
+                    ];
+
+                    $peserta = array_map(
+                        fn ($item) => mb_strtolower(trim($item)),
+                        explode(',', $value)
+                    );
+
+                    if (
+                        count($peserta) === 0 ||
+                        in_array('', $peserta, true) ||
+                        count(array_diff($peserta, $daftarPeserta)) > 0
+                    ) {
+                        $fail(
+                            'Peserta tidak valid. Gunakan kelompok peserta SPAB yang sesuai dan pisahkan dengan koma.'
+                        );
+                    }
+                },
+            ],
+
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
             'name.min' => 'Nama SPAB minimal 3 karakter.',
@@ -296,6 +369,11 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
             'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
+
+            'peserta_spab.required' => 'Peserta SPAB wajib diisi.',
+            'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
+            'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
+            'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
         ]);
 
         /*

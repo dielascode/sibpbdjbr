@@ -39,6 +39,7 @@ class AuthLoginController extends Controller
         $route = match ($user->role) {
             'super_admin'    => 'admin.dashboard',
             'admin_praben'   => 'prabencana.index',
+            'admin_gudang'   => 'logistic.dashboard',
             'admin_logistik' => 'logistic.dashboard',
             'admin_pusdalop' => 'incident_reports.index', // Pusdalop tanpa beranda, langsung ke daftar insiden
             default          => null,
