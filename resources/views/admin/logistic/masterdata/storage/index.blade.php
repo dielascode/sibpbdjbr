@@ -27,9 +27,11 @@
             </div>
             
             <div class="flex items-center gap-3 w-full sm:w-auto">
+                @canedit
                 <a href="{{ route('storages.create') }}" class="inline-flex items-center justify-center rounded-md bg-blue-600 py-2 px-4 text-center font-medium text-white hover:bg-blue-700 whitespace-nowrap">
                     + Tambah Gudang
                 </a>
+                @endcanedit
             </div>
         </div>
 

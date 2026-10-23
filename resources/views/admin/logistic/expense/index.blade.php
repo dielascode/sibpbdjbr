@@ -100,7 +100,7 @@
                         </button>
 
                     </form>
-
+                    @canedit
 
                     <a href="{{ route('expenses.create') }}"
                         class="inline-flex items-center justify-center
@@ -111,7 +111,7 @@
                         + Pengeluaran
 
                     </a>
-
+                    @endcanedit
                 </div>
 
             </div>

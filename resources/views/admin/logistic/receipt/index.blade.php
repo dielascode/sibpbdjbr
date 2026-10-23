@@ -19,12 +19,12 @@
                     Kelola data penerimaan barang dari berbagai sumber.
                 </p>
             </div>
-
+            @canedit
             <a href="{{ route('receipts.create') }}"
                 class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-600">
                 + Tambah Penerimaan
             </a>
-
+            @endcanedit
         </div>
 
         {{-- Search --}}
