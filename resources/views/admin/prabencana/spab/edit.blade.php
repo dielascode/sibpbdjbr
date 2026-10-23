@@ -17,6 +17,15 @@
     <form action="{{ route('spab.update', $spab->id) }}" method="POST">
         @csrf
         @method('PUT')
+    
+    
+    <form id="spabForm"
+        action="{{ route('spab.store') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        novalidate>
+        @csrf
+
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
@@ -317,6 +326,46 @@
                 @enderror
             </div>
             
+            {{-- DOKUMEN SPAB --}}
+            <div class="col-span-2 w-full min-w-0">
+                <label for="dokumen_spab"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Upload Dokumen SPAB (PDF)
+                    <span class="text-gray-400 font-normal">- Opsional</span>
+                </label>
+
+                @if ($spab->dokumen_spab)
+                    <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
+                        Dokumen saat ini:
+                        <a href="{{ asset('storage/' . $spab->dokumen_spab) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-blue-600 hover:underline dark:text-blue-400">
+                            Lihat Dokumen PDF
+                        </a>
+                    </p>
+                @endif
+                
+                <input
+                    type="file"
+                    name="dokumen_spab"
+                    id="dokumen_spab"
+                    accept=".pdf,application/pdf"
+                    class="block h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Pilih PDF baru jika ingin mengganti dokumen. Kosongkan jika ingin mempertahankan dokumen lama. Maksimal 10 MB.
+                </p>
+
+                <p id="dokumenSpabError"
+                    class="mt-1 text-sm text-red-500 hidden"></p>
+
+                @error('dokumen_spab')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+                
             {{-- LINK VIDEO YOUTUBE --}}
             <div class="md:col-span-2">
 

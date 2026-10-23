@@ -21,12 +21,16 @@
         </div>
     @endif
 
-    <form
+
+    <form id="spabForm"
         action="{{ route('spab.store') }}"
         method="POST"
-        id="spabForm"
+        enctype="multipart/form-data"
         novalidate
-    >
+        >
+        @csrf
+
+
 
         @csrf
 
@@ -358,6 +362,36 @@
                 @enderror
 
             </div>
+            
+            {{-- DOKUMEN SPAB --}}
+
+            <div class="col-span-2 w-full min-w-0">
+                <label for="dokumen_spab"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Upload Dokumen SPAB (PDF)
+                    <span class="text-gray-400 font-normal">- Opsional</span>
+                </label>
+
+                <input
+                    type="file"
+                    name="dokumen_spab"
+                    id="dokumen_spab"
+                    accept=".pdf,application/pdf"
+                    class="block h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                >
+
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Format yang diizinkan hanya PDF. Ukuran maksimal 20 MB.
+                </p>
+
+                <p id="dokumenSpabError"
+                    class="mt-1 text-sm text-red-500 hidden"></p>
+
+                @error('dokumen_spab')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
 
                 {{-- LINK VIDEO YOUTUBE --}}
                 <div class="md:col-span-2">
@@ -450,6 +484,9 @@ document.addEventListener('DOMContentLoaded', function () {
         'wali murid'
     ];
 
+    const dokumenSpab = document.getElementById('dokumen_spab');
+    const dokumenSpabError = document.getElementById('dokumenSpabError');
+
     const form = document.getElementById('spabForm');
 
     const name = document.getElementById('name');
@@ -516,6 +553,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
         return '';
     }
+
+        function validasiDokumenSpab() {
+        const file = dokumenSpab.files[0];
+        let pesan = '';
+
+        // Dokumen bersifat opsional.
+        if (file) {
+            const namaValid = /\.pdf$/i.test(file.name);
+            const tipeValid = file.type === 'application/pdf';
+            const ukuranValid = file.size <= 10 * 1024 * 1024;
+
+            if (!namaValid || !tipeValid) {
+                pesan = 'Dokumen harus berupa file PDF.';
+            } else if (!ukuranValid) {
+                pesan = 'Ukuran dokumen maksimal 20 MB.';
+            }
+        }
+            dokumenSpabError.textContent = pesan;
+            dokumenSpabError.classList.toggle('hidden', !pesan);
+            dokumenSpab.classList.toggle('border-red-500', !!pesan);
+
+            return pesan === '';
+        }
+
+        dokumenSpab.addEventListener('change', validasiDokumenSpab);
+            if (!validasiDokumenSpab()) {
+            event.preventDefault();
+            dokumenSpab.focus();
+            return;
+        }
 
         value = value.trim();
 
@@ -693,7 +760,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return !pesan;
         }
 
-pesertaSpab.addEventListener('input', cekPesertaSpab);
+        pesertaSpab.addEventListener('input', cekPesertaSpab);
+        
 
         if (!nameValid || !addressValid || !descValid) {
 

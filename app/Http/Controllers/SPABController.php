@@ -6,6 +6,7 @@ use App\Models\Spab;
 use App\Models\SubDistrict;
 use App\Models\Village;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SPABController extends Controller
 {
@@ -132,6 +133,12 @@ class SPABController extends Controller
                     }
                 },
             ],
+            'dokumen_spab' => [
+                'nullable',
+                'file',
+                'mimes:pdf',
+                'max:10240',
+            ],
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
             'name.min' => 'Nama SPAB minimal 3 karakter.',
@@ -175,6 +182,10 @@ class SPABController extends Controller
             'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
             'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
             'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
+
+            'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
+            'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',
+            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 20 MB.',
         ]);
 
         /*
@@ -199,6 +210,15 @@ class SPABController extends Controller
                     'name' => 'Data SPAB tersebut sudah terdaftar. Silakan periksa kembali karena data yang sama tidak boleh dimasukkan dua kali.'
                 ]);
         }
+        
+        if ($request->hasFile('dokumen_spab')) {
+            $validated['dokumen_spab'] = $request
+                ->file('dokumen_spab')
+                ->store('dokumen-spab', 'public');
+        } else {
+            $validated['dokumen_spab'] = null;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -333,6 +353,12 @@ class SPABController extends Controller
                     }
                 },
             ],
+            'dokumen_spab' => [
+                'nullable',
+                'file',
+                'mimes:pdf',
+                'max:10240',
+            ],
 
         ], [
             'name.required' => 'Nama SPAB wajib diisi.',
@@ -374,6 +400,10 @@ class SPABController extends Controller
             'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
             'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
             'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
+
+            'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
+            'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',
+            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 20 MB.',
         ]);
 
         /*
@@ -398,6 +428,20 @@ class SPABController extends Controller
                 ->withErrors([
                     'name' => 'Data SPAB tersebut sudah terdaftar. Data yang sama tidak dapat digunakan.'
                 ]);
+        }
+        if ($request->hasFile('dokumen_spab')) {
+            // Hapus dokumen lama jika ada.
+            if ($spab->dokumen_spab) {
+                Storage::disk('public')->delete($spab->dokumen_spab);
+            }
+
+            // Simpan dokumen baru.
+            $validated['dokumen_spab'] = $request
+                ->file('dokumen_spab')
+                ->store('dokumen-spab', 'public');
+        } else {
+            // Jangan menghapus dokumen lama jika tidak upload file baru.
+            unset($validated['dokumen_spab']);
         }
 
         $spab->update($validated);

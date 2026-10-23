@@ -98,6 +98,7 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Peserta</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Video YouTube</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Dokumen SPAB</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Pelaksanaan</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Dibuat</th>
                             <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
@@ -178,6 +179,36 @@
                                         </span>
                                     @endif
                                 </td>
+                                
+                                {{-- Dokumen SPAB --}}
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    @if ($item->dokumen_spab)
+                                        <a href="{{ asset('storage/' . $item->dokumen_spab) }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400">
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                width="16" height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                                <path d="M14 2v6h6"/>
+                                                <path d="M8 13h8"/>
+                                                <path d="M8 17h8"/>
+                                            </svg>
+                                            Lihat PDF
+                                        </a>
+                                    @else
+                                        <span class="text-sm text-gray-400">
+                                            Belum ada dokumen
+                                        </span>
+                                    @endif
+                                </td>
+
 
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
