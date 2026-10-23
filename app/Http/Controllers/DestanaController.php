@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Destana;
 use App\Models\Village;
+use Illuminate\Http\Request;
+use RuntimeException;
 
 class DestanaController extends Controller
 {
@@ -35,6 +36,7 @@ class DestanaController extends Controller
     public function create()
     {
         $villages = Village::orderBy('name', 'asc')->get();
+
         return view('admin.prabencana.destana.create', compact('villages'));
     }
 
@@ -45,31 +47,45 @@ class DestanaController extends Controller
     {
         // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
         $request->merge([
-            'leader_name' => strtoupper($request->leader_name)
+            'leader_name' => strtoupper($request->leader_name),
         ]);
 
         $validated = $request->validate([
-            'village_id' => 'required|exists:villages,id', 
+            'village_id' => 'required|exists:villages,id',
             // Update: min:1 dan max:15
             'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name',
             'phone_number' => 'required|digits_between:10,13',
             'status' => 'required|in:Tanggap,Tangkas,Tangguh',
+            'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
             'village_id.exists' => 'Desa yang dipilih tidak valid.',
-            
+
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
             'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
             'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
             'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
             'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
-            
+
             'phone_number.required' => 'Nomor telepon wajib diisi.',
             'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
-            
+
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Pilihan status tidak valid.',
+            'file_sk.mimes' => 'File SK harus berupa PDF.',
+            'file_sk.max' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
+            'file_sk.uploaded' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
         ]);
+
+        if ($request->hasFile('file_sk')) {
+            $filePath = $request->file('file_sk')->store('destana/sk', 'public');
+
+            if ($filePath === false) {
+                throw new RuntimeException('File SK Destana gagal disimpan.');
+            }
+
+            $validated['file_sk'] = $filePath;
+        }
 
         Destana::create($validated);
 
@@ -77,7 +93,7 @@ class DestanaController extends Controller
             ->route('destana.index')
             ->with('success', 'Data Destana berhasil ditambahkan.');
     }
-    
+
     /**
      * Menampilkan form untuk mengedit data Destana.
      */
@@ -96,26 +112,29 @@ class DestanaController extends Controller
     {
         // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
         $request->merge([
-            'leader_name' => strtoupper($request->leader_name)
+            'leader_name' => strtoupper($request->leader_name),
         ]);
 
         $validated = $request->validate([
-            'village_id' => 'required|exists:villages,id', 
-            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,' . $id,
+            'village_id' => 'required|exists:villages,id',
+            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,'.$id,
             'phone_number' => 'required|digits_between:10,13',
             'status' => 'required|in:Tanggap,Tangkas,Tangguh',
+            'file_sk' => 'nullable|mimes:pdf|max:2048', // Maksimal 2MB, harus PDF
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
-            
+            'file_sk.max' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
+            'file_sk.mimes' => 'File SK harus berupa PDF.',
+
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
             'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
             'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
             'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
             'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
-            
+
             'phone_number.required' => 'Nomor telepon wajib diisi.',
             'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
-            
+
             'status.required' => 'Status wajib dipilih.',
         ]);
 

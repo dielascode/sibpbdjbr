@@ -63,6 +63,7 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kepala Desa / Ketua</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nomor Telepon</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">SK</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Dibuat</th>
                             <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
                         </tr>
@@ -128,6 +129,18 @@
                                     </div>
                                 </td>
 
+                                <!-- SK -->
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    @if ($item->file_sk)
+                                        <a href="{{ asset('storage/' . $item->file_sk) }}" target="_blank" rel="noopener noreferrer"
+                                            class="text-sm text-blue-600 hover:underline dark:text-blue-400">
+                                            Lihat SK
+                                        </a>
+                                    @else
+                                        <span class="text-sm text-gray-400">Tidak ada SK</span>
+                                    @endif
+                                </td>
+
                                 <!-- Created At -->
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
@@ -164,7 +177,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                                <td colspan="8" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
                                     Belum ada data destana.
                                 </td>
                             </tr>

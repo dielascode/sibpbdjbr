@@ -4,7 +4,13 @@
 <x-common.page-breadcrumb pageTitle="Tambah Destana" />
 
 <x-common.component-card title="Tambah Destana (Desa Tangguh Bencana)">
-    <form action="{{ route('destana.store') }}" method="POST">
+    @if (request()->query('upload_error') === 'file_too_large')
+        <p role="alert" class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
+            Ukuran file SK tidak boleh lebih dari 2MB. Silakan pilih file yang lebih kecil.
+        </p>
+    @endif
+
+    <form action="{{ route('destana.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -84,6 +90,20 @@
 
         </div>
 
+        <div class="mt-5">
+            <label for="file_sk" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                Upload SK Prabencana (PDF, maksimal 2MB)
+            </label>
+            <input type="file" name="file_sk" id="file_sk" accept=".pdf,application/pdf"
+                class="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100">
+            @error('file_sk')
+                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+            @enderror
+            <p id="file-sk-size-error" class="mt-1 hidden text-sm text-red-500">
+                Ukuran file SK tidak boleh lebih dari 2MB.
+            </p>
+        </div>
+
         {{-- Button --}}
         <div class="flex justify-end gap-3 mt-6">
             <a href="{{ route('destana.index') }}"
@@ -98,4 +118,22 @@
         </div>
     </form>
 </x-common.component-card>
+
+@push('scripts')
+    <script>
+        const fileSkInput = document.getElementById('file_sk');
+        const fileSkSizeError = document.getElementById('file-sk-size-error');
+
+        fileSkInput?.addEventListener('change', () => {
+            const file = fileSkInput.files[0];
+            const exceedsSizeLimit = file && file.size > 2 * 1024 * 1024;
+
+            fileSkSizeError.classList.toggle('hidden', !exceedsSizeLimit);
+
+            if (exceedsSizeLimit) {
+                fileSkInput.value = '';
+            }
+        });
+    </script>
+@endpush
 @endsection
