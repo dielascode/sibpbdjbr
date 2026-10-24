@@ -85,44 +85,42 @@
         },
 
         initializeActiveMenus() {
-            const currentPath = window.location.pathname;
+    @foreach ($menuGroups as $groupIndex => $menuGroup)
+        @foreach ($menuGroup['items'] as $itemIndex => $item)
 
-            @foreach ($menuGroups as $groupIndex => $menuGroup)
-                @foreach ($menuGroup['items'] as $itemIndex => $item)
+            @if (auth()->user()?->role === 'admin_praben' && ($item['name'] ?? '') === 'Prabencana')
+                this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+            @endif
 
-                    @if (auth()->user()?->role === 'admin_praben' && ($item['name'] ?? '') === 'Prabencana')
-                        this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
-                    @endif
+            @if (isset($item['path']))
+                if (this.isActive(@js($item['path']))) {
+                    this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
+                }
+            @endif
 
-                    @if (in_array($item['name'] ?? '', ['Logistik', 'Prabencana'], true) && isset($item['path']))
-                        if (
-                            currentPath === new URL(
-                                @js($item['path']),
-                                window.location.origin
-                            ).pathname
-                        ) {
+            @if (isset($item['subItems']))
+                @foreach ($item['subItems'] as $subItem)
+                    @if (isset($subItem['path']))
+                        if (this.isActive(@js($subItem['path']))) {
                             this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
                         }
                     @endif
 
-                    @if (isset($item['subItems']))
-                        @foreach ($item['subItems'] as $subItem)
-                            @if (isset($subItem['path']))
-                                if (
-                                    currentPath === new URL(
-                                        @js($subItem['path']),
-                                        window.location.origin
-                                    ).pathname
-                                ) {
+                    @if (isset($subItem['subItems']))
+                        @foreach ($subItem['subItems'] as $child)
+                            @if (isset($child['path']))
+                                if (this.isActive(@js($child['path']))) {
                                     this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
                                 }
                             @endif
                         @endforeach
                     @endif
-
                 @endforeach
-            @endforeach
-        },
+            @endif
+
+        @endforeach
+    @endforeach
+},
 
         toggleSubmenu(groupIndex, itemIndex) {
     const key = groupIndex + '-' + itemIndex;
@@ -138,8 +136,18 @@
             const key = groupIndex + '-' + itemIndex;
             return this.openSubmenus[key] || false;
         },
+        
         isActive(path) {
-            return window.location.pathname === path || '{{ $currentPath }}' === path.replace(/^\//, '');
+            const currentPath = window.location.pathname
+                .replace(/\/+$/, '');
+
+            const targetPath = new URL(
+                path,
+                window.location.origin
+            ).pathname.replace(/\/+$/, '');
+
+            return currentPath === targetPath ||
+                currentPath.startsWith(targetPath + '/');
         }
     }"
     :class="{
