@@ -5,6 +5,24 @@
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
+        <!-- Flash Message Notification -->
+        @if (session('success'))
+            <div class="mx-5 mb-4 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-4 shadow-sm dark:border-green-500/20 dark:bg-green-500/10" id="success-alert">
+                <div class="flex items-center">
+                    <svg class="mr-3 h-5 w-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm font-medium text-green-800 dark:text-green-400">
+                        {{ session('success') }}
+                    </span>
+                </div>
+                <button type="button" onclick="document.getElementById('success-alert').style.display='none'" class="text-green-600 hover:text-green-800 dark:text-green-500 dark:hover:text-green-300 focus:outline-none">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        @endif
         <!-- Header -->
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
@@ -181,7 +199,7 @@
                                                 <form action="{{ route('destana.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data destana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data destana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-red-500 dark:text-white-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                         Delete
                                                     </button>
                                                 </form>
@@ -202,6 +220,7 @@
             </div>
         </div>
 
+
         <!-- Pagination -->
         {{-- Jika Anda menambahkan fitur paginate() di Controller, buka komentar kode di bawah --}}
         {{-- @if ($destana->hasPages())
@@ -211,4 +230,5 @@
         @endif --}}
 
     </div>
+    
 @endsection
