@@ -18,6 +18,8 @@ class ExpenseHistory extends Model
         'user_id',
         'recipient',
         'desc',
+        'photo',
+        'document',
     ];
 
     protected $casts = [
@@ -38,6 +40,11 @@ class ExpenseHistory extends Model
             User::class,
             'user_id'
         );
+    }
+
+        public function getAddressAttribute(): ?string
+    {
+        return $this->incidentReport?->full_address;
     }
 
     public function details()

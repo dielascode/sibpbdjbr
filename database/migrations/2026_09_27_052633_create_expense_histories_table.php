@@ -30,9 +30,14 @@ return new class extends Migration
 
         $table->text('desc')->nullable();
 
+        $table->string('photo')->nullable();
+
+        $table->string('document')->nullable();
+
         $table->timestamps();
     });
 }
+
 
     /**
      * Reverse the migrations.
@@ -40,5 +45,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('expense_histories');
+        Schema::table('expense_histories', function (Blueprint $table) {
+        $table->dropColumn(['photo', 'document']);
+    });
     }
 };

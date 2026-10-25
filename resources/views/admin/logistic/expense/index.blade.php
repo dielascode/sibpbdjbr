@@ -156,7 +156,6 @@
                         <th class="px-5 py-3 text-sm font-medium text-gray-500">
                             Aksi
                         </th>
-
                     </tr>
 
                 </thead>

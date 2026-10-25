@@ -77,6 +77,30 @@ class IncidentReport extends Model
         return $this->belongsTo(IncidentStatus::class, 'status_id');
     }
 
+    public function getFullAddressAttribute(): string
+{
+    $rtRw = ($this->rt || $this->rw)
+        ? 'RT ' . ($this->rt ?: '-') . '/RW ' . ($this->rw ?: '-')
+        : null;
+
+    return collect([
+        $this->hamlet ? 'Dsn. ' . $this->hamlet : null,
+        $this->street,
+        $rtRw,
+        $this->village?->name ? 'Desa ' . $this->village->name : null,
+        $this->subdistrict?->name ? 'Kec. ' . $this->subdistrict->name : null,
+    ])->filter()->implode(', ');
+}
+
+public function getLabelAttribute(): string
+{
+    return collect([
+        \Carbon\Carbon::parse($this->date)->format('d-m-Y'),
+        $this->incident?->name,
+        $this->village?->name,
+    ])->filter()->implode(' - ');
+}
+
     public function houseImpact()
     {
         return $this->hasOne(HouseImpact::class, 'incident_reports_id');

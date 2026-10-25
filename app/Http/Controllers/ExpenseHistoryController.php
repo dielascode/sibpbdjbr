@@ -6,6 +6,7 @@ use App\Models\ExpenseHistory;
 use App\Models\IncidentReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ExpenseHistoryController extends Controller
 {
@@ -46,12 +47,11 @@ class ExpenseHistoryController extends Controller
 
     public function create()
     {
-        $incidentReports = IncidentReport::orderBy('id', 'desc')->get();
+        $incidentReports = IncidentReport::with(['incident', 'village', 'subdistrict'])
+            ->latest('date')
+            ->get();
 
-        return view(
-            'admin.logistic.expense.create',
-            compact('incidentReports')
-        );
+        return view('admin.logistic.expense.create', compact('incidentReports'));
     }
 
     public function store(Request $request)
@@ -78,7 +78,27 @@ class ExpenseHistoryController extends Controller
                 'nullable',
                 'string',
             ],
+            'photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:4048'
+            ],
+
+            'document' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx,xls,xlsx',
+                'max:10420'
+            ],
         ]);
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+        }
+        if ($request->hasFile('document')) {
+            $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+        }
+
 
         do {
             $number = 'EXP-' .
@@ -89,6 +109,15 @@ class ExpenseHistoryController extends Controller
             ExpenseHistory::where('expen_number', $number)->exists()
         );
 
+        
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('expenses/photos', 'public')
+            : null;
+
+        $documentPath = $request->hasFile('document')
+            ? $request->file('document')->store('expenses/documents', 'public')
+            : null;
+
         $expense = ExpenseHistory::create([
             'expen_number' => $number,
             'date' => $validated['date'],
@@ -97,6 +126,8 @@ class ExpenseHistoryController extends Controller
             // 'user_id' => Auth::user(),
             'recipient' => $validated['recipient'],
             'desc' => $validated['desc'] ?? null,
+            'photo'               => $photoPath,        
+            'document'            => $documentPath,
         ]);
 
         return redirect()
@@ -104,45 +135,63 @@ class ExpenseHistoryController extends Controller
             ->with('success', 'Data pengeluaran berhasil dibuat.');
     }
 
-    public function edit($id)
-    {
-        $expense = ExpenseHistory::findOrFail($id);
 
-        $incidentReports = IncidentReport::orderBy('created_at', 'desc')->get();
+public function edit(ExpenseHistory $expense)
+{
+    $incidentReports = IncidentReport::with(['incident', 'village', 'subdistrict'])
+        ->latest('date')
+        ->get();
 
-        return view(
-            'admin.logistic.expense.edit',
-            compact('expense', 'incidentReports')
-        );
+    return view('admin.logistic.expense.edit', compact('expense', 'incidentReports'));
+}
+
+public function update(Request $request, ExpenseHistory $expense)
+{
+    $validated = $request->validate([
+        'date'                => ['required', 'date'],
+        'incident_reports_id' => ['required', 'exists:incident_reports,id'],
+        'recipient'           => ['required', 'string', 'max:150'],
+        'desc'                => ['nullable', 'string'],
+        'photo'               => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+        'document'            => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
+    ]);
+
+    // Foto: ganti > hapus > biarkan
+    if ($request->hasFile('photo')) {
+        if ($expense->photo) {
+            Storage::disk('public')->delete($expense->photo);
+        }
+        $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+    } elseif ($request->boolean('remove_photo') && $expense->photo) {
+        Storage::disk('public')->delete($expense->photo);
+        $validated['photo'] = null;
     }
 
-    public function update(Request $request, $id)
-    {
-        $expense = ExpenseHistory::findOrFail($id);
-
-        $validated = $request->validate([
-            'date' => ['required', 'date', 'before_or_equal:today'],
-            'incident_reports_id' => ['required', 'exists:incident_reports,id'],
-            'recipient' => ['required', 'string', 'max:150'],
-            'desc' => ['nullable', 'string'],
-        ], [
-            'date.before_or_equal' => 'Tanggal pengeluaran tidak boleh lebih dari hari ini.',
-        ]);
-
-        $expense->update($validated);
-
-        return redirect()
-            ->route('expenses.show', $expense->id)
-            ->with('success', 'Data pengeluaran berhasil diperbarui.');
+    // Dokumen: ganti > hapus > biarkan
+    if ($request->hasFile('document')) {
+        if ($expense->document) {
+            Storage::disk('public')->delete($expense->document);
+        }
+        $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+    } elseif ($request->boolean('remove_document') && $expense->document) {
+        Storage::disk('public')->delete($expense->document);
+        $validated['document'] = null;
     }
 
+    $expense->update($validated);
+
+    return redirect()->route('...show', $expense->id)
+        ->with('success', 'Data pengeluaran berhasil diperbarui.');
+}
     public function show($id)
     {
         $expense = ExpenseHistory::with([
-            'incidentReport',
+            'incidentReport.incident',
             'user',
             'details.item',
             'details.package',
+            'incidentReport.village',
+            'incidentReport.subdistrict',
             'details.unit',
             'details.batches.batch',
         ])->findOrFail($id);
