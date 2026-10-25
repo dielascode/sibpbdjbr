@@ -90,20 +90,28 @@
 
         </div>
 
-        <div class="mt-5">
-            <label for="file_sk" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                Upload SK Prabencana (PDF, maksimal 2MB)
-            </label>
-            <input type="file" name="file_sk" id="file_sk" accept=".pdf,application/pdf"
-                class="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100">
-            @error('file_sk')
-                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-            @enderror
-            <p id="file-sk-size-error" class="mt-1 hidden text-sm text-red-500">
-                Ukuran file SK tidak boleh lebih dari 2MB.
-            </p>
-        </div>
+<div class="mt-5">
+    <label for="file_sk" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+        Upload SK Prabencana (PDF, maksimal 2MB)
+    </label>
+    
+    <!-- Tambahan wrapper kotak (shade/border) di sini -->
+    <div class="rounded-lg border border-gray-300 bg-gray-50 p-2.5 dark:border-gray-700 dark:bg-gray-800 shadow-sm">
+        <input type="file" name="file_sk" id="file_sk" accept=".pdf,application/pdf"
+            class="block w-full text-sm text-gray-600 dark:text-gray-300 
+                file:mr-4 file:rounded-md file:border-0 
+            file:bg-blue-50 file:px-4 file:py-2 
+                file:text-sm file:font-semibold file:text-blue-700 
+                hover:file:bg-blue-100 cursor-pointer focus:outline-none">
+    </div>
 
+    @error('file_sk')
+        <p class="mt-1.5 text-sm text-red-500">{{ $message }}</p>
+    @enderror
+    <p id="file-sk-size-error" class="mt-1.5 hidden text-sm text-red-500">
+        Ukuran file SK tidak boleh lebih dari 2MB.
+    </p>
+</div>
         {{-- Button --}}
         <div class="flex justify-end gap-3 mt-6">
             <a href="{{ route('destana.index') }}"

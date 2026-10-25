@@ -5,6 +5,24 @@
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
+        <!-- Flash Message Notification -->
+        @if (session('success'))
+            <div class="mx-5 mb-4 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-4 shadow-sm dark:border-green-500/20 dark:bg-green-500/10" id="success-alert">
+                <div class="flex items-center">
+                    <svg class="mr-3 h-5 w-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm font-medium text-green-800 dark:text-green-400">
+                        {{ session('success') }}
+                    </span>
+                </div>
+                <button type="button" onclick="document.getElementById('success-alert').style.display='none'" class="text-green-600 hover:text-green-800 dark:text-green-500 dark:hover:text-green-300 focus:outline-none">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        @endif
         <!-- Header -->
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
@@ -110,37 +128,52 @@
                                     </div>
                                 </td>
 
-                                <!-- Status Badge -->
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="text-sm">
-                                        @if($item->status == 'Utama')
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400">
-                                                Utama
-                                            </span>
-                                        @elseif($item->status == 'Madya')
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-500/10 dark:text-yellow-400">
-                                                Madya
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-500/10 dark:text-gray-400">
-                                                {{ $item->status ?? 'Pratama' }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-
-                                <!-- SK -->
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    @if ($item->file_sk)
-                                        <a href="{{ asset('storage/' . $item->file_sk) }}" target="_blank" rel="noopener noreferrer"
-                                            class="text-sm text-blue-600 hover:underline dark:text-blue-400">
-                                            Lihat SK
-                                        </a>
-                                    @else
-                                        <span class="text-sm text-gray-400">Tidak ada SK</span>
-                                    @endif
-                                </td>
-
+<!-- Status Badge -->
+<td class="whitespace-nowrap px-4 py-4">
+    <div class="text-sm">
+        @if(strtolower($item->status) == 'tangguh')
+            <span class="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-400">
+                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-green-600 dark:bg-green-400"></span>
+                Tangguh
+            </span>
+        @elseif(strtolower($item->status) == 'tangkas')
+            <span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-400">
+                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                Tangkas
+            </span>
+        @elseif(strtolower($item->status) == 'tanggap')
+            <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
+                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400"></span>
+                Tanggap
+            </span>
+        @else
+            <span class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:border-gray-500/20 dark:bg-gray-500/10 dark:text-gray-400">
+                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-gray-500 dark:bg-gray-400"></span>
+                {{ $item->status ?? 'Belum Ditentukan' }}
+            </span>
+        @endif
+    </div>
+</td>
+<!-- SK -->
+<td class="whitespace-nowrap px-4 py-4">
+    @if ($item->file_sk)
+        <a href="{{ asset('storage/' . $item->file_sk) }}" target="_blank" rel="noopener noreferrer"
+            class="group inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-1.5 text-xs font-medium text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white">
+            <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+            Lihat SK
+        </a>
+    @else
+        <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-400 dark:border-gray-700/50 dark:bg-gray-800/50 dark:text-gray-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"></path>
+            </svg>
+            Tidak Ada SK
+        </span>
+    @endif
+</td>
                                 <!-- Created At -->
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
@@ -166,7 +199,7 @@
                                                 <form action="{{ route('destana.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data destana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data destana ini?')" class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-red-500 dark:text-white-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                         Delete
                                                     </button>
                                                 </form>
@@ -187,6 +220,7 @@
             </div>
         </div>
 
+
         <!-- Pagination -->
         {{-- Jika Anda menambahkan fitur paginate() di Controller, buka komentar kode di bawah --}}
         {{-- @if ($destana->hasPages())
@@ -196,4 +230,5 @@
         @endif --}}
 
     </div>
+    
 @endsection
