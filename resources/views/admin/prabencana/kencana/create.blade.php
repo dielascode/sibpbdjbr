@@ -1,17 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-2xl mx-auto bg-white shadow-md rounded-lg p-8">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">Tambah Data Kencana</h2>
-        
-        <form action="{{ route('kencana.store') }}" method="POST">
-            @csrf
-            
-            <!-- Subdistrict Select -->
-            <div class="mb-5">
-                <label for="subdistrict_id" class="block text-sm font-medium text-gray-700 mb-2">Kecamatan <span class="text-red-500">*</span></label>
-                <select name="subdistrict_id" id="subdistrict_id" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('subdistrict_id') border-red-500 @enderror" required>
+<x-common.page-breadcrumb pageTitle="Tambah Kencana" />
+
+<x-common.component-card title="Tambah Data Kencana (Kecamatan Tangguh Bencana)">
+    <form action="{{ route('kencana.store') }}" method="POST">
+        @csrf
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+            {{-- Subdistrict ID (Kecamatan) --}}
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Kecamatan <span class="text-red-500">*</span>
+                </label>
+                <select name="subdistrict_id" required
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                     <option value="">-- Pilih Kecamatan --</option>
                     @foreach($subdistricts as $subdistrict)
                         <option value="{{ $subdistrict->id }}" {{ old('subdistrict_id') == $subdistrict->id ? 'selected' : '' }}>
@@ -19,47 +23,71 @@
                         </option>
                     @endforeach
                 </select>
-                @error('subdistrict_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                @error('subdistrict_id')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- Activity Name -->
-            <div class="mb-5">
-                <label for="activity_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Aktivitas <span class="text-red-500">*</span></label>
-                <input type="text" name="activity_name" id="activity_name" value="{{ old('activity_name') }}" maxlength="100" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('activity_name') border-red-500 @enderror" placeholder="Contoh: Simulasi Evakuasi Banjir" required>
-                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 100 Karakter).</p>
-                @error('activity_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            {{-- Activity Name --}}
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Nama Aktivitas <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="activity_name" value="{{ old('activity_name') }}" required 
+                    maxlength="100" 
+                    placeholder="Contoh: Simulasi Evakuasi Banjir"
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
+                <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-500">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 100 Karakter).</p>
+                @error('activity_name')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- Description -->
-            <div class="mb-5">
-                <label for="desc" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
-                <textarea name="desc" id="desc" rows="4" maxlength="255" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('desc') border-red-500 @enderror" placeholder="Jelaskan detail aktivitas...">{{ old('desc') }}</textarea>
-                <p class="text-gray-500 text-xs mt-1">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 255 Karakter).</p>
-                @error('desc') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <!-- Status Select -->
-            <div class="mb-6">
-                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
-                <select name="status" id="status" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3 border @error('status') border-red-500 @enderror" required>
+            {{-- Status --}}
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Status <span class="text-red-500">*</span>
+                </label>
+                <select name="status" required
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                     <option value="">-- Pilih Status --</option>
                     <option value="Perencanaan" {{ old('status') == 'Perencanaan' ? 'selected' : '' }}>Perencanaan</option>
                     <option value="Sedang Berjalan" {{ old('status') == 'Sedang Berjalan' ? 'selected' : '' }}>Sedang Berjalan</option>
                     <option value="Selesai" {{ old('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                 </select>
-                @error('status') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                @error('status')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- Buttons -->
-            <div class="flex items-center gap-4">
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded shadow">
-                    Simpan Data
-                </button>
-                <a href="{{ route('kencana.index') }}" class="text-gray-600 hover:text-gray-900 font-medium">
-                    Batal
-                </a>
+            {{-- Description (Dibuat memanjang penuh memenuhi grid) --}}
+            <div class="col-span-1 md:col-span-2">
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Deskripsi (Opsional)
+                </label>
+                <textarea name="desc" rows="4" maxlength="255" 
+                    placeholder="Jelaskan detail aktivitas..."
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">{{ old('desc') }}</textarea>
+                <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-500">Hanya huruf, angka, spasi, titik, koma, dan strip (Maksimal 255 Karakter).</p>
+                @error('desc')
+                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
-        </form>
-    </div>
-</div>
+
+        </div>
+
+        {{-- Buttons --}}
+        <div class="flex justify-end gap-3 mt-6">
+            <a href="{{ route('kencana.index') }}"
+                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03] transition">
+                Batal
+            </a>
+
+            <button type="submit"
+                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition">
+                Simpan
+            </button>
+        </div>
+    </form>
+</x-common.component-card>
 @endsection
