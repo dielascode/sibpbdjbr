@@ -48,7 +48,7 @@
             <table class="w-full text-left text-sm text-gray-700">
                 <thead class="bg-white text-gray-500 border-b border-gray-100">
                     <tr>
-                        <th scope="col" class="px-6 py-4 font-medium">#</th>
+                        <th scope="col" class="px-6 py-4 font-medium">Nomor</th>
                         <th scope="col" class="px-6 py-4 font-medium">Kecamatan</th>
                         <th scope="col" class="px-6 py-4 font-medium">Nama Aktivitas</th>
                         <th scope="col" class="px-6 py-4 font-medium">Status</th>
