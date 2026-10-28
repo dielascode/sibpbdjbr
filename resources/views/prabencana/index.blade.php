@@ -4,10 +4,10 @@
 <!-- BUNGKUS UTAMA -->
 <div class="p-4 md:p-6 2xl:p-10 bg-gray-50 dark:bg-gray-900 min-h-screen">
     
-    <!-- HEADER HERO SECTION (Warna & Hiasan Lingkaran Disamakan Persis Dengan Referensi) -->
+    <!-- HEADER HERO SECTION -->
     <div class="rounded-2xl p-5 md:p-6 mb-6 relative overflow-hidden shadow-lg" style="background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 35%, #4f46e5 75%, #6366f1 100%);">
         
-        <!-- Hiasan Lingkaran Transparan di Kanan (Persis seperti gambar referensi) -->
+        <!-- Hiasan Lingkaran Transparan di Kanan -->
         <div class="absolute right-[-40px] top-[-60px] w-72 h-72 rounded-full bg-white/10 pointer-events-none"></div>
         <div class="absolute right-[80px] bottom-[-100px] w-96 h-96 rounded-full bg-white/10 pointer-events-none"></div>
 
@@ -31,20 +31,14 @@
             Pantau kesiapsiagaan bencana BPBD Kabupaten Jember mulai dari daerah tangguh bencana yang adaptif, terstandarisasi, dan terpadu. Berprinsip Tanggap, Tangkas, Tangguh.
         </p>
 
-        <!-- Filter Buttons -->
-        <div class="relative z-10 flex flex-wrap gap-2.5">
-            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">DESTANA (Desa)</button>
-            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">PESTANA (Pesantren)</button>
-            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">KENCANA (Kecamatan)</button>
-            <button class="px-4 py-2 text-white rounded-lg font-medium text-xs md:text-sm border border-white/20 bg-black/10 transition hover:bg-white/20 backdrop-blur-sm">SPAB (Sekolah)</button>
-        </div>
+
     </div>
 
-    <!-- 4 PILAR CARDS -->
+    <!-- 4 PILAR CARDS (Sekarang bisa di-klik dengan animasi hover) -->
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 2xl:gap-6 mb-6">
         
         <!-- CARD 1: DESTANA -->
-        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+        <a href="{{ route('destana.index') }}" class="block rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-[#c25828]/30">
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Destana</h4>
@@ -59,10 +53,10 @@
                     <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Desa / Kelurahan</span>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- CARD 2: PESTANA -->
-        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+        <a href="{{ route('pestana.index') }}" class="block rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-[#d4a017]/30">
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Pestana</h4>
@@ -77,10 +71,10 @@
                     <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Pondok Pesantren</span>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- CARD 3: SPAB -->
-        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+        <a href="{{ route('spab.index') }}" class="block rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-[#64748b]/30">
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">SPAB</h4>
@@ -95,10 +89,10 @@
                     <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Sekolah / Madrasah</span>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- CARD 4: KENCANA -->
-        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
+        <a href="{{ route('kencana.index') }}" class="block rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-[#475569]/30">
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <h4 class="text-lg font-bold text-gray-900 dark:text-white">Kencana</h4>
@@ -113,7 +107,7 @@
                     <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1 block">Kecamatan Aktif</span>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- SECTION BAWAH -->
@@ -125,7 +119,6 @@
                 <div class="mb-6 flex justify-between items-center">
                     <div>
                         <h4 class="text-lg font-bold text-gray-900 dark:text-white">Data Prabencana Terbaru</h4>
-                        <span class="text-sm text-gray-500 dark:text-gray-400">Lima entri data terakhir yang diverifikasi</span>
                     </div>
                     <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
                         <svg class="fill-current w-4 h-4 text-gray-600 dark:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM13 12H17V14H11V7H13V12Z"></path></svg>
@@ -149,13 +142,15 @@
     <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead>
+<table class="w-full text-left text-sm">
+            <thead>
                 <tr class="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                    <th class="py-3 px-2">#</th>
-                    <th class="py-3 px-2">Pilar</th>
+                    <th class="py-3 px-2">Nomor</th>
+                    <th class="py-3 px-2">Kategori Prabencana</th>
                     <th class="py-3 px-2">Nama</th>
                     <th class="py-3 px-2">Lokasi</th>
                     <th class="py-3 px-2">Kontak</th>
-                    <th class="py-3 px-2">Status</th>
+                    <th class="py-3 px-2">Status</th> 
                     <th class="py-3 px-2">Tanggal Dibuat</th>
                 </tr>
             </thead>
@@ -165,7 +160,7 @@
                         <td class="py-3 px-2 text-gray-600 dark:text-gray-300">{{ $i + 1 }}</td>
                         <td class="py-3 px-2">
                             <a href="{{ $row->url }}"
-                               class="rounded-full px-3 py-1 text-xs font-semibold {{ $badge[$row->warna] }}">
+                            class="rounded-full px-3 py-1 text-xs font-semibold {{ $badge[$row->warna] }}">
                                 {{ $row->pilar }}
                             </a>
                         </td>
@@ -175,13 +170,20 @@
                                 <div class="text-xs text-gray-500 dark:text-gray-400">{{ $row->keterangan }}</div>
                             @endif
                         </td>
-                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->lokasi }}</td>
-                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->kontak }}</td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->lokasi ?? '-' }}</td>
+                        <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->kontak ?? '-' }}</td>
+                        
+                        <!-- Kondisi: Jika Destana tampilkan "-", selain itu tampilkan Status -->
                         <td class="py-3 px-2">
-                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
-                                {{ $row->status }}
-                            </span>
+                            @if (strtolower($row->pilar) === 'destana' || empty($row->status))
+                                <span class="text-gray-400 font-medium">-</span>
+                            @else
+                                <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                                    {{ $row->status }}
+                                </span>
+                            @endif
                         </td>
+                        
                         <td class="py-3 px-2 text-gray-700 dark:text-gray-300">{{ $row->tanggal->format('d-m-Y H:i') }}</td>
                     </tr>
                 @endforeach
@@ -196,7 +198,7 @@
         <div class="col-span-12 xl:col-span-4">
             <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition-colors duration-200">
                 <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Informasi Kesiapsiagaan</h4>
-                <span class="text-sm text-gray-500 dark:text-gray-400 block mb-6">Ringkasan detail data pilar</span>
+                <span class="text-sm text-gray-500 dark:text-gray-400 block mb-6">Ringkasan detail data Prabencana</span>
 
                 <div class="flex flex-col gap-6">
                     <!-- Item 1 -->

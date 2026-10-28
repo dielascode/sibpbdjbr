@@ -8,12 +8,47 @@ use App\Models\User;
 use App\Models\Village;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DestanaControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_create_form_saves_destana_without_a_status(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'role' => 'admin_praben',
+        ]));
+
+        $subDistrict = SubDistrict::create([
+            'name' => 'Kecamatan Uji',
+        ]);
+        $village = Village::create([
+            'subdistrict_id' => $subDistrict->id,
+            'name' => 'Desa Uji',
+        ]);
+
+        $this->get(route('destana.create'))
+            ->assertDontSee('name="status"', false);
+
+        $this->assertFalse(Schema::hasColumn('destanas', 'status'));
+
+        $response = $this->post(route('destana.store'), [
+            'village_id' => $village->id,
+            'leader_name' => 'Ketua Desa Uji, S.PD',
+            'phone_number' => '081234567890',
+        ]);
+
+        $response->assertRedirect(route('destana.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('destanas', [
+            'village_id' => $village->id,
+            'leader_name' => 'KETUA DESA UJI, S.PD',
+            'phone_number' => '081234567890',
+        ]);
+    }
 
     public function test_uploaded_sk_is_saved_and_shown_in_the_destana_list(): void
     {
@@ -38,7 +73,6 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
             'file_sk' => UploadedFile::fake()->create('sk-destana.pdf', 10, 'application/pdf'),
         ]);
 
@@ -76,7 +110,6 @@ class DestanaControllerTest extends TestCase
                 'village_id' => $village->id,
                 'leader_name' => 'KETUA UJI',
                 'phone_number' => '081234567890',
-                'status' => 'Tanggap',
                 'file_sk' => UploadedFile::fake()->create('sk-destana.pdf', 2049, 'application/pdf'),
             ])
             ->assertRedirect(route('destana.create'))
@@ -100,7 +133,6 @@ class DestanaControllerTest extends TestCase
                 'village_id' => 1,
                 'leader_name' => 'KETUA UJI',
                 'phone_number' => '081234567890',
-                'status' => 'Tanggap',
             ], [], [], [
                 'CONTENT_LENGTH' => (string) (20 * 1024 * 1024),
             ])
@@ -129,12 +161,12 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
             'file_sk' => 'destana/sk/sk-lama.pdf',
         ]);
 
         $this->get(route('destana.edit', $destana))
             ->assertSee('enctype="multipart/form-data"', false)
+            ->assertDontSee('name="status"', false)
             ->assertSee('Ganti SK Prabencana (PDF, maksimal 2MB)')
             ->assertSee('Kosongkan jika tidak ingin mengganti SK saat ini.')
             ->assertSee('href="'.asset('storage/'.$destana->file_sk).'"', false);
@@ -143,7 +175,6 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
             'file_sk' => UploadedFile::fake()->create('sk-baru.pdf', 10, 'application/pdf'),
         ]);
 
@@ -178,7 +209,6 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
             'file_sk' => 'destana/sk/sk-lama.pdf',
         ]);
 
@@ -186,7 +216,6 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
         ]);
 
         $response->assertRedirect(route('destana.index'));
@@ -215,7 +244,6 @@ class DestanaControllerTest extends TestCase
             'village_id' => $village->id,
             'leader_name' => 'KETUA UJI',
             'phone_number' => '081234567890',
-            'status' => 'Tanggap',
         ]);
 
         $response = $this->from(route('destana.edit', $destana))

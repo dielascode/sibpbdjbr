@@ -17,7 +17,6 @@ class Destana extends Model
         'village_id',
         'leader_name',
         'phone_number',
-        'status',
         'file_sk',
     ];
 
