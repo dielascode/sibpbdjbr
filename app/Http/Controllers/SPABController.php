@@ -99,39 +99,28 @@ class SPABController extends Controller
                 'date',
                 'after_or_equal:today',
             ],
-            'peserta_spab' => [
+            // Jumlah siswa
+            'jumlah_siswa' => [
                 'required',
-                'string',
-                'min:3',
-                'max:500',
-                function ($attribute, $value, $fail) {
-                    $daftarPeserta = [
-                        'siswa',
-                        'peserta didik',
-                        'guru',
-                        'kepala sekolah',
-                        'tenaga kependidikan',
-                        'komite sekolah',
-                        'orang tua',
-                        'wali murid'
-                    ];
+                'integer',
+                'min:0',
+                'max:10000',
+            ],
 
-                    $peserta = array_map(
-                        fn ($item) => mb_strtolower(trim($item)),
-                        explode(',', $value)
-                    );
+            // Jumlah guru
+            'jumlah_guru' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:1000',
+            ],
 
-                    if (in_array('', $peserta, true)) {
-                        $fail('Daftar peserta tidak boleh memiliki bagian yang kosong.');
-                        return;
-                    }
-
-                    if (count(array_diff($peserta, $daftarPeserta)) > 0) {
-                        $fail(
-                            'Peserta tidak valid. Gunakan kelompok peserta SPAB yang tersedia, seperti Siswa, Guru, atau Kepala Sekolah.'
-                        );
-                    }
-                },
+            // Jumlah tenaga kependidikan
+            'jumlah_tenaga_kependidikan' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:1000',
             ],
             'dokumen_spab' => [
                 'nullable',
@@ -178,10 +167,42 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
-            'peserta_spab.required' => 'Peserta SPAB wajib diisi.',
-            'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
-            'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
-            'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
+            'jumlah_siswa.required' =>
+                'Jumlah siswa wajib diisi.',
+
+            'jumlah_siswa.integer' =>
+                'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_siswa.min' =>
+                'Jumlah siswa tidak boleh kurang dari 0.',
+
+            'jumlah_siswa.max' =>
+                'Jumlah siswa tidak boleh melebihi 10000 orang.',
+
+
+            'jumlah_guru.required' =>
+                'Jumlah guru wajib diisi.',
+
+            'jumlah_guru.integer' =>
+                'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_guru.min' =>
+                'Jumlah guru tidak boleh kurang dari 0.',
+
+            'jumlah_guru.max' =>
+                'Jumlah guru tidak boleh melebihi 1000 orang.',
+
+            'jumlah_tenaga_kependidikan.required' =>
+                'Jumlah tenaga kependidikan wajib diisi.',
+
+            'jumlah_tenaga_kependidikan.integer' =>
+                'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_tenaga_kependidikan.min' =>
+                'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
+
+            'jumlah_tenaga_kependidikan.max' =>
+                'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
 
             'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
             'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',
@@ -321,37 +342,28 @@ class SPABController extends Controller
                 'after_or_equal:today',
             ],
             
-            'peserta_spab' => [
+                        // Jumlah siswa
+            'jumlah_siswa' => [
                 'required',
-                'string',
-                'max:500',
-                function ($attribute, $value, $fail) {
-                    $daftarPeserta = [
-                        'siswa',
-                        'peserta didik',
-                        'guru',
-                        'kepala sekolah',
-                        'tenaga kependidikan',
-                        'komite sekolah',
-                        'orang tua',
-                        'wali murid',
-                    ];
+                'integer',
+                'min:0',
+                'max:10000',
+            ],
 
-                    $peserta = array_map(
-                        fn ($item) => mb_strtolower(trim($item)),
-                        explode(',', $value)
-                    );
+            // Jumlah guru
+            'jumlah_guru' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:1000',
+            ],
 
-                    if (
-                        count($peserta) === 0 ||
-                        in_array('', $peserta, true) ||
-                        count(array_diff($peserta, $daftarPeserta)) > 0
-                    ) {
-                        $fail(
-                            'Peserta tidak valid. Gunakan kelompok peserta SPAB yang sesuai dan pisahkan dengan koma.'
-                        );
-                    }
-                },
+            // Jumlah tenaga kependidikan
+            'jumlah_tenaga_kependidikan' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:1000',
             ],
             'dokumen_spab' => [
                 'nullable',
@@ -396,10 +408,42 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
-            'peserta_spab.required' => 'Peserta SPAB wajib diisi.',
-            'peserta_spab.min' => 'Peserta SPAB minimal 3 karakter.',
-            'peserta_spab.max' => 'Peserta SPAB maksimal 500 karakter.',
-            'peserta_spab.string' => 'Peserta SPAB harus berupa teks.',
+            'jumlah_siswa.required' =>
+                'Jumlah siswa wajib diisi.',
+
+            'jumlah_siswa.integer' =>
+                'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_siswa.min' =>
+                'Jumlah siswa tidak boleh kurang dari 0.',
+
+            'jumlah_siswa.max' =>
+                'Jumlah siswa tidak boleh melebihi 10000 orang.',
+
+
+            'jumlah_guru.required' =>
+                'Jumlah guru wajib diisi.',
+
+            'jumlah_guru.integer' =>
+                'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_guru.min' =>
+                'Jumlah guru tidak boleh kurang dari 0.',
+
+            'jumlah_guru.max' =>
+                'Jumlah guru tidak boleh melebihi 1000 orang.',
+
+            'jumlah_tenaga_kependidikan.required' =>
+                'Jumlah tenaga kependidikan wajib diisi.',
+
+            'jumlah_tenaga_kependidikan.integer' =>
+                'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
+
+            'jumlah_tenaga_kependidikan.min' =>
+                'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
+
+            'jumlah_tenaga_kependidikan.max' =>
+                'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
 
             'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
             'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',

@@ -14,19 +14,16 @@
         </div>
     @endif
 
-    <form action="{{ route('spab.update', $spab->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+   <form id="spabForm"
+    action="{{ route('spab.update', $spab->id) }}"
+    method="POST"
+    enctype="multipart/form-data"
+    novalidate>
+
+    @csrf
+    @method('PUT')
     
     
-    <form id="spabForm"
-        action="{{ route('spab.store') }}"
-        method="POST"
-        enctype="multipart/form-data"
-        novalidate>
-        @csrf
-
-
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
             {{-- Nama SPAB --}}
@@ -244,62 +241,106 @@
             </div>
 
             
-            {{-- PESERTA SPAB --}}
-            <div>
-                <label for="peserta_spab"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Peserta SPAB
+            {{-- JUMLAH PESERTA SPAB --}}
+            <div class="md:col-span-2">
+
+                <label class="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Jumlah Peserta SPAB
                 </label>
 
-                <input
-                    type="text"
-                    name="peserta_spab"
-                    id="peserta_spab"
-                    value="{{ old('peserta_spab', $spab->peserta_spab ?? '') }}"
-                    minlength="3"
-                    maxlength="500"
-                    required
-                    placeholder="Contoh: Siswa, Guru, Kepala Sekolah"
-                    autocomplete="off"
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
 
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Masukkan kelompok peserta SPAB yang sesuai. Pisahkan dengan koma jika lebih dari satu.
+                    {{-- SISWA --}}
+                    <div>
+                        <label for="jumlah_siswa"
+                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                            Siswa
+                        </label>
+
+                        <input
+                            type="number"
+                            name="jumlah_siswa"
+                            id="jumlah_siswa"
+                            value="{{ old('jumlah_siswa', $spab->jumlah_siswa ?? 0) }}"
+                            min="0"
+                            max="10000"
+                            step="1"
+                            inputmode="numeric"
+                            required
+                            placeholder="Jumlah siswa"
+                            class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                        >
+
+                        <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                        @error('jumlah_siswa')
+                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- GURU --}}
+                    <div>
+                        <label for="jumlah_guru"
+                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                            Guru
+                        </label>
+
+                        <input
+                            type="number"
+                            name="jumlah_guru"
+                            id="jumlah_guru"
+                            value="{{ old('jumlah_guru', $spab->jumlah_guru ?? 0) }}"
+                            min="0"
+                            max="1000"
+                            step="1"
+                            inputmode="numeric"
+                            required
+                            placeholder="Jumlah guru"
+                            class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                        >
+
+                        <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                        @error('jumlah_guru')
+                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- TENAGA KEPENDIDIKAN --}}
+                    <div>
+                        <label for="jumlah_tenaga_kependidikan"
+                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                            Tenaga Kependidikan
+                        </label>
+
+                        <input
+                            type="number"
+                            name="jumlah_tenaga_kependidikan"
+                            id="jumlah_tenaga_kependidikan"
+                            value="{{ old('jumlah_tenaga_kependidikan', $spab->jumlah_tenaga_kependidikan ?? 0) }}"
+                            min="0"
+                            max="1000"
+                            step="1"
+                            inputmode="numeric"
+                            required
+                            placeholder="Jumlah tenaga kependidikan"
+                            class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                        >
+
+                        <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                        @error('jumlah_tenaga_kependidikan')
+                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </div>
+
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    Isi jumlah peserta sesuai kategori. Gunakan 0 jika tidak ada peserta.
+                    Jumlah harus berupa bilangan bulat dari 0 sampai 10000 orang untuk siswa, dan dari 0 sampai 1000 orang untuk guru dan tenaga kependidikan.
                 </p>
 
-                <p id="pesertaSpabError" class="mt-1 text-sm text-red-500 hidden"></p>
-
-                @error('peserta_spab')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
-
-
-            {{-- Alamat --}}
-            <div class="md:col-span-2">
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Alamat Lengkap
-                </label>
-
-                <input
-                    type="text"
-                    name="address"
-                    value="{{ old('address', $spab->address) }}"
-                    required
-                    minlength="10"
-                    maxlength="500"
-                    pattern="[A-Za-zÀ-ÿ0-9\s.,'()&/-]+"
-                    title="Alamat minimal 10 karakter dan hanya boleh menggunakan karakter yang diperbolehkan."
-                    placeholder="Masukkan alamat lengkap sekolah"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                >
-
-                @error('address')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
             </div>
 
 
@@ -475,115 +516,94 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
     
-    const pesertaSpab = document.getElementById('peserta_spab');
-    const pesertaSpabError = document.getElementById('pesertaSpabError');
-
-    const daftarPesertaSpab = [
-        'siswa',
-        'peserta didik',
-        'guru',
-        'kepala sekolah',
-        'tenaga kependidikan',
-        'komite sekolah',
-        'orang tua',
-        'wali murid'
-    ];
-
-    function validasiPesertaSpab(value) {
-        if (!value.trim()) {
-            return 'Peserta SPAB wajib diisi.';
-        }
-
-        const peserta = value.split(',').map(item =>
-            item.trim().toLocaleLowerCase('id-ID')
-        );
-
-        if (peserta.some(item => item === '')) {
-            return 'Jangan biarkan kelompok peserta kosong di antara tanda koma.';
-        }
-
-        if (/(.)\1{2,}/u.test(value)) {
-            return 'Input tidak boleh berisi karakter yang sama berulang kali.';
-        }
-
-        const pesertaTidakValid = peserta.filter(
-            item => !daftarPesertaSpab.includes(item)
-        );
-
-        if (pesertaTidakValid.length > 0) {
-            return 'Peserta tidak dikenali. Gunakan kelompok peserta SPAB yang tersedia, seperti Siswa, Guru, atau Kepala Sekolah.';
-        }
-
-        return '';
-    }
-
-    function cekPesertaSpab() {
-        const pesan = validasiPesertaSpab(pesertaSpab.value);
-
-        pesertaSpabError.textContent = pesan;
-        pesertaSpabError.classList.toggle('hidden', !pesan);
-        pesertaSpab.classList.toggle('border-red-500', !!pesan);
-
-        return !pesan;
-    }
-
-    pesertaSpab.addEventListener('input', cekPesertaSpab);
-
 });
 </script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('peserta_spab');
-    const error = document.getElementById('pesertaSpabError');
+
+    const inputs = document.querySelectorAll('.jumlah-peserta');
     const form = document.getElementById('spabForm');
 
-    if (!input || !error || !form) return;
+    if (!form || inputs.length === 0) {
+        return;
+    }
 
-    const daftar = [
-        'siswa', 'peserta didik', 'guru', 'kepala sekolah',
-        'tenaga kependidikan', 'komite sekolah',
-        'orang tua/wali murid', 'orang tua', 'wali murid',
-        'bpbd', 'relawan', 'masyarakat sekitar',
-        'puskesmas', 'pmi'
-    ];
+    function validasiJumlah(input) {
 
-    function periksa() {
+        const error = input.parentElement.querySelector(
+            '.jumlah-peserta-error'
+        );
+
         const nilai = input.value.trim();
         let pesan = '';
 
-        if (!nilai) {
-            pesan = 'Peserta SPAB wajib diisi.';
+        if (nilai === '') {
+            pesan = 'Jumlah peserta wajib diisi.';
+        } else if (!/^\d+$/.test(nilai)) {
+            pesan = 'Masukkan bilangan bulat tanpa huruf atau desimal.';
         } else {
-            const daftarIsi = nilai.split(',').map(x =>
-                x.trim().toLocaleLowerCase('id-ID')
-            );
+            const jumlah = Number(nilai);
 
-            if (daftarIsi.some(x => x === '')) {
-                pesan = 'Periksa kembali pemisah koma pada daftar peserta.';
-            } else if (/(.)\1{2,}/u.test(nilai)) {
-                pesan = 'Input tidak boleh berisi karakter berulang seperti aaa atau !!!.';
-            } else if (daftarIsi.some(x => !daftar.includes(x))) {
-                pesan = 'Kelompok peserta tidak dikenali. Contoh: Siswa, Guru, Kepala Sekolah.';
+            if (!Number.isSafeInteger(jumlah)) {
+                pesan = 'Jumlah peserta tidak valid.';
+            } else if (jumlah < 0) {
+                pesan = 'Jumlah peserta tidak boleh negatif.';
+            } else if (jumlah > 100000) {
+                pesan = 'Jumlah peserta maksimal 100.000 orang.';
             }
         }
 
         error.textContent = pesan;
         error.classList.toggle('hidden', !pesan);
+
         input.classList.toggle('border-red-500', !!pesan);
 
         return pesan === '';
     }
 
-    input.addEventListener('input', periksa);
+    inputs.forEach(function (input) {
+
+        input.addEventListener('input', function () {
+            validasiJumlah(input);
+        });
+
+        input.addEventListener('blur', function () {
+            validasiJumlah(input);
+        });
+
+    });
 
     form.addEventListener('submit', function (event) {
-        if (!periksa()) {
+
+        let semuaValid = true;
+        let inputPertamaError = null;
+
+        inputs.forEach(function (input) {
+
+            if (!validasiJumlah(input)) {
+                semuaValid = false;
+
+                if (!inputPertamaError) {
+                    inputPertamaError = input;
+                }
+            }
+
+        });
+
+        if (!semuaValid) {
             event.preventDefault();
-            input.focus();
-            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            inputPertamaError.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+            inputPertamaError.focus();
         }
+
     });
+
 });
 </script>
 
