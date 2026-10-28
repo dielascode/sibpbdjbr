@@ -80,7 +80,6 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Desa</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kepala Desa / Ketua</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nomor Telepon</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">SK</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Dibuat</th>
                             <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
@@ -127,33 +126,8 @@
                                         {{ $item->phone_number }}
                                     </div>
                                 </td>
+{{-- Status Sudah Dihapus --}}
 
-<!-- Status Badge -->
-<td class="whitespace-nowrap px-4 py-4">
-    <div class="text-sm">
-        @if(strtolower($item->status) == 'tangguh')
-            <span class="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-400">
-                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-green-600 dark:bg-green-400"></span>
-                Tangguh
-            </span>
-        @elseif(strtolower($item->status) == 'tangkas')
-            <span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-400">
-                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
-                Tangkas
-            </span>
-        @elseif(strtolower($item->status) == 'tanggap')
-            <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
-                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400"></span>
-                Tanggap
-            </span>
-        @else
-            <span class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:border-gray-500/20 dark:bg-gray-500/10 dark:text-gray-400">
-                <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-gray-500 dark:bg-gray-400"></span>
-                {{ $item->status ?? 'Belum Ditentukan' }}
-            </span>
-        @endif
-    </div>
-</td>
 <!-- SK -->
 <td class="whitespace-nowrap px-4 py-4">
     @if ($item->file_sk)
