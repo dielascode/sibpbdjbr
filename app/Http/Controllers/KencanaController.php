@@ -12,7 +12,7 @@ class KencanaController extends Controller
     {
         // Menggunakan Eager Loading untuk memanggil data relasi kecamatan (subdistrict)
         // Pastikan di model Kencana sudah ada public function subdistrict()
-        $kencanas = Kencana::with(['subdistrict'])->get();
+        $kencanas = Kencana::with('subdistrict')->latest()->paginate(10);
 
         return view('admin.prabencana.kencana.index', compact('kencanas'));
     }

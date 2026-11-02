@@ -23,7 +23,10 @@ class Spab extends Model
         'desc',
         'youtube_url',
         'tanggal_pelaksanaan',
-        'peserta_spab',
+        // Jumlah peserta SPAB
+        'jumlah_siswa',
+        'jumlah_guru',
+        'jumlah_tenaga_kependidikan',
         'dokumen_spab',
     ];
 

@@ -46,33 +46,28 @@ class DestanaController extends Controller
      */
     public function store(Request $request)
     {
-        // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
         $request->merge([
-            'leader_name' => strtoupper($request->leader_name),
+            'leader_name' => strtoupper((string) $request->input('leader_name', '')),
         ]);
 
         $validated = $request->validate([
             'village_id' => 'required|exists:villages,id',
-            // Update: min:1 dan max:15
-            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name',
+            'leader_name' => ['required', 'string', "regex:/^[A-Z\\s.,']+$/", 'min:1', 'max:50', 'unique:destanas,leader_name'],
             'phone_number' => 'required|digits_between:10,13',
-            'status' => 'required|in:Tanggap,Tangkas,Tangguh',
             'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
             'village_id.exists' => 'Desa yang dipilih tidak valid.',
 
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
-            'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
+            'leader_name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, koma, dan tanda kutip.',
             'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
-            'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
+            'leader_name.max' => 'Nama maksimal terdiri dari 50 karakter.',
             'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
 
             'phone_number.required' => 'Nomor telepon wajib diisi.',
             'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
 
-            'status.required' => 'Status wajib dipilih.',
-            'status.in' => 'Pilihan status tidak valid.',
             'file_sk.mimes' => 'File SK harus berupa PDF.',
             'file_sk.max' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
             'file_sk.uploaded' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
@@ -113,16 +108,14 @@ class DestanaController extends Controller
     {
         $destana = Destana::findOrFail($id);
 
-        // Ubah input leader_name menjadi UPPERCASE sebelum di validasi
         $request->merge([
-            'leader_name' => strtoupper($request->leader_name),
+            'leader_name' => strtoupper((string) $request->input('leader_name', '')),
         ]);
 
         $validated = $request->validate([
             'village_id' => 'required|exists:villages,id',
-            'leader_name' => 'required|string|regex:/^[A-Z\s]+$/|min:1|max:15|unique:destanas,leader_name,'.$id,
+            'leader_name' => ['required', 'string', "regex:/^[A-Z\\s.,']+$/", 'min:1', 'max:50', 'unique:destanas,leader_name,'.$id],
             'phone_number' => 'required|digits_between:10,13',
-            'status' => 'required|in:Tanggap,Tangkas,Tangguh',
             'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ], [
             'village_id.required' => 'Desa wajib dipilih.',
@@ -131,15 +124,14 @@ class DestanaController extends Controller
             'file_sk.uploaded' => 'Ukuran file SK tidak boleh lebih dari 2MB.',
 
             'leader_name.required' => 'Nama Kepala Desa / Ketua wajib diisi.',
-            'leader_name.regex' => 'Nama hanya boleh berisi huruf dan spasi (tanpa simbol/angka).',
+            'leader_name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, koma, dan tanda kutip.',
             'leader_name.min' => 'Nama minimal terdiri dari 1 karakter.',
-            'leader_name.max' => 'Nama maksimal terdiri dari 15 karakter.',
+            'leader_name.max' => 'Nama maksimal terdiri dari 50 karakter.',
             'leader_name.unique' => 'Nama tersebut sudah terdaftar di sistem.',
 
             'phone_number.required' => 'Nomor telepon wajib diisi.',
             'phone_number.digits_between' => 'Nomor telepon harus berupa angka murni dengan panjang 10 hingga 13 digit.',
 
-            'status.required' => 'Status wajib dipilih.',
         ]);
 
         $oldFilePath = $destana->file_sk;

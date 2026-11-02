@@ -90,13 +90,15 @@
 
                     <thead>
                         <tr class="border-gray-200 border-y dark:border-gray-700">
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">#</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nomor</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama Sekolah / SPAB</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Jenjang</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Instansi</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kecamatan / Desa</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Status</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Peserta</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Jumlah Siswa</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Jumlah Guru</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Jumlah Tenaga Kependidikan</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Video YouTube</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Dokumen SPAB</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Pelaksanaan</th>
@@ -155,11 +157,28 @@
                                     </div>
                                 </td>
 
-                                {{-- Peserta SPAB --}}
+                                {{-- JUMLAH SISWA --}}
                                 <td class="px-4 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->peserta_spab ?: '-' }}
-                                    </div>
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ number_format($item->jumlah_siswa ?? 0, 0, ',', '.') }}
+                                        orang
+                                    </span>
+                                </td>
+
+                                {{-- JUMLAH GURU --}}
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ number_format($item->jumlah_guru ?? 0, 0, ',', '.') }}
+                                        orang
+                                    </span>
+                                </td>
+
+                                {{-- JUMLAH TENAGA KEPENDIDIKAN --}}
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ number_format($item->jumlah_tenaga_kependidikan ?? 0, 0, ',', '.') }}
+                                        orang
+                                    </span>
                                 </td>
                                 
                                 {{-- Video YouTube --}}

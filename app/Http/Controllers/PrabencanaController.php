@@ -24,7 +24,7 @@ class PrabencanaController extends Controller
             'keterangan' => 'Ketua: ' . ($d->head_name ?? '-'),
             'lokasi'     => 'Desa/Kelurahan',
             'kontak'     => $d->phone ?? '-',
-            'status'     => $d->status ?? '-',
+            'status'     => '-',
             'tanggal'    => $d->created_at,
             'url'        => route('destana.index'),
         ]);
