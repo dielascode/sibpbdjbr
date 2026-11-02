@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage as FileStorage;
 
 class ReceiptHistoryController extends Controller
 {
@@ -77,6 +78,13 @@ class ReceiptHistoryController extends Controller
                 'nullable',
                 'string',
             ],
+            'photo'    => [
+                'nullable', 'image', 
+                'mimes:jpg,jpeg,png', 'max:4096'],
+
+            'document' => [
+                'nullable', 'file', 
+                'mimes:pdf,doc,docx', 'max:10240'],
         ], [
             'date.required' => 'Tanggal penerimaan wajib diisi.',
             'date.date' => 'Format tanggal tidak valid.',
@@ -90,6 +98,13 @@ class ReceiptHistoryController extends Controller
 
             'desc.string' => 'Keterangan harus berupa teks.',
         ]);
+
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')->store('receipts/photos', 'public');
+        }
+        if ($request->hasFile('document')) {
+            $validated['document'] = $request->file('document')->store('receipts/documents', 'public');
+        }
 
         do {
             $number = random_int(0, 999999);
@@ -108,6 +123,7 @@ class ReceiptHistoryController extends Controller
 
         // User yang sedang login
         $validated['user_id'] = 2;
+        //$validated['user_id'] = auth()->id();
         // $validated['user_id'] = Auth::user();
 
         $receipt = ReceiptHistory::create($validated);
@@ -200,6 +216,18 @@ class ReceiptHistoryController extends Controller
             'desc.string' => 'Keterangan harus berupa teks.',
         ]);
 
+            foreach (['photo' => 'receipts/photos', 'document' => 'receipts/documents'] as $field => $dir) {
+        if ($request->hasFile($field)) {
+            if ($receipt->$field) {
+                FileStorage::disk('public')->delete($receipt->$field);
+            }
+            $validated[$field] = $request->file($field)->store($dir, 'public');
+        } elseif ($request->boolean("remove_$field") && $receipt->$field) {
+            FileStorage::disk('public')->delete($receipt->$field);
+            $validated[$field] = null;
+        }
+    }
+
         DB::transaction(function () use ($id, $validated): void {
             $receipt = ReceiptHistory::query()
                 ->whereKey($id)
@@ -251,6 +279,11 @@ class ReceiptHistoryController extends Controller
             }
 
             $batches->each(fn (BatchStock $batch) => $batch->delete());
+            foreach ([$receipt->photo, $receipt->document] as $path) {
+                if ($path) {
+                    FileStorage::disk('public')->delete($path);
+                }
+            }
             $receipt->delete();
 
             return redirect()

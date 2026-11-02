@@ -98,8 +98,7 @@ class ExpenseHistoryController extends Controller
         if ($request->hasFile('document')) {
             $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
         }
-
-
+        
         do {
             $number = 'EXP-' .
                 str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT) .

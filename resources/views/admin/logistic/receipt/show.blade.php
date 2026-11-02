@@ -107,6 +107,36 @@
 
         </div>
 
+        <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-lg font-semibold text-gray-800">Lampiran</h3>
+
+            <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                    <p class="mb-2 text-sm text-gray-500">Foto Bukti</p>
+                    @if ($receipt->photo)
+                        <a href="{{ asset('storage/' . $receipt->photo) }}" target="_blank">
+                            <img src="{{ asset('storage/' . $receipt->photo) }}" alt="Foto bukti"
+                                class="h-48 w-full rounded-lg border border-gray-200 object-cover md:w-auto">
+                        </a>
+                    @else
+                        <p class="text-sm text-gray-400">Tidak ada foto.</p>
+                    @endif
+                </div>
+
+                <div>
+                    <p class="mb-2 text-sm text-gray-500">Dokumen Pendukung</p>
+                    @if ($receipt->document)
+                        <a href="{{ asset('storage/' . $receipt->document) }}" target="_blank"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            {{ basename($receipt->document) }}
+                        </a>
+                    @else
+                        <p class="text-sm text-gray-400">Tidak ada dokumen.</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+
 
         {{-- Detail Barang --}}
         <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">

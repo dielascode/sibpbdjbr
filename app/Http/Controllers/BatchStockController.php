@@ -75,13 +75,8 @@ class BatchStockController extends Controller
         }
 
         $stocks = $query
-            ->orderByRaw('
-                CASE
-                    WHEN nearest_expiry IS NULL THEN 1
-                    ELSE 0
-                END
-            ')
-            ->orderBy('nearest_expiry', 'asc')
+            ->orderByRaw('MIN(date_exp) IS NULL ASC')
+            ->orderByRaw('MIN(date_exp) ASC')
             ->paginate(10)
             ->withQueryString();
         $storages = Storage::orderBy('name')->get();

@@ -31,7 +31,7 @@ return new class extends Migration
         $table->text('desc')->nullable();
 
         $table->string('photo')->nullable();
-
+        
         $table->string('document')->nullable();
 
         $table->timestamps();

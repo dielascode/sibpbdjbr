@@ -20,8 +20,7 @@
             </div>
         @endif
 
-        <form action="{{ route('receipts.store') }}" method="POST" class="space-y-5">
-
+        <form action="{{ route('receipts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -108,6 +107,26 @@
                 <textarea name="desc" rows="4"
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm">{{ old('desc') }}</textarea>
 
+            </div>
+
+            <div class="mb-5">
+                <label for="photo" class="mb-2 block text-sm font-medium text-gray-800 dark:text-white/90">
+                    Foto Bukti <span class="font-normal text-gray-400">(opsional)</span>
+                </label>
+                <input type="file" name="photo" id="photo" accept="image/png,image/jpeg"
+                    class="block w-full cursor-pointer overflow-hidden rounded-lg border border-gray-300 bg-white text-sm text-gray-600 file:mr-4 file:cursor-pointer file:border-0 file:bg-gray-100 file:px-4 file:py-3 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:file:bg-gray-800 dark:file:text-gray-200">
+                <p class="mt-1.5 text-xs text-gray-500">Format JPG/PNG, maksimal 4 MB</p>
+                @error('photo') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="mb-6">
+                <label for="document" class="mb-2 block text-sm font-medium text-gray-800 dark:text-white/90">
+                    Dokumen Pendukung <span class="font-normal text-gray-400">(opsional)</span>
+                </label>
+                <input type="file" name="document" id="document" accept=".pdf,.doc,.docx"
+                    class="(sama seperti input foto di atas)">
+                <p class="mt-1.5 text-xs text-gray-500">Format PDF/DOC/DOCX, maksimal 10 MB</p>
+                @error('document') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
             </div>
 
             <div class="flex justify-end gap-3">

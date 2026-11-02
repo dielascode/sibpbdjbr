@@ -121,6 +121,32 @@
 
             </div>
 
+            @if ($receipt->photo)
+                <div class="mb-3 flex items-start gap-4">
+                    <a href="{{ asset('storage/' . $receipt->photo) }}" target="_blank">
+                        <img src="{{ asset('storage/' . $receipt->photo) }}" alt="Foto saat ini"
+                            class="h-28 rounded-lg border border-gray-200 object-cover">
+                    </a>
+                    <label class="mt-1 flex cursor-pointer items-center gap-2 text-sm text-red-600">
+                        <input type="checkbox" name="remove_photo" value="1" class="h-4 w-4 rounded border-gray-300">
+                        Hapus foto ini
+                    </label>
+                </div>
+            @endif
+
+            @if ($receipt->document)
+                <div class="mb-3 flex flex-wrap items-center gap-4">
+                    <a href="{{ asset('storage/' . $receipt->document) }}" target="_blank"
+                    class="text-sm font-medium text-blue-600 hover:underline">
+                        {{ basename($receipt->document) }}
+                    </a>
+                    <label class="flex cursor-pointer items-center gap-2 text-sm text-red-600">
+                        <input type="checkbox" name="remove_document" value="1" class="h-4 w-4 rounded border-gray-300">
+                        Hapus dokumen ini
+                    </label>
+                </div>
+            @endif
+
             <div class="flex justify-end gap-3">
 
                 <a href="{{ route('receipts.show', $receipt->id) }}"

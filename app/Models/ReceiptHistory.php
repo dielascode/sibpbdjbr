@@ -18,6 +18,8 @@ class ReceiptHistory extends Model
         'storage_id',
         'user_id',
         'desc',
+        'photo', 
+        'document',
     ];
 
     protected $casts = [
