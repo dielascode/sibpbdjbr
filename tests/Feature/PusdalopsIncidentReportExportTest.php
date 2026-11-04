@@ -1,0 +1,193 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\IncidentReport;
+use App\Models\IncidentStatus;
+use App\Models\SubDistrict;
+use App\Models\TypeOfEvent;
+use App\Models\TypeOfIncident;
+use App\Models\TypeOfSpots;
+use App\Models\User;
+use App\Models\Village;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as DomPdfRenderer;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Response;
+use Mockery;
+use Tests\TestCase;
+
+class PusdalopsIncidentReportExportTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_is_redirected_from_the_pusdalops_export_page(): void
+    {
+        $this->get(route('pusdalops.incident_reports.export.index'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_pusdalop_admin_sees_dynamic_filters_and_sidebar_link(): void
+    {
+        $this->travelTo('2026-11-04 12:00:00');
+
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+        TypeOfEvent::create(['name' => 'Bencana Alam']);
+        TypeOfIncident::create([
+            'event_id' => TypeOfEvent::query()->value('id'),
+            'name' => 'Banjir',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('pusdalops.incident_reports.export.index'))
+            ->assertSee('Ekspor Laporan Kejadian Pusdalops')
+            ->assertSee('name="period"', false)
+            ->assertSee('name="start_date"', false)
+            ->assertSee('name="end_date"', false)
+            ->assertSee('01–30 September 2026')
+            ->assertSee('Semua periode')
+            ->assertSee('Pilih tanggal sendiri')
+            ->assertSee('Bencana Alam')
+            ->assertSee('Banjir')
+            ->assertSee('href="'.route('pusdalops.incident_reports.export.index').'"', false);
+    }
+
+    public function test_export_only_includes_incidents_matching_the_submitted_filters(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+        $event = TypeOfEvent::create(['name' => 'Bencana Alam']);
+        $matchingReport = $this->createIncidentReport($user, $event, '2026-10-12');
+        $this->createIncidentReport($user, $event, '2026-10-14');
+
+        $pdf = Mockery::mock(DomPdfRenderer::class);
+        $pdf->shouldReceive('setPaper')
+            ->once()
+            ->with('a4', 'landscape')
+            ->andReturnSelf();
+        $pdf->shouldReceive('download')
+            ->once()
+            ->with(Mockery::type('string'))
+            ->andReturn(new Response('PDF', 200, ['Content-Type' => 'application/pdf']));
+
+        Pdf::shouldReceive('loadView')
+            ->once()
+            ->withArgs(function (string $viewName, array $data) use ($matchingReport): bool {
+                $this->assertSame('exports.pusdalops-incident-report', $viewName);
+                $this->assertSame([$matchingReport->id], $data['laporan']->modelKeys());
+                $this->assertSame('2026-10-12', $data['filters']['start_date']);
+                $this->assertSame('2026-10-12', $data['filters']['end_date']);
+
+                return true;
+            })
+            ->andReturn($pdf);
+
+        $this->actingAs($user)
+            ->post(route('pusdalops.incident_reports.export.process'), [
+                'start_date' => '2026-10-12',
+                'end_date' => '2026-10-12',
+                'event_id' => $event->id,
+            ])
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_export_generates_a_pdf_from_the_incident_report_view(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+        $event = TypeOfEvent::create(['name' => 'Bencana Alam']);
+        $this->createIncidentReport($user, $event, '2026-10-12');
+
+        $response = $this->actingAs($user)
+            ->post(route('pusdalops.incident_reports.export.process'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
+    public function test_export_rejects_an_end_date_before_the_start_date(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pusdalops.incident_reports.export.process'), [
+                'start_date' => '2026-10-12',
+                'end_date' => '2026-10-11',
+            ])
+            ->assertSessionHasErrors('end_date');
+    }
+
+    public function test_export_requires_both_dates_when_a_date_range_is_provided(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pusdalops.incident_reports.export.process'), [
+                'start_date' => '2026-10-12',
+            ])
+            ->assertSessionHasErrors('end_date');
+    }
+
+    public function test_other_admin_roles_cannot_open_the_pusdalops_export_page(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_praben',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('pusdalops.incident_reports.export.index'))
+            ->assertForbidden();
+    }
+
+    private function createIncidentReport(User $user, TypeOfEvent $event, string $date): IncidentReport
+    {
+        $incident = TypeOfIncident::create([
+            'event_id' => $event->id,
+            'name' => 'Banjir '.$date,
+            'is_active' => true,
+        ]);
+        $spot = TypeOfSpots::create([
+            'incident_id' => $incident->id,
+            'name' => 'Permukiman '.$date,
+        ]);
+        $subdistrict = SubDistrict::create([
+            'name' => 'Kecamatan '.$date,
+        ]);
+        $village = Village::create([
+            'subdistrict_id' => $subdistrict->id,
+            'name' => 'Desa '.$date,
+        ]);
+        $status = IncidentStatus::create([
+            'name' => 'Terverifikasi '.$date,
+        ]);
+
+        return IncidentReport::create([
+            'user_id' => $user->id,
+            'date' => $date,
+            'event_id' => $event->id,
+            'incident_id' => $incident->id,
+            'spot_id' => $spot->id,
+            'subdistrict_id' => $subdistrict->id,
+            'village_id' => $village->id,
+            'hamlet' => 'Krajan',
+            'street' => 'Jalan Uji',
+            'rt' => '001',
+            'rw' => '002',
+            'latitude' => '-8.1234567',
+            'longitude' => '113.1234567',
+            'desc' => 'Keterangan kejadian',
+            'status_id' => $status->id,
+        ]);
+    }
+}

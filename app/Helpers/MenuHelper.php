@@ -58,6 +58,10 @@ class MenuHelper
                         'path' => route('incident_reports.index'),
                     ],
                     [
+                        'name' => 'Ekspor Laporan PDF',
+                        'path' => route('pusdalops.incident_reports.export.index'),
+                    ],
+                    [
                         'name' => 'Master Data',
                         'subItems' => [
                             [
