@@ -192,6 +192,47 @@ class PusdalopsIncidentReportExportTest extends TestCase
             ]);
     }
 
+    public function test_incident_report_can_be_opened_and_updated_from_the_incident_list(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+        $event = TypeOfEvent::create(['name' => 'Bencana Alam']);
+        $report = $this->createIncidentReport($user, $event, '2026-10-12');
+
+        $this->actingAs($user)
+            ->get(route('incident_reports.edit', $report->id))
+            ->assertOk()
+            ->assertSee(route('incident_reports.update', $report->id), false)
+            ->assertSee('value="Jalan Uji"', false)
+            ->assertSee('value="001"', false)
+            ->assertSee('Perbarui Kejadian');
+
+        $this->put(route('incident_reports.update', $report->id), [
+            'date' => $report->date,
+            'event_id' => $report->event_id,
+            'incident_id' => $report->incident_id,
+            'spot_id' => $report->spot_id,
+            'subdistrict_id' => $report->subdistrict_id,
+            'village_id' => $report->village_id,
+            'hamlet' => $report->hamlet,
+            'street' => 'Jalan Diperbarui',
+            'rt' => $report->rt,
+            'rw' => $report->rw,
+            'latitude' => $report->latitude,
+            'longitude' => $report->longitude,
+            'desc' => $report->desc,
+            'status_id' => $report->status_id,
+        ])
+            ->assertRedirect(route('incident_reports.show', $report->id))
+            ->assertSessionHas('success', 'Data kejadian berhasil diperbarui.');
+
+        $this->assertDatabaseHas('incident_reports', [
+            'id' => $report->id,
+            'street' => 'Jalan Diperbarui',
+        ]);
+    }
+
     private function createIncidentReport(User $user, TypeOfEvent $event, string $date): IncidentReport
     {
         $incident = TypeOfIncident::create([

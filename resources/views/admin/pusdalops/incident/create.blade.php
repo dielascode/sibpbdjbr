@@ -1,9 +1,12 @@
 @extends('layouts.app')
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Tambah Kejadian" />
-    <x-common.component-card title="Tambah Data Kejadian">
-        <form action="{{ route('incident_reports.store') }}" method="POST">
+    <x-common.page-breadcrumb pageTitle="{{ isset($incidentReport) ? 'Edit Kejadian' : 'Tambah Kejadian' }}" />
+    <x-common.component-card title="{{ isset($incidentReport) ? 'Edit Data Kejadian' : 'Tambah Data Kejadian' }}">
+        <form action="{{ isset($incidentReport) ? route('incident_reports.update', $incidentReport->id) : route('incident_reports.store') }}" method="POST">
             @csrf
+            @isset($incidentReport)
+                @method('PUT')
+            @endisset
             <div class="mb-6">
                 <h2 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">
                     Informasi Kejadian
@@ -13,7 +16,7 @@
                         <label for="date" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Tanggal Kejadian
                         </label>
-                        <input type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" required max="{{ date('Y-m-d') }}"
+                        <input type="date" name="date" id="date" value="{{ old('date', $incidentReport->date ?? date('Y-m-d')) }}" required max="{{ date('Y-m-d') }}"
                             oninvalid="this.setCustomValidity('Tanggal tidak boleh lebih dari hari ini!')"
                             oninput="this.setCustomValidity('')"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
@@ -29,7 +32,7 @@
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                             <option value="">-- Pilih Jenis Kejadian --</option>
                             @foreach ($events as $event)
-                                <option value="{{ $event->id }}" {{ old('event_id') == $event->id ? 'selected' : '' }}>
+                                <option value="{{ $event->id }}" {{ old('event_id', $incidentReport->event_id ?? null) == $event->id ? 'selected' : '' }}>
                                     {{ $event->name }}
                                 </option>
                             @endforeach
@@ -47,7 +50,7 @@
                             <option value="">-- Pilih Jenis Insiden --</option>
                             @foreach ($incidents as $incident)
                                 <option value="{{ $incident->id }}" data-event="{{ $incident->event_id }}"
-                                    {{ old('incident_id') == $incident->id ? 'selected' : '' }}>
+                                    {{ old('incident_id', $incidentReport->incident_id ?? null) == $incident->id ? 'selected' : '' }}>
                                     {{ $incident->name }}
                                 </option>
                             @endforeach
@@ -65,7 +68,7 @@
                             <option value="">-- Pilih Lokasi Kejadian --</option>
                             @foreach ($spots as $spot)
                                 <option value="{{ $spot->id }}" data-incident="{{ $spot->incident_id }}"
-                                    {{ old('spot_id') == $spot->id ? 'selected' : '' }}>
+                                    {{ old('spot_id', $incidentReport->spot_id ?? null) == $spot->id ? 'selected' : '' }}>
                                     {{ $spot->name }}
                                 </option>
                             @endforeach
@@ -91,7 +94,7 @@
                             <option value="">-- Pilih Kecamatan --</option>
                             @foreach ($subdistricts as $subdistrict)
                                 <option value="{{ $subdistrict->id }}"
-                                    {{ old('subdistrict_id') == $subdistrict->id ? 'selected' : '' }}>
+                                    {{ old('subdistrict_id', $incidentReport->subdistrict_id ?? null) == $subdistrict->id ? 'selected' : '' }}>
                                     {{ $subdistrict->name }}
                                 </option>
                             @endforeach
@@ -109,7 +112,7 @@
                             <option value="">-- Pilih Desa --</option>
                             @foreach ($villages as $village)
                                 <option value="{{ $village->id }}" data-subdistrict="{{ $village->subdistrict_id }}"
-                                    {{ old('village_id') == $village->id ? 'selected' : '' }}>
+                                    {{ old('village_id', $incidentReport->village_id ?? null) == $village->id ? 'selected' : '' }}>
                                     {{ $village->name }}
                                 </option>
                             @endforeach
@@ -122,7 +125,7 @@
                         <label for="hamlet" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Dusun
                         </label>
-                        <input type="text" name="hamlet" id="hamlet" value="{{ old('hamlet') }}" maxlength="100"
+                        <input type="text" name="hamlet" id="hamlet" value="{{ old('hamlet', $incidentReport->hamlet ?? '') }}" maxlength="100"
                             required placeholder="Contoh: Krajan"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         @error('hamlet')
@@ -133,7 +136,7 @@
                         <label for="street" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Jalan
                         </label>
-                        <input type="text" name="street" id="street" value="{{ old('street') }}" maxlength="255"
+                        <input type="text" name="street" id="street" value="{{ old('street', $incidentReport->street ?? '') }}" maxlength="255"
                             required placeholder="Contoh: Jl. Raya Jember"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         @error('street')
@@ -144,7 +147,7 @@
                         <label for="rt" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             RT
                         </label>
-                        <input type="text" name="rt" id="rt" value="{{ old('rt') }}" maxlength="5"
+                        <input type="text" name="rt" id="rt" value="{{ old('rt', $incidentReport->rt ?? '') }}" maxlength="5"
                             required placeholder="Contoh: 001"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         @error('rt')
@@ -155,7 +158,7 @@
                         <label for="rw" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             RW
                         </label>
-                        <input type="text" name="rw" id="rw" value="{{ old('rw') }}" maxlength="5"
+                        <input type="text" name="rw" id="rw" value="{{ old('rw', $incidentReport->rw ?? '') }}" maxlength="5"
                             required placeholder="Contoh: 002"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         @error('rw')
@@ -177,7 +180,7 @@
                         <label for="latitude" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Latitude
                         </label>
-                        <input type="text" name="latitude" id="latitude" value="{{ old('latitude') }}" readonly
+                        <input type="text" name="latitude" id="latitude" value="{{ old('latitude', $incidentReport->latitude ?? '') }}" readonly
                             required placeholder="Klik lokasi pada peta"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
                         @error('latitude')
@@ -188,7 +191,7 @@
                         <label for="longitude" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Longitude
                         </label>
-                        <input type="text" name="longitude" id="longitude" value="{{ old('longitude') }}" readonly
+                        <input type="text" name="longitude" id="longitude" value="{{ old('longitude', $incidentReport->longitude ?? '') }}" readonly
                             required placeholder="Klik lokasi pada peta"
                             class="h-11 w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
                         @error('longitude')
@@ -208,7 +211,7 @@
                         </label>
                         <textarea name="desc" id="desc" rows="5" maxlength="1000"
                             placeholder="Masukkan keterangan atau deskripsi kejadian..."
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">{{ old('desc') }}</textarea>
+                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">{{ old('desc', $incidentReport->desc ?? '') }}</textarea>
                         @error('desc')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror
@@ -224,7 +227,7 @@
 
                             @foreach ($statuses as $status)
                                 <option value="{{ $status->id }}"
-                                    {{ old('status_id') == $status->id ? 'selected' : '' }}>
+                                    {{ old('status_id', $incidentReport->status_id ?? null) == $status->id ? 'selected' : '' }}>
                                     {{ $status->name }}
                                 </option>
                             @endforeach
@@ -242,7 +245,7 @@
                 </a>
                 <button type="submit"
                     class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                    Simpan Kejadian
+                    {{ isset($incidentReport) ? 'Perbarui Kejadian' : 'Simpan Kejadian' }}
                 </button>
             </div>
         </form>
