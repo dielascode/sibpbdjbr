@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HouseImpact;
 use App\Models\IncidentReport;
 use App\Models\IncidentStatus;
+use App\Models\PopulationImpact;
 use App\Models\SubDistrict;
 use App\Models\TypeOfEvent;
 use App\Models\TypeOfIncident;
 use App\Models\TypeOfSpots;
+use App\Models\Victim;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +19,15 @@ class IncidentReportController extends Controller
 {
     public function index(Request $request)
     {
+        $totalKejadian = IncidentReport::count();
+        $kkTerdampak = PopulationImpact::sum('affected_kk');
+        $rumahRusak = HouseImpact::query()
+            ->selectRaw('COALESCE(SUM(light_damaged + medium_damaged + heavy_damaged), 0) as total')
+            ->value('total');
+        $korban = Victim::query()
+            ->selectRaw('COALESCE(SUM(wound + died + missing), 0) as total')
+            ->value('total');
+
         $query = IncidentReport::with([
             'event',
             'incident',
@@ -50,7 +62,7 @@ class IncidentReportController extends Controller
 
         return view(
             'admin.pusdalops.incident.index',
-            compact('data')
+            compact('data', 'totalKejadian', 'kkTerdampak', 'rumahRusak', 'korban')
         );
     }
 

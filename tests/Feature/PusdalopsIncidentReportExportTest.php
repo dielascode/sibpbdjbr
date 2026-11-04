@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\HouseImpact;
 use App\Models\IncidentReport;
 use App\Models\IncidentStatus;
+use App\Models\PopulationImpact;
 use App\Models\SubDistrict;
 use App\Models\TypeOfEvent;
 use App\Models\TypeOfIncident;
 use App\Models\TypeOfSpots;
 use App\Models\User;
+use App\Models\Victim;
 use App\Models\Village;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfRenderer;
@@ -148,6 +151,45 @@ class PusdalopsIncidentReportExportTest extends TestCase
         $this->actingAs($user)
             ->get(route('pusdalops.incident_reports.export.index'))
             ->assertForbidden();
+    }
+
+    public function test_incident_list_cards_show_totals_from_saved_incident_impacts(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+        $event = TypeOfEvent::create(['name' => 'Bencana Alam']);
+        $report = $this->createIncidentReport($user, $event, '2026-10-12');
+
+        PopulationImpact::create([
+            'incident_reports_id' => $report->id,
+            'affected_kk' => 7,
+        ]);
+        HouseImpact::create([
+            'incident_reports_id' => $report->id,
+            'light_damaged' => 1,
+            'medium_damaged' => 2,
+            'heavy_damaged' => 3,
+        ]);
+        Victim::create([
+            'incident_reports_id' => $report->id,
+            'wound' => 4,
+            'died' => 2,
+            'missing' => 3,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('incident_reports.index'))
+            ->assertSeeTextInOrder([
+                'Total Kejadian',
+                '1',
+                'KK Terdampak',
+                '7',
+                'Rumah Rusak',
+                '6',
+                'Korban',
+                '9',
+            ]);
     }
 
     private function createIncidentReport(User $user, TypeOfEvent $event, string $date): IncidentReport

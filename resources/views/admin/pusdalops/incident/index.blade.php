@@ -56,7 +56,7 @@
                             Total Kejadian
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            {{ $totalKejadian ?? 1 }}
+                            {{ $totalKejadian }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
@@ -79,7 +79,7 @@
                             KK Terdampak
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            {{ $kkTerdampak ?? 0 }}
+                            {{ $kkTerdampak }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-50 dark:bg-yellow-500/10">
@@ -102,7 +102,7 @@
                             Rumah Rusak
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            {{ $rumahRusak ?? 0 }}
+                            {{ $rumahRusak }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10">
@@ -125,7 +125,7 @@
                             Korban
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold text-gray-800 dark:text-white/90">
-                            {{ $korban ?? 0 }}
+                            {{ $korban }}
                         </h3>
                     </div>
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
