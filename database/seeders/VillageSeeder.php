@@ -46,7 +46,7 @@ class VillageSeeder extends Seeder
             }
 
             foreach ($villageNames as $villageName) {
-                DB::table('villages')->insert([
+                DB::table('villages')->insertOrIgnore([
                     'subdistrict_id' => $subdistrict->id,
                     'name' => $villageName,
                 ]);
