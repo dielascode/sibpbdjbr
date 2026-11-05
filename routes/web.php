@@ -557,6 +557,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::put('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'update'])->name('receipts.details.update');
         Route::delete('/receipts/{receipt}/details/{detail}', [ReceiptHistoryDetailController::class, 'destroy'])->name('receipts.details.destroy');
         Route::get('/stocks', [BatchStockController::class, 'index'])->name('stocks.index');
+        Route::get('/stocks/export-pdf', [BatchStockController::class, 'exportPdf'])->name('stocks.export-pdf');
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
