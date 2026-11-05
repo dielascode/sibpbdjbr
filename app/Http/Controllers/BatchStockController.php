@@ -116,11 +116,11 @@ class BatchStockController extends Controller
         $pdf = Pdf::loadView('admin.logistic.stock.pdf', [
             'stocks'    => $stocks,
             'filters'   => $filters,
-            'printedBy' => auth()->user()->name ?? '-',
+            'printedBy' => $request->user()?->name ?? '-',
             'printedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->stream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
+        return $pdf->vstream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function show($itemId)
