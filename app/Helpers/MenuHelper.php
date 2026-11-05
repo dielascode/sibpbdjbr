@@ -117,12 +117,12 @@ class MenuHelper
                                 'path' => route('items.index'),
                             ],
                             [
-                                'name' => 'Sumber Barang',
-                                'path' => route('sources.index'),
-                            ],
-                            [
                                 'name' => 'Satuan',
                                 'path' => route('units.index'),
+                            ],
+                            [
+                                'name' => 'Sumber Barang',
+                                'path' => route('sources.index'),
                             ],
                             [
                                 'name' => 'Gudang',
