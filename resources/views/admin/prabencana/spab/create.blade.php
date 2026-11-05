@@ -236,15 +236,20 @@
                 >
                     <option value="">-- Pilih Status --</option>
 
-                    <option value="Aktif" {{ old('status') == 'Aktif' ? 'selected' : '' }}>
-                        Aktif
+                    <option value="Tangguh" {{ old('status') == 'Tangguh' ? 'selected' : '' }}>
+                        Tangguh
                     </option>
 
-                    <option value="Pratama" {{ old('status') == 'Pratama' ? 'selected' : '' }}>
-                        Pratama
+                    <option value="Tangkas" {{ old('status') == 'Tangkas' ? 'selected' : '' }}>
+                        Tangkas
+                    </option>
+
+                    <option value="Tanggap" {{ old('status') == 'Tanggap' ? 'selected' : '' }}>
+                        Tanggap
                     </option>
                 </select>
 
+                
                 @error('status')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror

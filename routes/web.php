@@ -31,6 +31,7 @@ use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\SpabController;
 use App\Http\Controllers\StorageController;
+use App\Http\Controllers\SubDistrictController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VictimController;
+use App\Http\Controllers\VillageController;
 use App\Models\ExpenseHistory;
 use App\Models\Item;
 use App\Models\ReceiptHistory;
@@ -686,3 +688,6 @@ Route::get('/berita/{slug}', function ($slug) {
 
 Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])->name('pusdalops.export.index');
 Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])->name('pusdalops.export.process');
+
+Route::get('/get-subdistricts', [SubDistrictController::class, 'getSubDistrictsForAjax']);
+Route::get('/get-villages/{sub_district_id}', [VillageController::class, 'getVillagesForAjax']);
