@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HouseImpact;
 use App\Models\IncidentReport;
 use App\Models\IncidentStatus;
+use App\Models\PopulationImpact;
 use App\Models\SubDistrict;
 use App\Models\TypeOfEvent;
 use App\Models\TypeOfIncident;
 use App\Models\TypeOfSpots;
+use App\Models\Victim;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +19,15 @@ class IncidentReportController extends Controller
 {
     public function index(Request $request)
     {
+        $totalKejadian = IncidentReport::count();
+        $kkTerdampak = PopulationImpact::sum('affected_kk');
+        $rumahRusak = HouseImpact::query()
+            ->selectRaw('COALESCE(SUM(light_damaged + medium_damaged + heavy_damaged), 0) as total')
+            ->value('total');
+        $korban = Victim::query()
+            ->selectRaw('COALESCE(SUM(wound + died + missing), 0) as total')
+            ->value('total');
+
         $query = IncidentReport::with([
             'event',
             'incident',
@@ -50,7 +62,7 @@ class IncidentReportController extends Controller
 
         return view(
             'admin.pusdalops.incident.index',
-            compact('data')
+            compact('data', 'totalKejadian', 'kkTerdampak', 'rumahRusak', 'korban')
         );
     }
 
@@ -81,6 +93,22 @@ class IncidentReportController extends Controller
                 'subdistricts',
                 'villages'
             )
+        );
+    }
+
+    public function edit($id)
+    {
+        $incidentReport = IncidentReport::findOrFail($id);
+        $events = TypeOfEvent::orderBy('name')->get();
+        $incidents = TypeOfIncident::orderBy('name')->get();
+        $spots = TypeOfSpots::orderBy('name')->get();
+        $statuses = IncidentStatus::orderBy('name')->get();
+        $subdistricts = SubDistrict::orderBy('name')->get();
+        $villages = Village::orderBy('name')->get();
+
+        return view(
+            'admin.pusdalops.incident.create',
+            compact('incidentReport', 'events', 'incidents', 'spots', 'statuses', 'subdistricts', 'villages')
         );
     }
 
@@ -210,6 +238,34 @@ class IncidentReportController extends Controller
         return redirect()
             ->route('incident_reports.index')
             ->with('success', 'Data kejadian berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $incidentReport = IncidentReport::findOrFail($id);
+
+        $validated = $request->validate([
+            'date' => ['required', 'date', 'before_or_equal:today'],
+            'event_id' => ['required', 'exists:type_of_events,id'],
+            'incident_id' => ['required', 'exists:type_of_incidents,id'],
+            'spot_id' => ['required', 'exists:type_of_spots,id'],
+            'subdistrict_id' => ['required', 'exists:sub_districts,id'],
+            'village_id' => ['required', 'exists:villages,id'],
+            'hamlet' => ['required', 'string', 'max:100'],
+            'street' => ['required', 'string', 'max:255'],
+            'rt' => ['nullable', 'string', 'max:5'],
+            'rw' => ['nullable', 'string', 'max:5'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'desc' => ['nullable', 'string'],
+            'status_id' => ['required', 'exists:incident_statuses,id'],
+        ]);
+
+        $incidentReport->update($validated);
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReport->id)
+            ->with('success', 'Data kejadian berhasil diperbarui.');
     }
 
     public function show($id)

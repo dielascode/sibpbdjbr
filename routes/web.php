@@ -23,6 +23,9 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OtherImpactController;
 use App\Http\Controllers\PestanaController;
 use App\Http\Controllers\PopulationImpactController;
+use App\Http\Controllers\PrabencanaController;
+use App\Http\Controllers\PusdalopsExportController;
+use App\Http\Controllers\PusdalopsIncidentReportExportController;
 use App\Http\Controllers\ReceiptHistoryController;
 use App\Http\Controllers\ReceiptHistoryDetailController;
 use App\Http\Controllers\SourceController;
@@ -35,7 +38,10 @@ use App\Http\Controllers\TypeOfSpotsController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VictimController;
-use App\Http\Controllers\PrabencanaController;
+use App\Models\ExpenseHistory;
+use App\Models\Item;
+use App\Models\ReceiptHistory;
+use App\Models\Storage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -507,10 +513,14 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('statuses', IncidentStatusController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
         Route::resource('incident_reports', IncidentReportController::class);
+        Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
+            ->name('pusdalops.incident_reports.export.index');
+        Route::post('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'process'])
+            ->name('pusdalops.incident_reports.export.process');
         Route::resource('incident_docs', IncidentDocsController::class)
             ->only(['edit', 'update'])
             ->parameters(['incident_docs' => 'incidentDoc']);
-                Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
+        Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
         Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
         Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
         Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
@@ -567,10 +577,10 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/logistic-dashboard', function () {
             return view('admin.logistic.dashboard', [
                 'title' => 'Dashboard Logistik',
-                'totalItems' => \App\Models\Item::count(),
-                'totalReceipts' => \App\Models\ReceiptHistory::count(),
-                'totalExpenses' => \App\Models\ExpenseHistory::count(),
-                'totalStorages' => \App\Models\Storage::count(),
+                'totalItems' => Item::count(),
+                'totalReceipts' => ReceiptHistory::count(),
+                'totalExpenses' => ExpenseHistory::count(),
+                'totalStorages' => Storage::count(),
             ]);
         })
             ->middleware('role:super_admin,admin_logistik')
@@ -578,8 +588,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     });
 });
 
-//tampilan news
-
+// tampilan news
 
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -674,3 +683,6 @@ Route::get('/berita', function () {
 Route::get('/berita/{slug}', function ($slug) {
     return view('public.news sections.show', ['slug' => $slug]);
 })->name('berita.show');
+
+Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])->name('pusdalops.export.index');
+Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])->name('pusdalops.export.process');

@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class HouseImpact extends Model
 {
     use HasFactory;
-    protected $table= 'house_impacts';
-    protected $fillable = ['incident_reports_id', 'light_damaged', 'medium_damaged', 'desc'];
+
+    protected $table = 'house_impacts';
+
+    protected $fillable = ['incident_reports_id', 'light_damaged', 'medium_damaged', 'heavy_damaged', 'desc'];
 
     public function incidentReport()
     {
@@ -18,5 +20,4 @@ class HouseImpact extends Model
             'incident_reports_id'
         );
     }
-    
 }
