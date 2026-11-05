@@ -50,6 +50,12 @@ class PusdalopsIncidentReportExportTest extends TestCase
             ->assertSee('name="period"', false)
             ->assertSee('name="start_date"', false)
             ->assertSee('name="end_date"', false)
+            ->assertSee('id="start-date-picker"', false)
+            ->assertSee('id="end-date-picker"', false)
+            ->assertSee('Pilih tanggal mulai')
+            ->assertSee('Pilih tanggal akhir')
+            ->assertSee('Dari tanggal')
+            ->assertSee('Hingga tanggal')
             ->assertSee('01–30 September 2026')
             ->assertSee('Semua periode')
             ->assertSee('Pilih tanggal sendiri')
@@ -58,14 +64,16 @@ class PusdalopsIncidentReportExportTest extends TestCase
             ->assertSee('href="'.route('pusdalops.incident_reports.export.index').'"', false);
     }
 
-    public function test_export_only_includes_incidents_matching_the_submitted_filters(): void
+    public function test_export_only_includes_incidents_within_the_custom_date_range(): void
     {
         $user = User::factory()->create([
             'role' => 'admin_pusdalop',
         ]);
         $event = TypeOfEvent::create(['name' => 'Bencana Alam']);
-        $matchingReport = $this->createIncidentReport($user, $event, '2026-10-12');
-        $this->createIncidentReport($user, $event, '2026-10-14');
+        $startDateReport = $this->createIncidentReport($user, $event, '2026-11-01');
+        $endDateReport = $this->createIncidentReport($user, $event, '2026-11-05');
+        $this->createIncidentReport($user, $event, '2026-10-31');
+        $this->createIncidentReport($user, $event, '2026-11-06');
 
         $pdf = Mockery::mock(DomPdfRenderer::class);
         $pdf->shouldReceive('setPaper')
@@ -79,11 +87,14 @@ class PusdalopsIncidentReportExportTest extends TestCase
 
         Pdf::shouldReceive('loadView')
             ->once()
-            ->withArgs(function (string $viewName, array $data) use ($matchingReport): bool {
+            ->withArgs(function (string $viewName, array $data) use ($startDateReport, $endDateReport): bool {
                 $this->assertSame('exports.pusdalops-incident-report', $viewName);
-                $this->assertSame([$matchingReport->id], $data['laporan']->modelKeys());
-                $this->assertSame('2026-10-12', $data['filters']['start_date']);
-                $this->assertSame('2026-10-12', $data['filters']['end_date']);
+                $this->assertSame(
+                    [$endDateReport->id, $startDateReport->id],
+                    $data['laporan']->modelKeys()
+                );
+                $this->assertSame('2026-11-01', $data['filters']['start_date']);
+                $this->assertSame('2026-11-05', $data['filters']['end_date']);
 
                 return true;
             })
@@ -91,9 +102,9 @@ class PusdalopsIncidentReportExportTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('pusdalops.incident_reports.export.process'), [
-                'start_date' => '2026-10-12',
-                'end_date' => '2026-10-12',
-                'event_id' => $event->id,
+                'period' => 'custom',
+                'start_date' => '2026-11-01',
+                'end_date' => '2026-11-05',
             ])
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
@@ -108,7 +119,9 @@ class PusdalopsIncidentReportExportTest extends TestCase
         $this->createIncidentReport($user, $event, '2026-10-12');
 
         $response = $this->actingAs($user)
-            ->post(route('pusdalops.incident_reports.export.process'));
+            ->post(route('pusdalops.incident_reports.export.process'), [
+                'period' => 'all',
+            ]);
 
         $response->assertOk()
             ->assertHeader('content-type', 'application/pdf');
@@ -123,13 +136,14 @@ class PusdalopsIncidentReportExportTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('pusdalops.incident_reports.export.process'), [
+                'period' => 'custom',
                 'start_date' => '2026-10-12',
                 'end_date' => '2026-10-11',
             ])
             ->assertSessionHasErrors('end_date');
     }
 
-    public function test_export_requires_both_dates_when_a_date_range_is_provided(): void
+    public function test_export_requires_a_complete_date_range_for_custom_period(): void
     {
         $user = User::factory()->create([
             'role' => 'admin_pusdalop',
@@ -137,9 +151,25 @@ class PusdalopsIncidentReportExportTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('pusdalops.incident_reports.export.process'), [
+                'period' => 'custom',
                 'start_date' => '2026-10-12',
             ])
             ->assertSessionHasErrors('end_date');
+    }
+
+    public function test_export_rejects_an_invalid_start_date(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin_pusdalop',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pusdalops.incident_reports.export.process'), [
+                'period' => 'custom',
+                'start_date' => '2026-02-31',
+                'end_date' => '2026-03-05',
+            ])
+            ->assertSessionHasErrors('start_date');
     }
 
     public function test_other_admin_roles_cannot_open_the_pusdalops_export_page(): void

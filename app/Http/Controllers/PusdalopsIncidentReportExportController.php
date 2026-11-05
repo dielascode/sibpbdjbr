@@ -44,8 +44,18 @@ class PusdalopsIncidentReportExportController extends Controller
     public function process(Request $request): Response
     {
         $validated = $request->validate([
-            'start_date' => ['nullable', 'required_with:end_date', 'date'],
-            'end_date' => ['nullable', 'required_with:start_date', 'date', 'after_or_equal:start_date'],
+            'period' => ['nullable', 'string'],
+            'start_date' => [
+                'nullable',
+                'required_if:period,custom',
+                'date_format:Y-m-d',
+            ],
+            'end_date' => [
+                'nullable',
+                'required_if:period,custom',
+                'date_format:Y-m-d',
+                'after_or_equal:start_date',
+            ],
             'event_id' => ['nullable', 'integer', 'exists:type_of_events,id'],
             'incident_id' => ['nullable', 'integer', 'exists:type_of_incidents,id'],
             'spot_id' => ['nullable', 'integer', 'exists:type_of_spots,id'],
@@ -73,11 +83,7 @@ class PusdalopsIncidentReportExportController extends Controller
             ]);
 
         if (! empty($validated['start_date'])) {
-            $query->whereDate('date', '>=', $validated['start_date']);
-        }
-
-        if (! empty($validated['end_date'])) {
-            $query->whereDate('date', '<=', $validated['end_date']);
+            $query->whereBetween('date', [$validated['start_date'], $validated['end_date']]);
         }
 
         foreach ([

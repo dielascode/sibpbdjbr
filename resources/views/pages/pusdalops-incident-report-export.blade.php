@@ -71,22 +71,42 @@
                             <label for="start_date" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                 Dari tanggal
                             </label>
-                            <input type="date" name="start_date" id="start_date"
-                                value="{{ old('start_date') }}" required
-                                class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                            <div class="relative">
+                                <input type="date" name="start_date" id="start_date"
+                                    value="{{ old('start_date') }}"
+                                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-4 pr-12 text-sm text-gray-800 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 [&::-webkit-calendar-picker-indicator]:opacity-0">
+                                <button type="button" id="start-date-picker" aria-label="Pilih tanggal mulai"
+                                    class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-lg text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-3 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/[0.06]">
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                                    </svg>
+                                </button>
+                            </div>
                             @error('start_date')
-                                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                                <p class="mt-1 text-sm text-red-500">Tanggal mulai tidak valid.</p>
                             @enderror
                         </div>
                         <div>
                             <label for="end_date" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Sampai tanggal
+                                Hingga tanggal
                             </label>
-                            <input type="date" name="end_date" id="end_date"
-                                value="{{ old('end_date') }}" required
-                                class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                            <div class="relative">
+                                <input type="date" name="end_date" id="end_date"
+                                    value="{{ old('end_date') }}"
+                                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-4 pr-12 text-sm text-gray-800 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 [&::-webkit-calendar-picker-indicator]:opacity-0">
+                                <button type="button" id="end-date-picker" aria-label="Pilih tanggal akhir"
+                                    class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-lg text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-3 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/[0.06]">
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                                    </svg>
+                                </button>
+                            </div>
                             @error('end_date')
-                                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                                <p class="mt-1 text-sm text-red-500">Tanggal akhir tidak valid atau sebelum tanggal mulai.</p>
                             @enderror
                         </div>
                     </div>
@@ -222,38 +242,72 @@
 
 @push('scripts')
     <script>
-        (() => {
+        document.addEventListener('DOMContentLoaded', () => {
             const periodSelect = document.getElementById('period');
-            const dateRange = document.getElementById('custom-date-range');
-            const startDate = document.getElementById('start_date');
-            const endDate = document.getElementById('end_date');
+            const startDateInput = document.getElementById('start_date');
+            const endDateInput = document.getElementById('end_date');
+            const startDatePickerButton = document.getElementById('start-date-picker');
+            const endDatePickerButton = document.getElementById('end-date-picker');
+
+            const syncDateRange = () => {
+                startDateInput.max = endDateInput.value;
+                endDateInput.min = startDateInput.value;
+            };
 
             const updatePeriod = () => {
                 const selectedOption = periodSelect.selectedOptions[0];
-                const isAll = selectedOption.value === 'all';
-
-                startDate.disabled = isAll;
-                endDate.disabled = isAll;
-                startDate.required = !isAll;
-                endDate.required = !isAll;
+                const isAllPeriods = selectedOption.value === 'all';
 
                 if (selectedOption.dataset.start && selectedOption.dataset.end) {
-                    startDate.value = selectedOption.dataset.start;
-                    endDate.value = selectedOption.dataset.end;
-                } else if (isAll) {
-                    startDate.value = '';
-                    endDate.value = '';
+                    startDateInput.value = selectedOption.dataset.start;
+                    endDateInput.value = selectedOption.dataset.end;
+                } else if (selectedOption.value === 'all' || selectedOption.value === 'custom') {
+                    startDateInput.value = '';
+                    endDateInput.value = '';
                 }
+
+                startDateInput.disabled = isAllPeriods;
+                endDateInput.disabled = isAllPeriods;
+                startDateInput.required = !isAllPeriods;
+                endDateInput.required = !isAllPeriods;
+                startDatePickerButton.disabled = isAllPeriods;
+                endDatePickerButton.disabled = isAllPeriods;
+                syncDateRange();
             };
 
+            const openDatePicker = (dateInput) => {
+                if (typeof dateInput.showPicker === 'function') {
+                    dateInput.showPicker();
+
+                    return;
+                }
+
+                dateInput.focus();
+                dateInput.click();
+            };
+
+            startDatePickerButton.addEventListener('click', () => openDatePicker(startDateInput));
+            endDatePickerButton.addEventListener('click', () => openDatePicker(endDateInput));
             periodSelect.addEventListener('change', updatePeriod);
-            startDate.addEventListener('change', () => {
-                periodSelect.value = 'custom';
+            [startDateInput, endDateInput].forEach((dateInput) => {
+                dateInput.addEventListener('change', () => {
+                    periodSelect.value = 'custom';
+                    startDateInput.disabled = false;
+                    endDateInput.disabled = false;
+                    startDateInput.required = true;
+                    endDateInput.required = true;
+                    startDatePickerButton.disabled = false;
+                    endDatePickerButton.disabled = false;
+                    syncDateRange();
+                });
             });
-            endDate.addEventListener('change', () => {
-                periodSelect.value = 'custom';
-            });
-            updatePeriod();
-        })();
+
+            if (periodSelect.value === 'custom') {
+                startDateInput.required = true;
+                endDateInput.required = true;
+            } else {
+                updatePeriod();
+            }
+        }, { once: true });
     </script>
 @endpush
