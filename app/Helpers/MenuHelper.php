@@ -54,11 +54,34 @@ class MenuHelper
                     [
                         'name'     => 'Master Data',
                         'subItems' => [
+<<<<<<< HEAD
                             ['name' => 'Kategori Barang', 'path' => route('category_items.index')],
                             ['name' => 'Barang',          'path' => route('items.index')],
                             ['name' => 'Sumber Barang',   'path' => route('sources.index')],
                             ['name' => 'Satuan',          'path' => route('units.index')],
                             ['name' => 'Gudang',          'path' => route('storages.index')],
+=======
+                            [
+                                'name' => 'Kategori Barang',
+                                'path' => route('category_items.index'),
+                            ],
+                            [
+                                'name' => 'Barang',
+                                'path' => route('items.index'),
+                            ],
+                            [
+                                'name' => 'Satuan',
+                                'path' => route('units.index'),
+                            ],
+                            [
+                                'name' => 'Sumber Barang',
+                                'path' => route('sources.index'),
+                            ],
+                            [
+                                'name' => 'Gudang',
+                                'path' => route('storages.index'),
+                            ],
+>>>>>>> 504514d59548f5a34c7346f2b439226dce210ddf
                         ],
                     ],
                 ],

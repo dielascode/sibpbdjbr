@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SubDistrictSeeder::class,
             VillageSeeder::class,
+            InfrastructureSeeder::class,
             // DisasterSeeder::class,
         ]);
     }
