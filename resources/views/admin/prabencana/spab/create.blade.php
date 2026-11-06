@@ -267,7 +267,7 @@
                     name="tanggal_pelaksanaan"
                     id="tanggal_pelaksanaan"
                     value="{{ old('tanggal_pelaksanaan') }}"
-                    min="{{ now()->format('Y-m-d') }}"
+                    min="{{ today()->toDateString() }}"
                     required
                     class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                 >

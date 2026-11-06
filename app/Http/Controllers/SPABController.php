@@ -96,8 +96,8 @@ class SPABController extends Controller
             ],
             'tanggal_pelaksanaan' => [
                 'required',
-                'date',
-                'after_or_equal:today',
+                'date_format:Y-m-d',
+                'after_or_equal:' . today()->toDateString(),
             ],
             // Jumlah siswa
             'jumlah_siswa' => [
@@ -164,7 +164,7 @@ class SPABController extends Controller
             'youtube_url.regex' => 'Masukkan link video YouTube yang benar.',
 
             'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
-            'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
+            'tanggal_pelaksanaan.date_format' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
             'jumlah_siswa.required' =>
@@ -338,8 +338,8 @@ class SPABController extends Controller
             ],
             'tanggal_pelaksanaan' => [
                 'required',
-                'date',
-                'after_or_equal:today',
+                'date_format:Y-m-d',
+                'after_or_equal:' . today()->toDateString(),
             ],
             
                         // Jumlah siswa
@@ -405,7 +405,7 @@ class SPABController extends Controller
             'youtube_url.regex' => 'Masukkan link video YouTube yang benar.',
 
             'tanggal_pelaksanaan.required' => 'Tanggal pelaksanaan SPAB wajib diisi.',
-            'tanggal_pelaksanaan.date' => 'Format tanggal pelaksanaan tidak valid.',
+            'tanggal_pelaksanaan.date_format' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
             'jumlah_siswa.required' =>
