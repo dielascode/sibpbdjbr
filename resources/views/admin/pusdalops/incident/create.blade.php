@@ -310,63 +310,45 @@
     @endpush
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const eventSelect = document.getElementById('event_id');
-                const incidentSelect = document.getElementById('incident_id');
-                const spotSelect = document.getElementById('spot_id');
-                const incidentOptions = Array.from(
-                    incidentSelect.querySelectorAll('option[data-event]')
-                );
-                const spotOptions = Array.from(
-                    spotSelect.querySelectorAll('option[data-incident]')
-                );
-                eventSelect.addEventListener('change', function() {
-                    const eventId = this.value;
-                    incidentSelect.value = '';
-                    incidentOptions.forEach(function(option) {
-                        if (option.dataset.event === eventId) {
-                            option.style.display = '';
-                        } else {
-                            option.style.display = 'none';
-                        }
-                    });
-                    spotSelect.value = '';
-                    spotOptions.forEach(function(option) {
-                        option.style.display = 'none';
-                    });
+            
+        document.addEventListener('DOMContentLoaded', function () {
+            const subdistrictSelect = document.getElementById('subdistrict_id');
+            const villageSelect = document.getElementById('village_id');
+
+            const villageOptions = Array.from(
+                villageSelect.querySelectorAll('option[data-subdistrict]')
+            );
+
+            function filterVillages(keepSelected = false) {
+                const selectedSubdistrict = subdistrictSelect.value;
+                const previousVillage = keepSelected ? villageSelect.value : '';
+
+                villageOptions.forEach(function (option) {
+                    const isMatch =
+                        selectedSubdistrict !== '' &&
+                        option.dataset.subdistrict === selectedSubdistrict;
+
+                    option.hidden = !isMatch;
+                    option.disabled = !isMatch;
                 });
-                incidentSelect.addEventListener('change', function() {
-                    const incidentId = this.value;
-                    spotSelect.value = '';
-                    spotOptions.forEach(function(option) {
-                        if (option.dataset.incident === incidentId) {
-                            option.style.display = '';
-                        } else {
-                            option.style.display = 'none';
-                        }
-                    });
+
+                // Pastikan desa yang dipilih memang milik kecamatan tersebut.
+                const selectedOption = villageOptions.find(function (option) {
+                    return option.value === previousVillage &&
+                        option.dataset.subdistrict === selectedSubdistrict;
                 });
-                if (eventSelect.value) {
-                    const eventId = eventSelect.value;
-                    incidentOptions.forEach(function(option) {
-                        if (option.dataset.event === eventId) {
-                            option.style.display = '';
-                        } else {
-                            option.style.display = 'none';
-                        }
-                    });
-                }
-                if (incidentSelect.value) {
-                    const incidentId = incidentSelect.value;
-                    spotOptions.forEach(function(option) {
-                        if (option.dataset.incident === incidentId) {
-                            option.style.display = '';
-                        } else {
-                            option.style.display = 'none';
-                        }
-                    });
-                }
+
+                villageSelect.value = selectedOption ? previousVillage : '';
+            }
+
+            subdistrictSelect.addEventListener('change', function () {
+                filterVillages(false);
             });
+
+            // Mempertahankan data ketika halaman edit atau validasi gagal.
+            filterVillages(true);
+        });
+
         </script>
     @endpush
 @endsection
