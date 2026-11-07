@@ -14,6 +14,7 @@ use App\Models\Victim;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class IncidentReportController extends Controller
 {
@@ -143,7 +144,8 @@ class IncidentReportController extends Controller
 
             'village_id' => [
                 'required',
-                'exists:villages,id',
+                Rule::exists('villages', 'id')
+                    ->where('subdistrict_id', $request->subdistrict_id),
             ],
 
             'hamlet' => [
@@ -250,7 +252,11 @@ class IncidentReportController extends Controller
             'incident_id' => ['required', 'exists:type_of_incidents,id'],
             'spot_id' => ['required', 'exists:type_of_spots,id'],
             'subdistrict_id' => ['required', 'exists:sub_districts,id'],
-            'village_id' => ['required', 'exists:villages,id'],
+            'village_id' => [
+                'required',
+                Rule::exists('villages', 'id')
+                    ->where('subdistrict_id', $request->subdistrict_id),
+            ],
             'hamlet' => ['required', 'string', 'max:100'],
             'street' => ['required', 'string', 'max:255'],
             'rt' => ['nullable', 'string', 'max:5'],
