@@ -136,11 +136,12 @@
                     Daftar barang yang dikeluarkan pada transaksi ini.
                 </p>
             </div>
-
+            @canedit
             <a href="{{ route('expenses.details.create', $expense->id) }}"
                 class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-600">
                 + Tambah Barang
             </a>
+            @endcanedit
 
         </div>
 
@@ -183,27 +184,27 @@
 
                     @forelse ($expense->details as $index => $detail)
                         <tr>
-<td class="px-5 py-3 text-sm">
-    <div class="flex items-center gap-3">
-        @if ($expense->photo)
-            <a href="{{ asset('storage/' . $expense->photo) }}" target="_blank">
-                <img src="{{ asset('storage/' . $expense->photo) }}"
-                     class="h-12 w-12 rounded-lg object-cover" alt="Foto bukti">
-            </a>
-        @endif
+                            <td class="px-5 py-3 text-sm">
+                                <div class="flex items-center gap-3">
+                                    @if ($expense->photo)
+                                        <a href="{{ asset('storage/' . $expense->photo) }}" target="_blank">
+                                            <img src="{{ asset('storage/' . $expense->photo) }}"
+                                                class="h-12 w-12 rounded-lg object-cover" alt="Foto bukti">
+                                        </a>
+                                    @endif
 
-        @if ($expense->document)
-            <a href="{{ asset('storage/' . $expense->document) }}" target="_blank"
-               class="text-blue-600 hover:underline">
-                Dokumen
-            </a>
-        @endif
+                                    @if ($expense->document)
+                                        <a href="{{ asset('storage/' . $expense->document) }}" target="_blank"
+                                        class="text-blue-600 hover:underline">
+                                            Dokumen
+                                        </a>
+                                    @endif
 
-        @if (! $expense->photo && ! $expense->document)
-            <span class="text-gray-400">-</span>
-        @endif
-    </div>
-</td>
+                                    @if (! $expense->photo && ! $expense->document)
+                                        <span class="text-gray-400">-</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
                                 {{ $index + 1 }}
                             </td>

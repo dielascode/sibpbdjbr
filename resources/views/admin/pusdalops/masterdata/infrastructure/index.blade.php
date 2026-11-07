@@ -75,12 +75,15 @@
                                                 </button>
                                             </x-slot>
                                             <x-slot name="content">
+                                                @canedit
                                                 <a href="{{ route('infrastructures.edit', $item->id) }}" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">Edit</a>
+                                                
                                                 <form action="{{ route('infrastructures.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" onclick="return confirm('Yakin ingin menghapus data ini?');" class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-red-700 dark:hover:bg-white/5">Hapus</button>
                                                 </form>
+                                                @endcanedit
                                             </x-slot>
                                         </x-common.table-dropdown>
                                     </div>

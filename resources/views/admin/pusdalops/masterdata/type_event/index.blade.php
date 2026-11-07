@@ -36,12 +36,14 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $loop->iteration }}</td>
                     <td class="px-6 py-4 text-sm text-gray-900 font-medium">{{ $item->name }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                        @canedit
                         <a href="{{ route('events.edit', $item->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
                         <form action="{{ route('events.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus data ini?');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
                         </form>
+                        @endcanedit
                     </td>
                 </tr>
                 @empty

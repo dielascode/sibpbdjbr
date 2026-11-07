@@ -171,10 +171,9 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Dampak Rumah
                 </h3>
-
-                @if 
-                @canedit
-                ($incident->houseImpact)
+@canedit
+                @if ($incident->houseImpact)
+                
                     <a href="{{ route('house_impacts.edit', [
                         'incidentReport' => $incident->id,
                         'id' => $incident->houseImpact->id,

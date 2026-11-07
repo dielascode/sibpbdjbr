@@ -14,6 +14,7 @@
                     Pencatatan dan pemantauan kejadian bencana.
                 </p>
             </div>
+            @canedit
             <a href="{{ route('incident_reports.create') }}"
                 class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -22,6 +23,7 @@
                 </svg>
                 Tambah Kejadian
             </a>
+            @endcanedit
         </div>
 
         <!-- Banner Card Pusdalops -->
@@ -222,10 +224,12 @@
                                             class="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
                                             Detail
                                         </a>
+                                       @canedit
                                         <a href="{{ route('incident_reports.edit', $item->id) }}"
                                             class="rounded-lg border border-blue-300 px-3 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50">
                                             Edit
                                         </a>
+                                         @endcanedit
                                     </div>
                                 </td>
                             </tr>

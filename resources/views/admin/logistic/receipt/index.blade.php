@@ -125,7 +125,7 @@
                                     class="rounded-lg bg-blue-500 px-3 py-2 text-xs font-medium text-white hover:bg-blue-600">
                                     Detail
                                 </a>
-
+                                @canedit
                                 <a href="{{ route('receipts.edit', $item->id) }}"
                                     class="rounded-lg bg-yellow-500 px-3 py-2 text-xs font-medium text-white hover:bg-yellow-600">
                                     Edit
@@ -142,6 +142,7 @@
                                         class="rounded-lg bg-red-500 px-3 py-2 text-xs font-medium text-white hover:bg-red-600">
                                         Hapus
                                     </button>
+                                    @endcanedit
 
                                 </form>
 
