@@ -172,7 +172,9 @@
                     Dampak Rumah
                 </h3>
 
-                @if ($incident->houseImpact)
+                @if 
+                @canedit
+                ($incident->houseImpact)
                     <a href="{{ route('house_impacts.edit', [
                         'incidentReport' => $incident->id,
                         'id' => $incident->houseImpact->id,
@@ -185,6 +187,7 @@
                         class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
                         Tambah
                     </a>
+                @endcanedit
                 @endif
             </div>
 
@@ -239,7 +242,7 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Dampak Penduduk
                 </h3>
-
+                @canedit
                 @if ($incident->populationImpact)
                     <a href="#"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
@@ -251,6 +254,7 @@
                         Tambah
                     </a>
                 @endif
+                @endcanedit
             </div>
             @if ($incident->populationImpact)
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -328,7 +332,7 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Data Korban
                 </h3>
-
+                @canedit
                 @if ($incident->victim)
                     {{-- PERBAIKAN DI SINI: URL diubah agar mengarah ke route yang benar dengan dua ID --}}
                     <a href="{{ route('incident_reports.victims.edit', [
@@ -344,6 +348,7 @@
                         Tambah
                     </a>
                 @endif
+                @endcanedit
             </div>
             @if ($incident->victim)
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -385,7 +390,7 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Dampak Infrastruktur
                 </h3>
-
+                @canedit
                 @if ($incident->infrastructureImpacts->count())
                     <a href="{{ route('incident_reports.infrastructure_impacts.edit', $incident->id) }}"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
@@ -397,6 +402,7 @@
                         Tambah
                     </a>
                 @endif
+                @endcanedit
             </div>
             @if ($incident->infrastructureImpacts->count())
                 <div class="overflow-x-auto">
@@ -468,11 +474,12 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Dampak Lainnya
                 </h3>
-
+                @canedit
                 <a href="{{ route('other_impacts.create', $incident->id) }}"
                     class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
                     Tambah
                 </a>
+                @endcanedit
             </div>
             @if ($incident->otherImpacts->count())
                 <div class="overflow-x-auto">
@@ -553,11 +560,12 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Dokumen Kejadian
                 </h3>
-
+                @canedit
                 <a href="{{ route('incident_docs.create', $incident->id) }}"
                     class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
                     Tambah
                 </a>
+                @endcanedit
             </div>
             @if ($incident->incidentDocs->count())
                 <div class="space-y-3">
@@ -597,7 +605,7 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                     Riwayat Penanganan
                 </h3>
-
+                @canedit
                 @if ($incident->handlingHistories->count())
                     <a href="#"
                         class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
@@ -609,6 +617,7 @@
                         Tambah
                     </a>
                 @endif
+                @endcanedit
             </div>
             @if ($incident->handlingHistories->count())
                 <div class="space-y-5">
