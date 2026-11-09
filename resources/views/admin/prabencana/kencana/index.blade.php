@@ -55,7 +55,9 @@
                         <th scope="col" class="px-6 py-4 font-medium">Nama Aktivitas</th>
                         <th scope="col" class="px-6 py-4 font-medium">Status</th>
                         <th scope="col" class="px-6 py-4 font-medium">Tanggal Dibuat</th>
+                        @canedit
                         <th scope="col" class="px-6 py-4 font-medium text-center"></th>
+                        @endcanedit
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -97,6 +99,7 @@
                             {{ $item->created_at->format('d-m-Y H:i') }}
                         </td>
                         
+                        @canedit
                         <td class="px-6 py-4 text-center">
                             <!-- Dropdown Action (Tiga titik horizontal) -->
                             <div class="relative" x-data="{ open: false }" @click.outside="open = false">
@@ -123,10 +126,11 @@
                                 </div>
                             </div>
                         </td>
+                        @endcanedit
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                        <td colspan="{{ auth()->user()?->role === 'admin_praben' ? 6 : 5 }}" class="px-6 py-8 text-center text-gray-500">
                             Tidak ada data Kencana yang ditemukan.
                         </td>
                     </tr>

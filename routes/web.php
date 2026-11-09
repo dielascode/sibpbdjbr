@@ -494,13 +494,20 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('tools', ToolsController::class)->except(['show']);
     });
 
-    // ===== PRABENCANA =====
+    // ===== PRABENCANA: READ-ONLY SUPERADMIN, CRUD ADMIN PRABENCANA =====
+    Route::middleware('role:admin_praben')->group(function () {
+        Route::resource('destana', DestanaController::class)->except(['index', 'show']);
+        Route::resource('kencana', KencanaController::class)->except(['index', 'show']);
+        Route::resource('pestana', PestanaController::class)->except(['index', 'show']);
+        Route::resource('spab', SpabController::class)->except(['index', 'show']);
+    });
+
     Route::middleware('role:super_admin,admin_praben')->group(function () {
         Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
-        Route::resource('destana', DestanaController::class)->except(['show']);
-        Route::resource('kencana', KencanaController::class)->except(['show']);
-        Route::resource('pestana', PestanaController::class)->except(['show']);
-        Route::resource('spab', SpabController::class);
+        Route::resource('destana', DestanaController::class)->only(['index']);
+        Route::resource('kencana', KencanaController::class)->only(['index']);
+        Route::resource('pestana', PestanaController::class)->only(['index']);
+        Route::resource('spab', SpabController::class)->only(['index', 'show']);
     });
 
     // ===== PUSDALOP =====
