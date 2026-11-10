@@ -17,25 +17,34 @@
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            {{-- Desa --}}
-            <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Desa
-                </label>
-                <select name="village_id" required
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    <option value="">-- Pilih Desa --</option>
-                    @foreach ($villages as $village)
-                        <option value="{{ $village->id }}" {{ old('village_id', $destana->village_id) == $village->id ? 'selected' : '' }}>
-                            {{ $village->name }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('village_id')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+{{-- Village ID (Desa/Kelurahan) - Standalone Searchable --}}
+<div class="relative" id="desa-wrapper">
+    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+        Desa / Kelurahan <span class="text-red-500">*</span>
+    </label>
 
+    {{-- Input hidden untuk dikirim ke Controller (misal: 'desa_id' atau 'village_id') --}}
+    <input type="hidden" name="village_id" id="hidden_village_id" value="{{ old('village_id') }}">
+
+    {{-- Input text untuk interaksi user (mengetik/mencari) --}}
+    <input type="text" id="search_village" autocomplete="off" placeholder="-- Ketik / Pilih Desa --" 
+        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 @error('village_id') border-red-500 @enderror">
+
+    {{-- Dropdown List --}}
+    <ul id="village_list" class="absolute z-50 w-full bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg mt-1 hidden max-h-60 overflow-y-auto">
+        {{-- Asumsi Controller sudah mengirimkan variabel $villages (Semua desa di Jember) --}}
+        @foreach($villages as $village)
+            <li data-id="{{ $village->id }}" data-name="{{ $village->name ?? 'Desa ' . $village->id }}" 
+                class="px-4 py-2.5 text-sm text-gray-800 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                {{ $village->name ?? 'Desa ' . $village->id }}
+            </li>
+        @endforeach
+    </ul>
+
+    @error('village_id')
+        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+    @enderror
+</div>
             {{-- Nama Kepala Desa / Ketua --}}
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -141,6 +150,71 @@
                 fileSkInput.value = '';
             }
         });
+    </script>
+
+    {{-- Logika JS Untuk Pencarian Desa --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+    const searchVillage = document.getElementById('search_village');
+    const hiddenVillage = document.getElementById('hidden_village_id');
+    const villageListWrapper = document.getElementById('village_list');
+    const villageListItems = villageListWrapper.querySelectorAll('li');
+
+    // 1. Inisialisasi: Jika ada old() value akibat error validasi
+    const oldVillageId = hiddenVillage.value;
+    if (oldVillageId) {
+        const selectedItem = Array.from(villageListItems).find(item => item.dataset.id === oldVillageId);
+        if (selectedItem) {
+            searchVillage.value = selectedItem.dataset.name;
+        }
+    }
+
+    // 2. Tampilkan dropdown saat input difokuskan
+    searchVillage.addEventListener('focus', function () {
+        villageListWrapper.classList.remove('hidden');
+    });
+
+    // 3. Logika Pencarian/Filtering
+    searchVillage.addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        villageListWrapper.classList.remove('hidden');
+
+        villageListItems.forEach(item => {
+            const textName = item.dataset.name.toLowerCase();
+            if (textName.includes(filter)) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+
+    // 4. Aksi saat opsi desa dipilih
+    villageListItems.forEach(item => {
+        item.addEventListener('click', function () {
+            searchVillage.value = this.dataset.name;
+            hiddenVillage.value = this.dataset.id;
+            villageListWrapper.classList.add('hidden');
+        });
+    });
+
+    // 5. UX: Tutup dropdown jika user klik di area luar
+    document.addEventListener('click', function (e) {
+        const wrapper = document.getElementById('desa-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+            villageListWrapper.classList.add('hidden');
+            
+            // Kembalikan teks jika user tidak memilih dari list
+            const currentSelected = Array.from(villageListItems).find(item => item.dataset.id === hiddenVillage.value);
+            if (currentSelected) {
+                searchVillage.value = currentSelected.dataset.name;
+            } else {
+                searchVillage.value = '';
+                hiddenVillage.value = '';
+            }
+        }
+    });
+});
     </script>
 @endpush
 @endsection
