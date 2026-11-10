@@ -16,7 +16,10 @@ class ReceiptHistoryDetail extends Model
         'item_id',
         'qty',
         'unit_id',
+        'batch_number',
+        'expired_date',
     ];
+
     public function receipt()
     {
         return $this->belongsTo(ReceiptHistory::class, 'receipt_id');
@@ -39,11 +42,12 @@ class ReceiptHistoryDetail extends Model
             'receipt_detail_id'
         );
     }
+
     public function receiptHistory()
-{
-    return $this->belongsTo(
-        ReceiptHistory::class,
-        'receipt_id'
-    );
-}
+    {
+        return $this->belongsTo(
+            ReceiptHistory::class,
+            'receipt_id'
+        );
+    }
 }

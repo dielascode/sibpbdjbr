@@ -202,14 +202,19 @@
                 >
                     <option value="">-- Pilih Status --</option>
 
-                    <option value="Aktif"
-                        {{ old('status', $spab->status) == 'Aktif' ? 'selected' : '' }}>
-                        Aktif
+                    <option value="Tangguh"
+                        {{ old('status', $spab->status) == 'Tangguh' ? 'selected' : '' }}>
+                        Tangguh
                     </option>
 
-                    <option value="Pratama"
-                        {{ old('status', $spab->status) == 'Pratama' ? 'selected' : '' }}>
-                        Pratama
+                    <option value="Tanggap"
+                        {{ old('status', $spab->status) == 'Tanggap' ? 'selected' : '' }}>
+                        Tanggap
+                    </option>
+
+                    <option value="Tangkas"
+                        {{ old('status', $spab->status) == 'Tangkas' ? 'selected' : '' }}>
+                        Tangkas
                     </option>
                 </select>
 

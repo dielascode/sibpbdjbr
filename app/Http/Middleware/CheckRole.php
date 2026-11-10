@@ -22,19 +22,18 @@ class CheckRole
 
         // Super admin = view only
         if ($user->role === 'super_admin') {
-        $routeName = $request->route()?->getName() ?? '';
+            $routeName = $request->route()?->getName() ?? '';
+            $isExempt = str_starts_with($routeName, 'user.')
+                || str_starts_with($routeName, 'tools.')
+                || in_array($routeName, ['receipts.approve', 'receipts.reject'], true);
 
-        // user & tools dikecualikan dari aturan view-only
-        $exempt = str_starts_with($routeName, 'user.')
-            || str_starts_with($routeName, 'tools.');
-
-        $isWrite = ! $request->isMethodSafe();
-        $isForm  = str_ends_with($routeName, '.create')
+            $isWrite = ! $request->isMethodSafe();
+            $isForm = str_ends_with($routeName, '.create')
                 || str_ends_with($routeName, '.edit');
 
-    if (! $exempt && ($isWrite || $isForm)) {
-        abort(403, 'Super admin hanya dapat melihat data.');
-    }
+            if (! $isExempt && ($isWrite || $isForm)) {
+                abort(403, 'Super admin hanya dapat melihat data.');
+            }
         }
 
         return $next($request);

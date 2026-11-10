@@ -9,6 +9,7 @@ use App\Models\ReceiptHistoryDetail;
 use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -19,6 +20,7 @@ class ReceiptHistoryDetailController extends Controller
     public function create($receipt)
     {
         $receipt = ReceiptHistory::findOrFail($receipt);
+        $this->ensureReceiptEditable($receipt);
 
         $items = Item::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
@@ -32,6 +34,10 @@ class ReceiptHistoryDetailController extends Controller
     public function store(Request $request, $receipt)
     {
         $receipt = ReceiptHistory::findOrFail($receipt);
+        $this->ensureReceiptEditable($receipt);
+
+        $uniqueBatchNumber = Rule::unique('batch_stocks', 'batch_number');
+        $uniqueDetailBatchNumber = Rule::unique('receipt_history_details', 'batch_number');
 
         $validated = $request->validate([
             'item_id' => [
@@ -54,7 +60,8 @@ class ReceiptHistoryDetailController extends Controller
                 'required',
                 'string',
                 'max:50',
-                'unique:batch_stocks,batch_number',
+                $uniqueBatchNumber,
+                $uniqueDetailBatchNumber,
             ],
 
             'date_exp' => [
@@ -82,36 +89,32 @@ class ReceiptHistoryDetailController extends Controller
             'date_exp.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal penerimaan.',
         ]);
 
-        DB::transaction(function () use ($validated, $receipt) {
+        DB::transaction(function () use ($validated, $receipt): void {
+            $lockedReceipt = ReceiptHistory::query()
+                ->whereKey($receipt->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $this->ensureReceiptEditable($lockedReceipt);
 
-            $detail = ReceiptHistoryDetail::create([
+            ReceiptHistoryDetail::create([
                 'receipt_id' => $receipt->id,
                 'item_id' => $validated['item_id'],
                 'qty' => $validated['qty'],
                 'unit_id' => $validated['unit_id'],
-            ]);
-
-            // 2. Buat stok batch
-            BatchStock::create([
-                'item_id' => $validated['item_id'],
-                'receipt_detail_id' => $detail->id,
-                'package_detail_id' => null,
                 'batch_number' => $validated['batch_number'],
-                'date_in' => $receipt->date,
-                'date_exp' => $validated['date_exp'] ?? null,
-                'qty_in' => $validated['qty'],
-                'qty_avb' => $validated['qty'],
+                'expired_date' => $validated['date_exp'] ?? null,
             ]);
         });
 
         return redirect()
             ->route('receipts.show', $receipt->id)
-            ->with('success', 'Barang berhasil ditambahkan ke penerimaan dan stok batch berhasil dibuat.');
+            ->with('success', 'Barang berhasil ditambahkan. Stok akan dicatat setelah penerimaan disetujui.');
     }
 
     public function edit(int $receiptId, int $detailId): View
     {
         $receipt = ReceiptHistory::findOrFail($receiptId);
+        $this->ensureReceiptEditable($receipt);
         $detail = $receipt->details()
             ->with(['item', 'unit', 'batchStock'])
             ->findOrFail($detailId);
@@ -127,21 +130,25 @@ class ReceiptHistoryDetailController extends Controller
     public function update(Request $request, int $receiptId, int $detailId): RedirectResponse
     {
         $receipt = ReceiptHistory::findOrFail($receiptId);
+        $this->ensureReceiptEditable($receipt);
         $detail = $receipt->details()
             ->with('batchStock')
             ->findOrFail($detailId);
-        $batch = $detail->batchStock;
         $uniqueBatchNumber = Rule::unique('batch_stocks', 'batch_number');
-
-        if ($batch !== null) {
-            $uniqueBatchNumber->ignore($batch->id);
-        }
+        $uniqueDetailBatchNumber = Rule::unique('receipt_history_details', 'batch_number')
+            ->ignore($detail->id);
 
         $validated = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
             'qty' => ['required', 'integer', 'min:1'],
             'unit_id' => ['required', 'exists:units,id'],
-            'batch_number' => ['required', 'string', 'max:50', $uniqueBatchNumber],
+            'batch_number' => [
+                'required',
+                'string',
+                'max:50',
+                $uniqueBatchNumber,
+                $uniqueDetailBatchNumber,
+            ],
             'date_exp' => [
                 'nullable',
                 'date',
@@ -167,26 +174,10 @@ class ReceiptHistoryDetailController extends Controller
                 ->whereKey($receiptId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->ensureReceiptEditable($receipt);
             $detail = $receipt->details()
                 ->lockForUpdate()
                 ->findOrFail($detailId);
-            $batches = BatchStock::query()
-                ->where('receipt_detail_id', $detail->id)
-                ->lockForUpdate()
-                ->get();
-
-            if ($batches->count() > 1) {
-                throw ValidationException::withMessages([
-                    'batch_number' => 'Detail barang memiliki lebih dari satu batch dan tidak dapat diubah.',
-                ]);
-            }
-
-            $batch = $batches->first();
-            if ($batch?->hasBeenUsed()) {
-                throw ValidationException::withMessages([
-                    'qty' => 'Barang tidak dapat diubah karena stok batch sudah digunakan.',
-                ]);
-            }
 
             if (! empty($validated['date_exp']) && $validated['date_exp'] < $receipt->date->format('Y-m-d')) {
                 throw ValidationException::withMessages([
@@ -198,31 +189,14 @@ class ReceiptHistoryDetailController extends Controller
                 'item_id' => $validated['item_id'],
                 'qty' => $validated['qty'],
                 'unit_id' => $validated['unit_id'],
-            ]);
-
-            $batchAttributes = [
-                'item_id' => $validated['item_id'],
                 'batch_number' => $validated['batch_number'],
-                'date_in' => $receipt->date->format('Y-m-d'),
-                'date_exp' => $validated['date_exp'] ?? null,
-                'qty_in' => $validated['qty'],
-                'qty_avb' => $validated['qty'],
-            ];
-
-            if ($batch === null) {
-                $batchAttributes['receipt_detail_id'] = $detail->id;
-                $batchAttributes['package_detail_id'] = null;
-                BatchStock::create($batchAttributes);
-
-                return;
-            }
-
-            $batch->update($batchAttributes);
+                'expired_date' => $validated['date_exp'] ?? null,
+            ]);
         });
 
         return redirect()
             ->route('receipts.show', $receiptId)
-            ->with('success', 'Detail barang berhasil diperbarui.');
+            ->with('success', 'Detail barang berhasil diperbarui. Perubahan stok menunggu persetujuan.');
     }
 
     public function destroy(int $receiptId, int $detailId): RedirectResponse
@@ -232,6 +206,7 @@ class ReceiptHistoryDetailController extends Controller
                 ->whereKey($receiptId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->ensureReceiptEditable($receipt);
             $detail = $receipt->details()
                 ->lockForUpdate()
                 ->findOrFail($detailId);
@@ -253,5 +228,15 @@ class ReceiptHistoryDetailController extends Controller
                 ->route('receipts.show', $receipt->id)
                 ->with('success', 'Barang berhasil dihapus dari penerimaan.');
         });
+    }
+
+    private function ensureReceiptEditable(ReceiptHistory $receipt): void
+    {
+        abort_unless(
+            Auth::user()?->role === 'admin_logistik'
+                && in_array($receipt->status, ['draft', 'rejected'], true),
+            403,
+            'Detail hanya dapat diubah admin logistik saat penerimaan masih berupa draf atau ditolak.',
+        );
     }
 }

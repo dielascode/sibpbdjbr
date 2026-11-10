@@ -81,7 +81,7 @@
                     Nomor Batch
                 </label>
                 <input type="text" name="batch_number" id="batch_number"
-                    value="{{ old('batch_number', $detail->batchStock?->batch_number) }}" maxlength="50" required
+                    value="{{ old('batch_number', $detail->batch_number ?? $detail->batchStock?->batch_number) }}" maxlength="50" required
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                 @error('batch_number')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
@@ -93,7 +93,7 @@
                     Tanggal Kedaluwarsa
                 </label>
                 <input type="date" name="date_exp" id="date_exp"
-                    value="{{ old('date_exp', $detail->batchStock?->date_exp) }}"
+                    value="{{ old('date_exp', $detail->expired_date ?? $detail->batchStock?->date_exp) }}"
                     min="{{ $receipt->date->format('Y-m-d') }}"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                 @error('date_exp')

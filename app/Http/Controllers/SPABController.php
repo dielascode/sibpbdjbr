@@ -70,7 +70,7 @@ class SPABController extends Controller
 
             'status' => [
                 'required',
-                'in:Aktif,Pratama',
+                'in:Tangguh,Tanggap,Tangkas',
             ],
 
             'address' => [
@@ -147,7 +147,7 @@ class SPABController extends Controller
             'level_education.in' => 'Jenjang pendidikan tidak valid.',
 
             'status.required' => 'Status wajib dipilih.',
-            'status.in' => 'Status hanya boleh Aktif atau Pratama.',
+            'status.in' => 'Status hanya boleh Tangguh, Tanggap, atau Tangkas.',
 
             'address.required' => 'Alamat wajib diisi.',
             'address.min' => 'Alamat minimal 10 karakter.',
@@ -231,7 +231,7 @@ class SPABController extends Controller
                     'name' => 'Data SPAB tersebut sudah terdaftar. Silakan periksa kembali karena data yang sama tidak boleh dimasukkan dua kali.'
                 ]);
         }
-        
+
         if ($request->hasFile('dokumen_spab')) {
             $validated['dokumen_spab'] = $request
                 ->file('dokumen_spab')
@@ -239,7 +239,6 @@ class SPABController extends Controller
         } else {
             $validated['dokumen_spab'] = null;
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -259,7 +258,9 @@ class SPABController extends Controller
      */
     public function show(Spab $spab)
     {
-        return view('admin.prabencana.spab.show', compact('spab'));
+        $spab->load(['subdistrict', 'village']);
+
+        return view('admin.prabencana.spab.index', compact('spab'));
     }
 
     /**
@@ -312,7 +313,7 @@ class SPABController extends Controller
 
             'status' => [
                 'required',
-                'in:Aktif,Pratama',
+                'in:Tangguh,Tanggap,Tangkas',
             ],
 
             'address' => [
@@ -341,7 +342,7 @@ class SPABController extends Controller
                 'date_format:Y-m-d',
                 'after_or_equal:' . today()->toDateString(),
             ],
-            
+
                         // Jumlah siswa
             'jumlah_siswa' => [
                 'required',
@@ -390,7 +391,7 @@ class SPABController extends Controller
             'level_education.in' => 'Jenjang pendidikan tidak valid.',
 
             'status.required' => 'Status wajib dipilih.',
-            'status.in' => 'Status hanya boleh Aktif atau Pratama.',
+            'status.in' => 'Status hanya boleh Tangguh, Tanggap, atau Tangkas.',
 
             'address.required' => 'Alamat wajib diisi.',
             'address.min' => 'Alamat minimal 10 karakter.',
