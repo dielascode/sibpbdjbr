@@ -3,6 +3,18 @@
 @section('content')
     <x-common.page-breadcrumb pageTitle="Detail Penerimaan Barang" />
 
+    @php
+        $statusLabels = [
+            'draft' => ['Draf', 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
+            'pending' => ['Menunggu Validasi', 'bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-400'],
+            'approved' => ['Disetujui', 'bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400'],
+            'rejected' => ['Ditolak', 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-400'],
+        ];
+        [$statusLabel, $statusClass] = $statusLabels[$receipt->status] ?? [$receipt->status, 'bg-gray-100 text-gray-700'];
+        $isAdminLogistik = auth()->user()?->role === 'admin_logistik';
+        $canEditReceipt = $isAdminLogistik && in_array($receipt->status, ['draft', 'rejected'], true);
+    @endphp
+
     <div class="space-y-5">
 
         @if (session('success'))
@@ -14,6 +26,16 @@
         @if (session('error'))
             <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
                 {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -39,21 +61,23 @@
                         Kembali
                     </a>
 
-                    <a href="{{ route('receipts.edit', $receipt->id) }}"
-                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white">
-                        Edit
-                    </a>
+                    @if ($canEditReceipt)
+                        <a href="{{ route('receipts.edit', $receipt->id) }}"
+                            class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white">
+                            Edit
+                        </a>
 
-                    <form action="{{ route('receipts.destroy', $receipt->id) }}" method="POST"
-                        onsubmit="return confirm('Yakin ingin menghapus data penerimaan ini?')">
-                        @csrf
-                        @method('DELETE')
+                        <form action="{{ route('receipts.destroy', $receipt->id) }}" method="POST"
+                            onsubmit="return confirm('Yakin ingin menghapus data penerimaan ini?')">
+                            @csrf
+                            @method('DELETE')
 
-                        <button type="submit"
-                            class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">
-                            Hapus
-                        </button>
-                    </form>
+                            <button type="submit"
+                                class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">
+                                Hapus
+                            </button>
+                        </form>
+                    @endif
 
                 </div>
 
@@ -83,6 +107,20 @@
                 </div>
 
                 <div>
+                    <p class="text-sm text-gray-500">Status</p>
+                    <p class="mt-1">
+                        <span class="inline-flex rounded-full px-3 py-1 text-xs font-medium {{ $statusClass }}">
+                            {{ $statusLabel }}
+                        </span>
+                    </p>
+                    @if ($receipt->submitted_at)
+                        <p class="mt-1 text-xs text-gray-500">
+                            Diajukan {{ $receipt->submitted_at->format('d/m/Y H:i') }}
+                        </p>
+                    @endif
+                </div>
+
+                <div>
                     <p class="text-sm text-gray-500">Pencatat</p>
                     <p class="mt-1 font-medium text-gray-800 dark:text-white">
                         {{ $receipt->user->name ?? '-' }}
@@ -106,6 +144,62 @@
             @endif
 
         </div>
+
+        @if ($receipt->status === 'rejected' && $receipt->rejection_reason)
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                <p class="font-semibold">Alasan penolakan</p>
+                <p class="mt-1">{{ $receipt->rejection_reason }}</p>
+                @if ($receipt->reviewer)
+                    <p class="mt-2 text-xs">Ditinjau oleh {{ $receipt->reviewer->name }} pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.</p>
+                @endif
+            </div>
+        @elseif ($receipt->status === 'approved' && $receipt->reviewer)
+            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300">
+                Disetujui oleh {{ $receipt->reviewer->name }} pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.
+            </div>
+        @endif
+
+        @if ($canEditReceipt && $receipt->details->isNotEmpty())
+            <div class="flex justify-end">
+                <form action="{{ route('receipts.submit', $receipt) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                        onclick="return confirm('Ajukan penerimaan ini untuk divalidasi superadmin?')">
+                        Ajukan Validasi
+                    </button>
+                </form>
+            </div>
+        @elseif (auth()->user()?->role === 'super_admin' && $receipt->status === 'pending')
+            <div class="grid gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/30 dark:bg-amber-500/5 md:grid-cols-2">
+                <form action="{{ route('receipts.approve', $receipt) }}" method="POST" class="flex items-end">
+                    @csrf
+                    <button type="submit"
+                        class="w-full rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700"
+                        onclick="return confirm('Setujui penerimaan ini dan catat stok barang?')">
+                        Setujui dan Catat Stok
+                    </button>
+                </form>
+
+                <form action="{{ route('receipts.reject', $receipt) }}" method="POST" class="space-y-2">
+                    @csrf
+                    <label for="rejection_reason" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Alasan penolakan
+                    </label>
+                    <textarea id="rejection_reason" name="rejection_reason" rows="2" required maxlength="2000"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                        placeholder="Jelaskan bagian yang harus diperbaiki">{{ old('rejection_reason') }}</textarea>
+                    @error('rejection_reason')
+                        <p class="text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                    <button type="submit"
+                        class="w-full rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700"
+                        onclick="return confirm('Tolak penerimaan ini?')">
+                        Tolak Penerimaan
+                    </button>
+                </form>
+            </div>
+        @endif
 
         <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
             <h3 class="text-lg font-semibold text-gray-800">Lampiran</h3>
@@ -152,14 +246,14 @@
                         Daftar barang yang masuk dalam penerimaan ini.
                     </p>
                 </div>
-                @canedit
-                <a href="{{ route('receipts.details.create', $receipt->id) }}"
-                    class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                @if ($canEditReceipt)
+                    <a href="{{ route('receipts.details.create', $receipt->id) }}"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
 
-                    + Tambah Barang
+                        + Tambah Barang
 
-                </a>
-                @endcanedit
+                    </a>
+                @endif
 
             </div>
 
@@ -185,6 +279,14 @@
 
                             <th class="px-5 py-3 text-left text-sm font-medium text-gray-500">
                                 Satuan
+                            </th>
+
+                            <th class="px-5 py-3 text-left text-sm font-medium text-gray-500">
+                                Nomor Batch
+                            </th>
+
+                            <th class="px-5 py-3 text-left text-sm font-medium text-gray-500">
+                                Kedaluwarsa
                             </th>
 
                             <th class="px-5 py-3 text-left text-sm font-medium text-gray-500">
@@ -216,26 +318,36 @@
                                     {{ $detail->unit->name ?? '-' }}
                                 </td>
 
+                                <td class="px-5 py-4 text-sm">
+                                    {{ $detail->batch_number ?? $detail->batchStock?->batch_number ?? '-' }}
+                                </td>
+
+                                <td class="px-5 py-4 text-sm">
+                                    {{ $detail->expired_date ?? $detail->batchStock?->date_exp ?? '-' }}
+                                </td>
+
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-2">
-                                        @canedit
-                                        <a href="{{ route('receipts.details.edit', [$receipt->id, $detail->id]) }}"
-                                            class="rounded-lg bg-yellow-500 px-3 py-2 text-xs font-medium text-white hover:bg-yellow-600">
-                                            Edit
-                                        </a>
-                                        @endcanedit
-                                        <form
-                                            action="{{ route('receipts.details.destroy', [$receipt->id, $detail->id]) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus barang ini dari penerimaan?')">
-                                            @csrf
-                                            @method('DELETE')
+                                        @if ($canEditReceipt)
+                                            <a href="{{ route('receipts.details.edit', [$receipt->id, $detail->id]) }}"
+                                                class="rounded-lg bg-yellow-500 px-3 py-2 text-xs font-medium text-white hover:bg-yellow-600">
+                                                Edit
+                                            </a>
+                                            <form
+                                                action="{{ route('receipts.details.destroy', [$receipt->id, $detail->id]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Yakin ingin menghapus barang ini dari penerimaan?')">
+                                                @csrf
+                                                @method('DELETE')
 
-                                            <button type="submit"
-                                                class="rounded-lg bg-red-500 px-3 py-2 text-xs font-medium text-white hover:bg-red-600">
-                                                Hapus
-                                            </button>
-                                        </form>
+                                                <button type="submit"
+                                                    class="rounded-lg bg-red-500 px-3 py-2 text-xs font-medium text-white hover:bg-red-600">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-gray-400">Terkunci</span>
+                                        @endif
                                     </div>
                                 </td>
 
@@ -245,7 +357,7 @@
 
                             <tr>
 
-                                <td colspan="5" class="px-5 py-10 text-center text-sm text-gray-500">
+                                <td colspan="7" class="px-5 py-10 text-center text-sm text-gray-500">
                                     Belum ada barang dalam penerimaan ini.
                                 </td>
 

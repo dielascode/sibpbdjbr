@@ -4,21 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\BatchStock;
 use App\Models\ReceiptHistory;
+use App\Models\ReceiptHistoryDetail;
 use App\Models\Source;
 use App\Models\Storage;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage as FileStorage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Storage as FileStorage;
 
 class ReceiptHistoryController extends Controller
 {
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $validated = $request->validate([
+            'status' => ['nullable', Rule::in(['draft', 'pending', 'approved', 'rejected'])],
+        ]);
 
         $data = ReceiptHistory::with([
             'source',
@@ -26,21 +32,26 @@ class ReceiptHistoryController extends Controller
             'user',
         ])
             ->when($search, function ($query) use ($search) {
-                $query->where('rec_number', 'like', '%'.$search.'%')
-                    ->orWhereHas('source', function ($q) use ($search) {
-                        $q->where('name', 'like', '%'.$search.'%');
-                    })
-                    ->orWhereHas('storage', function ($q) use ($search) {
-                        $q->where('name', 'like', '%'.$search.'%');
-                    });
+                $query->where(function ($query) use ($search) {
+                    $query->where('rec_number', 'like', '%'.$search.'%')
+                        ->orWhereHas('source', function ($q) use ($search) {
+                            $q->where('name', 'like', '%'.$search.'%');
+                        })
+                        ->orWhereHas('storage', function ($q) use ($search) {
+                            $q->where('name', 'like', '%'.$search.'%');
+                        });
+                });
             })
+            ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
+        $status = $validated['status'] ?? '';
+
         return view(
             'admin.logistic.receipt.index',
-            compact('data', 'search')
+            compact('data', 'search', 'status')
         );
     }
 
@@ -78,12 +89,12 @@ class ReceiptHistoryController extends Controller
                 'nullable',
                 'string',
             ],
-            'photo'    => [
-                'nullable', 'image', 
+            'photo' => [
+                'nullable', 'image',
                 'mimes:jpg,jpeg,png', 'max:4096'],
 
             'document' => [
-                'nullable', 'file', 
+                'nullable', 'file',
                 'mimes:pdf,doc,docx', 'max:10240'],
         ], [
             'date.required' => 'Tanggal penerimaan wajib diisi.',
@@ -121,10 +132,8 @@ class ReceiptHistoryController extends Controller
 
         $validated['rec_number'] = $recNumber;
 
-        // User yang sedang login
-        $validated['user_id'] = 2;
-        //$validated['user_id'] = auth()->id();
-        // $validated['user_id'] = Auth::user();
+        $validated['user_id'] = Auth::id();
+        $validated['status'] = 'draft';
 
         $receipt = ReceiptHistory::create($validated);
 
@@ -139,8 +148,10 @@ class ReceiptHistoryController extends Controller
             'source',
             'storage',
             'user',
+            'reviewer',
             'details.item',
             'details.unit',
+            'details.batchStock',
         ])->findOrFail($id);
 
         return view(
@@ -152,6 +163,7 @@ class ReceiptHistoryController extends Controller
     public function edit(int $id): View
     {
         $receipt = ReceiptHistory::findOrFail($id);
+        $this->ensureEditable($receipt);
 
         $sources = Source::orderBy('name')->get();
         $storages = Storage::orderBy('name')->get();
@@ -169,6 +181,7 @@ class ReceiptHistoryController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $receipt = ReceiptHistory::findOrFail($id);
+        $this->ensureEditable($receipt);
 
         $validated = $request->validate([
             'rec_number' => [
@@ -216,46 +229,140 @@ class ReceiptHistoryController extends Controller
             'desc.string' => 'Keterangan harus berupa teks.',
         ]);
 
-            foreach (['photo' => 'receipts/photos', 'document' => 'receipts/documents'] as $field => $dir) {
-        if ($request->hasFile($field)) {
-            if ($receipt->$field) {
-                FileStorage::disk('public')->delete($receipt->$field);
+        $filesToDelete = [];
+        foreach (['photo' => 'receipts/photos', 'document' => 'receipts/documents'] as $field => $directory) {
+            if ($request->hasFile($field)) {
+                if ($receipt->$field) {
+                    $filesToDelete[] = $receipt->$field;
+                }
+
+                $validated[$field] = $request->file($field)->store($directory, 'public');
+            } elseif ($request->boolean("remove_$field") && $receipt->$field) {
+                $filesToDelete[] = $receipt->$field;
+                $validated[$field] = null;
             }
-            $validated[$field] = $request->file($field)->store($dir, 'public');
-        } elseif ($request->boolean("remove_$field") && $receipt->$field) {
-            FileStorage::disk('public')->delete($receipt->$field);
-            $validated[$field] = null;
         }
-    }
 
         DB::transaction(function () use ($id, $validated): void {
             $receipt = ReceiptHistory::query()
                 ->whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
-
-            $detailIds = $receipt->details()->pluck('id');
-            $batches = BatchStock::query()
-                ->whereIn('receipt_detail_id', $detailIds)
-                ->lockForUpdate()
-                ->get();
-
-            if ($batches->contains(fn (BatchStock $batch): bool => $batch->date_exp !== null && $batch->date_exp < $validated['date'])) {
-                throw ValidationException::withMessages([
-                    'date' => 'Tanggal penerimaan tidak boleh setelah tanggal kedaluwarsa barang.',
-                ]);
-            }
+            $this->ensureEditable($receipt);
 
             $receipt->update($validated);
-
-            BatchStock::query()
-                ->whereIn('receipt_detail_id', $detailIds)
-                ->update(['date_in' => $validated['date']]);
         });
+
+        foreach ($filesToDelete as $path) {
+            FileStorage::disk('public')->delete($path);
+        }
 
         return redirect()
             ->route('receipts.show', $id)
             ->with('success', 'Data penerimaan berhasil diperbarui.');
+    }
+
+    public function submit(ReceiptHistory $receipt): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'admin_logistik', 403);
+
+        DB::transaction(function () use ($receipt): void {
+            $lockedReceipt = ReceiptHistory::query()
+                ->whereKey($receipt->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $this->ensureEditable($lockedReceipt);
+            $this->receiptDetailsForApproval($lockedReceipt);
+
+            $lockedReceipt->update([
+                'status' => 'pending',
+                'submitted_at' => now(),
+            ]);
+        });
+
+        return redirect()
+            ->route('receipts.show', $receipt)
+            ->with('success', 'Penerimaan berhasil diajukan untuk validasi superadmin.');
+    }
+
+    public function approve(ReceiptHistory $receipt): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'super_admin', 403);
+
+        DB::transaction(function () use ($receipt): void {
+            $lockedReceipt = ReceiptHistory::query()
+                ->whereKey($receipt->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedReceipt->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'status' => 'Hanya penerimaan yang menunggu validasi yang dapat disetujui.',
+                ]);
+            }
+
+            $details = $this->receiptDetailsForApproval($lockedReceipt);
+
+            foreach ($details as $detail) {
+                BatchStock::create([
+                    'item_id' => $detail->item_id,
+                    'receipt_detail_id' => $detail->id,
+                    'package_detail_id' => null,
+                    'batch_number' => $detail->batch_number,
+                    'date_in' => $lockedReceipt->date,
+                    'date_exp' => $detail->expired_date,
+                    'qty_in' => $detail->qty,
+                    'qty_avb' => $detail->qty,
+                ]);
+            }
+
+            $lockedReceipt->update([
+                'status' => 'approved',
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+                'rejection_reason' => null,
+            ]);
+        });
+
+        return redirect()
+            ->route('receipts.show', $receipt)
+            ->with('success', 'Penerimaan disetujui dan stok barang berhasil dicatat.');
+    }
+
+    public function reject(Request $request, ReceiptHistory $receipt): RedirectResponse
+    {
+        abort_unless(Auth::user()?->role === 'super_admin', 403);
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:2000'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 2000 karakter.',
+        ]);
+
+        DB::transaction(function () use ($receipt, $validated): void {
+            $lockedReceipt = ReceiptHistory::query()
+                ->whereKey($receipt->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedReceipt->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'status' => 'Hanya penerimaan yang menunggu validasi yang dapat ditolak.',
+                ]);
+            }
+
+            $lockedReceipt->update([
+                'status' => 'rejected',
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+                'rejection_reason' => $validated['rejection_reason'],
+            ]);
+        });
+
+        return redirect()
+            ->route('receipts.show', $receipt)
+            ->with('success', 'Penerimaan ditolak. Admin logistik dapat memperbaiki dan mengajukannya kembali.');
     }
 
     public function destroy(int $id): RedirectResponse
@@ -265,6 +372,7 @@ class ReceiptHistoryController extends Controller
                 ->whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->ensureEditable($receipt);
 
             $detailIds = $receipt->details()->pluck('id');
             $batches = BatchStock::query()
@@ -290,5 +398,67 @@ class ReceiptHistoryController extends Controller
                 ->route('receipts.index')
                 ->with('success', 'Data penerimaan berhasil dihapus.');
         });
+    }
+
+    private function ensureEditable(ReceiptHistory $receipt): void
+    {
+        abort_unless(
+            Auth::user()?->role === 'admin_logistik'
+                && in_array($receipt->status, ['draft', 'rejected'], true),
+            403,
+            'Penerimaan hanya dapat diubah admin logistik saat masih berupa draf atau ditolak.',
+        );
+    }
+
+    private function receiptDetailsForApproval(ReceiptHistory $receipt): Collection
+    {
+        $details = $receipt->details()
+            ->lockForUpdate()
+            ->get();
+
+        if ($details->isEmpty()) {
+            throw ValidationException::withMessages([
+                'details' => 'Tambahkan minimal satu barang sebelum mengajukan validasi.',
+            ]);
+        }
+
+        $batchNumbers = [];
+        foreach ($details as $detail) {
+            if (blank($detail->batch_number) || $detail->qty < 1) {
+                throw ValidationException::withMessages([
+                    'details' => 'Setiap barang harus memiliki nomor batch dan jumlah lebih dari nol.',
+                ]);
+            }
+
+            if ($detail->expired_date !== null && $detail->expired_date < $receipt->date->format('Y-m-d')) {
+                throw ValidationException::withMessages([
+                    'details' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal penerimaan.',
+                ]);
+            }
+
+            $batchNumbers[] = $detail->batch_number;
+        }
+
+        if (count($batchNumbers) !== count(array_unique($batchNumbers))) {
+            throw ValidationException::withMessages([
+                'details' => 'Nomor batch tidak boleh digunakan lebih dari satu kali dalam penerimaan ini.',
+            ]);
+        }
+
+        $alreadyUsed = BatchStock::query()
+            ->whereIn('batch_number', $batchNumbers)
+            ->exists();
+        $alreadySubmitted = ReceiptHistoryDetail::query()
+            ->whereIn('batch_number', $batchNumbers)
+            ->where('receipt_id', '!=', $receipt->id)
+            ->exists();
+
+        if ($alreadyUsed || $alreadySubmitted) {
+            throw ValidationException::withMessages([
+                'details' => 'Salah satu nomor batch sudah digunakan pada penerimaan lain.',
+            ]);
+        }
+
+        return $details;
     }
 }

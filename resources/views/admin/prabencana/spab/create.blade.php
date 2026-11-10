@@ -2,470 +2,368 @@
 
 @section('content')
 
-<x-common.page-breadcrumb pageTitle="Tambah SPAB" />
+    <x-common.page-breadcrumb pageTitle="Tambah SPAB" />
 
-<x-common.component-card title="Tambah SPAB (Satuan Pendidikan Aman Bencana)">
+    <x-common.component-card title="Tambah SPAB (Satuan Pendidikan Aman Bencana)">
 
-    {{-- ERROR UMUM --}}
-    @if ($errors->any())
-        <div class="mb-6 rounded-lg border border-red-500 bg-red-500/10 p-4">
-            <div class="font-semibold text-red-500">
-                Data belum dapat disimpan.
+        {{-- ERROR UMUM --}}
+        @if ($errors->any())
+            <div class="mb-6 rounded-lg border border-red-500 bg-red-500/10 p-4">
+                <div class="font-semibold text-red-500">
+                    Data belum dapat disimpan.
+                </div>
+
+                <ul class="mt-2 list-disc pl-5 text-sm text-red-500">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
-
-            <ul class="mt-2 list-disc pl-5 text-sm text-red-500">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+        @endif
 
 
-    <form id="spabForm"
-        action="{{ route('spab.store') }}"
-        method="POST"
-        enctype="multipart/form-data"
-        novalidate
-        >
-        @csrf
+        <form id="spabForm" action="{{ route('spab.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+            @csrf
 
 
 
-        @csrf
+            @csrf
 
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            {{-- NAMA SPAB --}}
-            <div class="md:col-span-2">
+                {{-- NAMA SPAB --}}
+                <div class="md:col-span-2">
 
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Nama SPAB / Sekolah
-                </label>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Nama SPAB / Sekolah
+                    </label>
 
-                <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    value="{{ old('name') }}"
-                    minlength="3"
-                    maxlength="200"
-                    required
-                    placeholder="Masukkan nama satuan pendidikan"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                >
+                    <input type="text" name="name" id="name" value="{{ old('name') }}" minlength="3"
+                        maxlength="200" required placeholder="Masukkan nama satuan pendidikan"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
 
-                <p id="nameError" class="mt-1 text-sm text-red-500 hidden"></p>
+                    <p id="nameError" class="mt-1 text-sm text-red-500 hidden"></p>
 
-                @error('name')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
+                    @error('name')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-            </div>
+                </div>
 
 
-            {{-- KECAMATAN --}}
-            <div>
+                {{-- KECAMATAN --}}
+                {{-- Subdistrict ID (Kecamatan) - Searchable --}}
+                <div class="relative" id="kecamatan-wrapper">
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Kecamatan <span class="text-red-500">*</span>
+                    </label>
 
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Kecamatan
-                </label>
+                    {{-- Input hidden ini yang akan dikirim ke Controller saat form disubmit --}}
+                    <input type="hidden" name="subdistrict_id" id="hidden_subdistrict_id"
+                        value="{{ old('subdistrict_id') }}">
 
-                <select
-                    name="subdistrict_id"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
+                    {{-- Input text untuk interaksi user (mengetik/mencari) --}}
+                    <input type="text" id="search_subdistrict" autocomplete="off"
+                        placeholder="-- Ketik / Pilih Kecamatan --"
+                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 @error('subdistrict_id') border-red-500 @enderror">
 
-                    <option value="">-- Pilih Kecamatan --</option>
+                    {{-- Dropdown List yang muncul saat input di-klik atau diketik --}}
+                    <ul id="subdistrict_list"
+                        class="absolute z-50 w-full bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg mt-1 hidden max-h-60 overflow-y-auto">
+                        @foreach ($subdistricts as $subdistrict)
+                            <li data-id="{{ $subdistrict->id }}"
+                                data-name="{{ $subdistrict->name ?? 'Kecamatan ' . $subdistrict->id }}"
+                                class="px-4 py-2.5 text-sm text-gray-800 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                                {{ $subdistrict->name ?? 'Kecamatan ' . $subdistrict->id }}
+                            </li>
+                        @endforeach
+                    </ul>
 
-                    @foreach ($subdistricts as $subdistrict)
+                    @error('subdistrict_id')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                        <option
-                            value="{{ $subdistrict->id }}"
-                            {{ old('subdistrict_id') == $subdistrict->id ? 'selected' : '' }}
-                        >
-                            {{ $subdistrict->name }}
+
+                {{-- DESA --}}
+                <div>
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Desa / Kelurahan
+                    </label>
+
+                    <select name="village_id" required
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                        <option value="">-- Pilih Desa --</option>
+
+                        @foreach ($villages as $village)
+                            <option value="{{ $village->id }}" {{ old('village_id') == $village->id ? 'selected' : '' }}>
+                                {{ $village->name }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('village_id')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+
+                {{-- INSTANSI --}}
+                <div>
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Instansi
+                    </label>
+
+                    <select name="institution" required
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                        <option value="">-- Pilih Instansi --</option>
+
+                        <option value="dispendikprov" {{ old('institution') == 'dispendikprov' ? 'selected' : '' }}>
+                            Dispendik Provinsi
                         </option>
 
-                    @endforeach
-
-                </select>
-
-                @error('subdistrict_id')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
-
-            </div>
-
-
-            {{-- DESA --}}
-            <div>
-
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Desa / Kelurahan
-                </label>
-
-                <select
-                    name="village_id"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                    <option value="">-- Pilih Desa --</option>
-
-                    @foreach ($villages as $village)
-
-                        <option
-                            value="{{ $village->id }}"
-                            {{ old('village_id') == $village->id ? 'selected' : '' }}
-                        >
-                            {{ $village->name }}
+                        <option value="kemenag" {{ old('institution') == 'kemenag' ? 'selected' : '' }}>
+                            Kemenag
                         </option>
 
-                    @endforeach
-
-                </select>
-
-                @error('village_id')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
-
-            </div>
-
-
-            {{-- INSTANSI --}}
-            <div>
-
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Instansi
-                </label>
-
-                <select
-                    name="institution"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                    <option value="">-- Pilih Instansi --</option>
-
-                    <option
-                        value="dispendikprov"
-                        {{ old('institution') == 'dispendikprov' ? 'selected' : '' }}
-                    >
-                        Dispendik Provinsi
-                    </option>
-
-                    <option
-                        value="kemenag"
-                        {{ old('institution') == 'kemenag' ? 'selected' : '' }}
-                    >
-                        Kemenag
-                    </option>
-
-                    <option
-                        value="dispendikkab"
-                        {{ old('institution') == 'dispendikkab' ? 'selected' : '' }}
-                    >
-                        Dispendik Kabupaten
-                    </option>
-
-                </select>
-
-                @error('institution')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
-
-            </div>
-
-
-            {{-- JENJANG --}}
-            <div>
-
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Jenjang Pendidikan
-                </label>
-
-                <select
-                    name="level_education"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                    <option value="">-- Pilih Jenjang --</option>
-
-                    @foreach (['SD','SMP','SMA','SMK','MI','MTS','MA','MAK'] as $level)
-
-                        <option
-                            value="{{ $level }}"
-                            {{ old('level_education') == $level ? 'selected' : '' }}
-                        >
-                            {{ $level }}
+                        <option value="dispendikkab" {{ old('institution') == 'dispendikkab' ? 'selected' : '' }}>
+                            Dispendik Kabupaten
                         </option>
 
-                    @endforeach
+                    </select>
 
-                </select>
+                    @error('institution')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-                @error('level_education')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
+                </div>
+
+
+                {{-- JENJANG --}}
+                <div>
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Jenjang Pendidikan
+                    </label>
+
+                    <select name="level_education" required
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                        <option value="">-- Pilih Jenjang --</option>
+
+                        @foreach (['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTS', 'MA', 'MAK'] as $level)
+                            <option value="{{ $level }}" {{ old('level_education') == $level ? 'selected' : '' }}>
+                                {{ $level }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('level_education')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+                {{-- STATUS --}}
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Status
+                    </label>
+
+                    <select name="status" required
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        <option value="">-- Pilih Status --</option>
+
+                        <option value="Tangguh" {{ old('status') == 'Tangguh' ? 'selected' : '' }}>
+                            Tangguh
+                        </option>
+
+                        <option value="Tanggap" {{ old('status') == 'Tanggap' ? 'selected' : '' }}>
+                            Tanggap
+                        </option>
+
+                        <option value="Tangkas" {{ old('status') == 'Tangkas' ? 'selected' : '' }}>
+                            Tangkas
+                        </option>
+                    </select>
+
+
+                    @error('status')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- TANGGAL PELAKSANAAN SPAB --}}
+                <div>
+                    <label for="tanggal_pelaksanaan"
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Tanggal Pelaksanaan SPAB
+                    </label>
+
+                    <input type="date" name="tanggal_pelaksanaan" id="tanggal_pelaksanaan"
+                        value="{{ old('tanggal_pelaksanaan') }}" min="{{ today()->toDateString() }}" required
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                    @error('tanggal_pelaksanaan')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                {{-- JUMLAH PESERTA SPAB --}}
+                <div class="md:col-span-2">
+
+                    <label class="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Jumlah Peserta SPAB
+                    </label>
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+
+                        {{-- JUMLAH SISWA --}}
+                        <div>
+                            <label for="jumlah_siswa"
+                                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                Siswa
+                            </label>
+
+                            <input type="number" name="jumlah_siswa" id="jumlah_siswa"
+                                value="{{ old('jumlah_siswa', 0) }}" min="0" max="10000" step="1"
+                                inputmode="numeric" required placeholder="Jumlah siswa"
+                                class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                            <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                            @error('jumlah_siswa')
+                                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- JUMLAH GURU --}}
+                        <div>
+                            <label for="jumlah_guru"
+                                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                Guru
+                            </label>
+
+                            <input type="number" name="jumlah_guru" id="jumlah_guru" value="{{ old('jumlah_guru', 0) }}"
+                                min="0" max="1000" step="1" inputmode="numeric" required
+                                placeholder="Jumlah guru"
+                                class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                            <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                            @error('jumlah_guru')
+                                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- JUMLAH TENAGA KEPENDIDIKAN --}}
+                        <div>
+                            <label for="jumlah_tenaga_kependidikan"
+                                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                Tenaga Kependidikan
+                            </label>
+
+                            <input type="number" name="jumlah_tenaga_kependidikan" id="jumlah_tenaga_kependidikan"
+                                value="{{ old('jumlah_tenaga_kependidikan', 0) }}" min="0" max="1000"
+                                step="1" inputmode="numeric" required placeholder="Jumlah tenaga kependidikan"
+                                class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                            <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
+
+                            @error('jumlah_tenaga_kependidikan')
+                                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                    </div>
+
+                    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        Masukkan jumlah peserta sesuai kategori. Isi 0 jika tidak ada peserta
+                        pada kategori tersebut. Jumlah harus berupa bilangan bulat dari 0
+                        sampai 10000 orang untuk siswa, dan dari 0 sampai 1000 orang untuk guru dan tenaga kependidikan.
                     </p>
-                @enderror
 
-            </div>
-
-            {{-- STATUS --}}
-            <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Status
-                </label>
-
-                <select
-                    name="status"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-                    <option value="">-- Pilih Status --</option>
-
-                    <option value="Tangguh" {{ old('status') == 'Tangguh' ? 'selected' : '' }}>
-                        Tangguh
-                    </option>
-
-                    <option value="Tangkas" {{ old('status') == 'Tangkas' ? 'selected' : '' }}>
-                        Tangkas
-                    </option>
-
-                    <option value="Tanggap" {{ old('status') == 'Tanggap' ? 'selected' : '' }}>
-                        Tanggap
-                    </option>
-                </select>
-
-                
-                @error('status')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- TANGGAL PELAKSANAAN SPAB --}}
-            <div>
-                <label for="tanggal_pelaksanaan"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Tanggal Pelaksanaan SPAB
-                </label>
-
-                <input
-                    type="date"
-                    name="tanggal_pelaksanaan"
-                    id="tanggal_pelaksanaan"
-                    value="{{ old('tanggal_pelaksanaan') }}"
-                    min="{{ today()->toDateString() }}"
-                    required
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                @error('tanggal_pelaksanaan')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
- {{-- JUMLAH PESERTA SPAB --}}
-<div class="md:col-span-2">
-
-    <label class="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-400">
-        Jumlah Peserta SPAB
-    </label>
-
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-
-        {{-- JUMLAH SISWA --}}
-        <div>
-            <label for="jumlah_siswa"
-                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                Siswa
-            </label>
-
-            <input
-                type="number"
-                name="jumlah_siswa"
-                id="jumlah_siswa"
-                value="{{ old('jumlah_siswa', 0) }}"
-                min="0"
-                max="10000"
-                step="1"
-                inputmode="numeric"
-                required
-                placeholder="Jumlah siswa"
-                class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-
-            <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
-
-            @error('jumlah_siswa')
-                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-            @enderror
-        </div>
-
-        {{-- JUMLAH GURU --}}
-        <div>
-            <label for="jumlah_guru"
-                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                Guru
-            </label>
-
-            <input
-                type="number"
-                name="jumlah_guru"
-                id="jumlah_guru"
-                value="{{ old('jumlah_guru', 0) }}"
-                min="0"
-                max="1000"
-                step="1"
-                inputmode="numeric"
-                required
-                placeholder="Jumlah guru"
-                class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-
-            <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
-
-            @error('jumlah_guru')
-                <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-            @enderror
-        </div>
-
-            {{-- JUMLAH TENAGA KEPENDIDIKAN --}}
-            <div>
-                <label for="jumlah_tenaga_kependidikan"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Tenaga Kependidikan
-                </label>
-
-                <input
-                    type="number"
-                    name="jumlah_tenaga_kependidikan"
-                    id="jumlah_tenaga_kependidikan"
-                    value="{{ old('jumlah_tenaga_kependidikan', 0) }}"
-                    min="0"
-                    max="1000"
-                    step="1"
-                    inputmode="numeric"
-                    required
-                    placeholder="Jumlah tenaga kependidikan"
-                    class="jumlah-peserta dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                <p class="jumlah-peserta-error mt-1 text-xs text-red-500 hidden"></p>
-
-                @error('jumlah_tenaga_kependidikan')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
-
-        </div>
-
-        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            Masukkan jumlah peserta sesuai kategori. Isi 0 jika tidak ada peserta
-            pada kategori tersebut. Jumlah harus berupa bilangan bulat dari 0
-            sampai 10000 orang untuk siswa, dan dari 0 sampai 1000 orang untuk guru dan tenaga kependidikan.  
-        </p>
-
-    </div>
+                </div>
 
 
-            {{-- ALAMAT --}}
-            <div class="md:col-span-2">
+                {{-- ALAMAT --}}
+                <div class="md:col-span-2">
 
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Alamat Lengkap
-                </label>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Alamat Lengkap
+                    </label>
 
-                <input
-                    type="text"
-                    name="address"
-                    id="address"
-                    value="{{ old('address') }}"
-                    minlength="10"
-                    maxlength="500"
-                    required
-                    placeholder="Masukkan alamat lengkap sekolah"
-                    class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
+                    <input type="text" name="address" id="address" value="{{ old('address') }}" minlength="10"
+                        maxlength="500" required placeholder="Masukkan alamat lengkap sekolah"
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
-                <p id="addressError" class="mt-1 text-sm text-red-500 hidden"></p>
+                    <p id="addressError" class="mt-1 text-sm text-red-500 hidden"></p>
 
-                @error('address')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
+                    @error('address')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+
+                {{-- DESKRIPSI --}}
+                <div class="md:col-span-2">
+
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Deskripsi / Keterangan
+                    </label>
+
+                    <textarea name="desc" id="desc" rows="4" minlength="10" maxlength="1000" required
+                        placeholder="Masukkan deskripsi mengenai SPAB ini"
+                        class="dark:bg-dark-900 shadow-theme-xs w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">{{ old('desc') }}</textarea>
+
+                    <p id="descError" class="mt-1 text-sm text-red-500 hidden"></p>
+
+                    @error('desc')
+                        <p class="mt-1 text-sm text-red-500">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+                {{-- DOKUMEN SPAB --}}
+
+                <div class="col-span-2 w-full min-w-0">
+                    <label for="dokumen_spab" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Upload Dokumen SPAB (PDF)
+                        <span class="text-gray-400 font-normal">- Opsional</span>
+                    </label>
+
+                    <input type="file" name="dokumen_spab" id="dokumen_spab" accept=".pdf,application/pdf"
+                        class="block h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Format yang diizinkan hanya PDF. Ukuran maksimal 20 MB.
                     </p>
-                @enderror
 
-            </div>
+                    <p id="dokumenSpabError" class="mt-1 text-sm text-red-500 hidden"></p>
 
-
-            {{-- DESKRIPSI --}}
-            <div class="md:col-span-2">
-
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Deskripsi / Keterangan
-                </label>
-
-                <textarea
-                    name="desc"
-                    id="desc"
-                    rows="4"
-                    minlength="10"
-                    maxlength="1000"
-                    required
-                    placeholder="Masukkan deskripsi mengenai SPAB ini"
-                    class="dark:bg-dark-900 shadow-theme-xs w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >{{ old('desc') }}</textarea>
-
-                <p id="descError" class="mt-1 text-sm text-red-500 hidden"></p>
-
-                @error('desc')
-                    <p class="mt-1 text-sm text-red-500">
-                        {{ $message }}
-                    </p>
-                @enderror
-
-            </div>
-            
-            {{-- DOKUMEN SPAB --}}
-
-            <div class="col-span-2 w-full min-w-0">
-                <label for="dokumen_spab"
-                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Upload Dokumen SPAB (PDF)
-                    <span class="text-gray-400 font-normal">- Opsional</span>
-                </label>
-
-                <input
-                    type="file"
-                    name="dokumen_spab"
-                    id="dokumen_spab"
-                    accept=".pdf,application/pdf"
-                    class="block h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Format yang diizinkan hanya PDF. Ukuran maksimal 20 MB.
-                </p>
-
-                <p id="dokumenSpabError"
-                    class="mt-1 text-sm text-red-500 hidden"></p>
-
-                @error('dokumen_spab')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+                    @error('dokumen_spab')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
 
 
                 {{-- LINK VIDEO YOUTUBE --}}
@@ -475,15 +373,10 @@
                         Link Video YouTube (Opsional)
                     </label>
 
-                    <input
-                        type="url"
-                        name="youtube_url"
-                        id="youtube_url"
-                        value="{{ old('youtube_url', $spab->youtube_url ?? '') }}"
-                        maxlength="2048"
+                    <input type="url" name="youtube_url" id="youtube_url"
+                        value="{{ old('youtube_url', $spab->youtube_url ?? '') }}" maxlength="2048"
                         placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
-                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    >
+                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Masukkan tautan video YouTube. Kolom ini boleh dikosongkan.
@@ -496,401 +389,470 @@
                             {{ $message }}
                         </p>
                     @enderror
-                   
+
                 </div>
 
-        </div>
+            </div>
 
 
-        {{-- BUTTON --}}
-        <div class="flex justify-end gap-3 mt-6">
+            {{-- BUTTON --}}
+            <div class="flex justify-end gap-3 mt-6">
 
-            <a
-                href="{{ route('spab.index') }}"
-                class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
-            >
-                Batal
-            </a>
+                <a href="{{ route('spab.index') }}"
+                    class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300">
+                    Batal
+                </a>
 
-            <button
-                type="submit"
-                id="submitButton"
-                class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
-            >
-                Simpan
-            </button>
+                <button type="submit" id="submitButton"
+                    class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-600">
+                    Simpan
+                </button>
 
-        </div>
+            </div>
 
-    </form>
+        </form>
 
-</x-common.component-card>
+    </x-common.component-card>
 
 
-{{-- ========================================================= --}}
-{{-- JAVASCRIPT VALIDASI LANGSUNG --}}
-{{-- ========================================================= --}}
+    {{-- ========================================================= --}}
+    {{-- JAVASCRIPT VALIDASI LANGSUNG --}}
+    {{-- ========================================================= --}}
 
-<script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
 
-document.addEventListener('DOMContentLoaded', function () {
+            youtubeUrl.addEventListener('input', function() {
+                const error = validateYoutubeUrl(youtubeUrl.value);
 
-    youtubeUrl.addEventListener('input', function () {
-    const error = validateYoutubeUrl(youtubeUrl.value);
+                showError(
+                    youtubeUrl,
+                    youtubeUrlError,
+                    error
+                );
+            });
 
-    showError(
-        youtubeUrl,
-        youtubeUrlError,
-        error
-    );
-});
+            const inputs = document.querySelectorAll('.jumlah-peserta');
+            const form = document.getElementById('spabForm');
 
-    const inputs = document.querySelectorAll('.jumlah-peserta');
-    const form = document.getElementById('spabForm');
+            const dokumenSpab = document.getElementById('dokumen_spab');
+            const dokumenSpabError = document.getElementById('dokumenSpabError');
 
-    const dokumenSpab = document.getElementById('dokumen_spab');
-    const dokumenSpabError = document.getElementById('dokumenSpabError');
+            const form = document.getElementById('spabForm');
 
-    const form = document.getElementById('spabForm');
+            const name = document.getElementById('name');
+            const address = document.getElementById('address');
+            const desc = document.getElementById('desc');
+            const youtubeUrl = document.getElementById('youtube_url');
 
-    const name = document.getElementById('name');
-    const address = document.getElementById('address');
-    const desc = document.getElementById('desc');
-    const youtubeUrl = document.getElementById('youtube_url');
-
-    const youtubeUrlError = document.getElementById('youtubeUrlError');
-    const nameError = document.getElementById('nameError');
-    const addressError = document.getElementById('addressError');
-    const descError = document.getElementById('descError');
+            const youtubeUrlError = document.getElementById('youtubeUrlError');
+            const nameError = document.getElementById('nameError');
+            const addressError = document.getElementById('addressError');
+            const descError = document.getElementById('descError');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Fungsi validasi
-    |--------------------------------------------------------------------------
-    */
-
-    function validateText(value, fieldName, minLength) {
+            /*
+            |--------------------------------------------------------------------------
+            | Fungsi validasi
+            |--------------------------------------------------------------------------
+            */
 
-        
-    function validateYoutubeUrl(value) {
-        value = value.trim();
+            function validateText(value, fieldName, minLength) {
 
-        // Link boleh dikosongkan karena sifatnya opsional.
-        if (value === '') {
-            return '';
-        }
 
-        const pattern =
-            /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
-
-        if (!pattern.test(value)) {
-            return 'Link tidak valid. Masukkan URL video YouTube yang benar.';
-        }
-
-        return '';
-    }
-    //validasi jumlah peserta
-        if (!form || inputs.length === 0) {
-        return;
-    }
-
-    function validasiJumlah(input) {
-
-        const error = input.parentElement.querySelector(
-            '.jumlah-peserta-error'
-        );
-
-        const nilai = input.value.trim();
-        let pesan = '';
-
-        if (nilai === '') {
-            pesan = 'Jumlah peserta wajib diisi.';
-        } else if (!/^\d+$/.test(nilai)) {
-            pesan = 'Masukkan bilangan bulat tanpa huruf atau desimal.';
-        } else {
-            const jumlah = Number(nilai);
-
-            if (!Number.isSafeInteger(jumlah)) {
-                pesan = 'Jumlah peserta tidak valid.';
-            } else if (jumlah < 0) {
-                pesan = 'Jumlah peserta tidak boleh negatif.';
-            } else if (jumlah > 100000) {
-                pesan = 'Jumlah peserta maksimal 100.000 orang.';
-            }
-        }
-
-        error.textContent = pesan;
-        error.classList.toggle('hidden', !pesan);
-
-        input.classList.toggle('border-red-500', !!pesan);
-
-        return pesan === '';
-    }
-
-    inputs.forEach(function (input) {
-
-        input.addEventListener('input', function () {
-            validasiJumlah(input);
-        });
-
-        input.addEventListener('blur', function () {
-            validasiJumlah(input);
-        });
+                function validateYoutubeUrl(value) {
+                    value = value.trim();
 
-    });
-        function validasiDokumenSpab() {
-        const file = dokumenSpab.files[0];
-        let pesan = '';
+                    // Link boleh dikosongkan karena sifatnya opsional.
+                    if (value === '') {
+                        return '';
+                    }
 
-        // Dokumen bersifat opsional.
-        if (file) {
-            const namaValid = /\.pdf$/i.test(file.name);
-            const tipeValid = file.type === 'application/pdf';
-            const ukuranValid = file.size <= 10 * 1024 * 1024;
+                    const pattern =
+                        /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
 
-            if (!namaValid || !tipeValid) {
-                pesan = 'Dokumen harus berupa file PDF.';
-            } else if (!ukuranValid) {
-                pesan = 'Ukuran dokumen maksimal 20 MB.';
-            }
-        }
-            dokumenSpabError.textContent = pesan;
-            dokumenSpabError.classList.toggle('hidden', !pesan);
-            dokumenSpab.classList.toggle('border-red-500', !!pesan);
+                    if (!pattern.test(value)) {
+                        return 'Link tidak valid. Masukkan URL video YouTube yang benar.';
+                    }
 
-            return pesan === '';
-        }
+                    return '';
+                }
+                //validasi jumlah peserta
+                if (!form || inputs.length === 0) {
+                    return;
+                }
 
-        dokumenSpab.addEventListener('change', validasiDokumenSpab);
-            if (!validasiDokumenSpab()) {
-            event.preventDefault();
-            dokumenSpab.focus();
-            return;
-        }
+                function validasiJumlah(input) {
 
-        value = value.trim();
+                    const error = input.parentElement.querySelector(
+                        '.jumlah-peserta-error'
+                    );
 
-        if (value.length === 0) {
-            return fieldName + ' wajib diisi.';
-        }
+                    const nilai = input.value.trim();
+                    let pesan = '';
 
-        if (value.length < minLength) {
-            return fieldName + ' minimal ' + minLength + ' karakter.';
-        }
-
-        // Harus memiliki huruf
-        if (!/[a-zA-ZÀ-ÿ]/.test(value)) {
-            return fieldName + ' harus mengandung huruf.';
-        }
+                    if (nilai === '') {
+                        pesan = 'Jumlah peserta wajib diisi.';
+                    } else if (!/^\d+$/.test(nilai)) {
+                        pesan = 'Masukkan bilangan bulat tanpa huruf atau desimal.';
+                    } else {
+                        const jumlah = Number(nilai);
 
-        // Menolak karakter yang sama 3 kali atau lebih.
-        // Contoh:
-        // 000
-        // aaa
-        // ...
-        // (((
-        // )))
+                        if (!Number.isSafeInteger(jumlah)) {
+                            pesan = 'Jumlah peserta tidak valid.';
+                        } else if (jumlah < 0) {
+                            pesan = 'Jumlah peserta tidak boleh negatif.';
+                        } else if (jumlah > 100000) {
+                            pesan = 'Jumlah peserta maksimal 100.000 orang.';
+                        }
+                    }
 
-        if (/(.)\1{2,}/u.test(value)) {
-            return fieldName + ' tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.';
-        }
+                    error.textContent = pesan;
+                    error.classList.toggle('hidden', !pesan);
 
-        // Menolak hanya simbol
-        if (/^[^a-zA-ZÀ-ÿ0-9]+$/u.test(value)) {
-            return fieldName + ' tidak boleh hanya berisi simbol.';
-        }
+                    input.classList.toggle('border-red-500', !!pesan);
 
-        return '';
-    }
+                    return pesan === '';
+                }
 
+                inputs.forEach(function(input) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Tampilkan error
-    |--------------------------------------------------------------------------
-    */
+                    input.addEventListener('input', function() {
+                        validasiJumlah(input);
+                    });
 
-    function showError(element, errorElement, message) {
+                    input.addEventListener('blur', function() {
+                        validasiJumlah(input);
+                    });
 
-        if (message) {
-
-            errorElement.textContent = message;
-            errorElement.classList.remove('hidden');
-
-            element.classList.add('border-red-500');
-            element.classList.remove('border-gray-300');
-
-            return false;
-
-        } else {
-
-            errorElement.textContent = '';
-            errorElement.classList.add('hidden');
-
-            element.classList.remove('border-red-500');
-            element.classList.add('border-gray-300');
-
-            return true;
-        }
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Validasi Nama
-    |--------------------------------------------------------------------------
-    */
-
-    name.addEventListener('input', function () {
-
-        const error = validateText(
-            name.value,
-            'Nama SPAB',
-            3
-        );
-
-        showError(
-            name,
-            nameError,
-            error
-        );
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Validasi Alamat
-    |--------------------------------------------------------------------------
-    */
-
-    address.addEventListener('input', function () {
-
-        const error = validateText(
-            address.value,
-            'Alamat',
-            10
-        );
-
-        showError(
-            address,
-            addressError,
-            error
-        );
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Validasi Deskripsi
-    |--------------------------------------------------------------------------
-    */
-
-    desc.addEventListener('input', function () {
-
-        const error = validateText(
-            desc.value,
-            'Deskripsi',
-            10
-        );
-
-        showError(
-            desc,
-            descError,
-            error
-        );
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | VALIDASI SAAT SUBMIT
-    |--------------------------------------------------------------------------
-    */
-
-    form.addEventListener('submit', function (event) {
-
-        const nameValid = showError(
-            name,
-            nameError,
-            validateText(name.value, 'Nama SPAB', 3)
-        );
-
-        const addressValid = showError(
-            address,
-            addressError,
-            validateText(address.value, 'Alamat', 10)
-        );
-
-        const descValid = showError(
-            desc,
-            descError,
-            validateText(desc.value, 'Deskripsi', 10)
-        );
-        const youtubeUrlValid = showError(
-            youtubeUrl,
-            youtubeUrlError,
-            validateYoutubeUrl(youtubeUrl.value)
-        );
-        
-        if (!nameValid || !addressValid || !descValid) {
-
-            event.preventDefault();
-
-            // Scroll ke bagian error pertama
-            const firstError =
-                document.querySelector('.border-red-500');
-
-            if (firstError) {
-                firstError.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
                 });
+
+                function validasiDokumenSpab() {
+                    const file = dokumenSpab.files[0];
+                    let pesan = '';
+
+                    // Dokumen bersifat opsional.
+                    if (file) {
+                        const namaValid = /\.pdf$/i.test(file.name);
+                        const tipeValid = file.type === 'application/pdf';
+                        const ukuranValid = file.size <= 10 * 1024 * 1024;
+
+                        if (!namaValid || !tipeValid) {
+                            pesan = 'Dokumen harus berupa file PDF.';
+                        } else if (!ukuranValid) {
+                            pesan = 'Ukuran dokumen maksimal 20 MB.';
+                        }
+                    }
+                    dokumenSpabError.textContent = pesan;
+                    dokumenSpabError.classList.toggle('hidden', !pesan);
+                    dokumenSpab.classList.toggle('border-red-500', !!pesan);
+
+                    return pesan === '';
+                }
+
+                dokumenSpab.addEventListener('change', validasiDokumenSpab);
+                if (!validasiDokumenSpab()) {
+                    event.preventDefault();
+                    dokumenSpab.focus();
+                    return;
+                }
+
+                value = value.trim();
+
+                if (value.length === 0) {
+                    return fieldName + ' wajib diisi.';
+                }
+
+                if (value.length < minLength) {
+                    return fieldName + ' minimal ' + minLength + ' karakter.';
+                }
+
+                // Harus memiliki huruf
+                if (!/[a-zA-ZÀ-ÿ]/.test(value)) {
+                    return fieldName + ' harus mengandung huruf.';
+                }
+
+                // Menolak karakter yang sama 3 kali atau lebih.
+                // Contoh:
+                // 000
+                // aaa
+                // ...
+                // (((
+                // )))
+
+                if (/(.)\1{2,}/u.test(value)) {
+                    return fieldName +
+                    ' tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.';
+                }
+
+                // Menolak hanya simbol
+                if (/^[^a-zA-ZÀ-ÿ0-9]+$/u.test(value)) {
+                    return fieldName + ' tidak boleh hanya berisi simbol.';
+                }
+
+                return '';
             }
 
-        }
 
-    });
+            /*
+            |--------------------------------------------------------------------------
+            | Tampilkan error
+            |--------------------------------------------------------------------------
+            */
 
-});
+            function showError(element, errorElement, message) {
 
-</script>
+                if (message) {
 
+                    errorElement.textContent = message;
+                    errorElement.classList.remove('hidden');
 
-<script>
- form.addEventListener('submit', function (event) {
+                    element.classList.add('border-red-500');
+                    element.classList.remove('border-gray-300');
 
-        let semuaValid = true;
-        let inputPertamaError = null;
+                    return false;
 
-        inputs.forEach(function (input) {
+                } else {
 
-            if (!validasiJumlah(input)) {
-                semuaValid = false;
+                    errorElement.textContent = '';
+                    errorElement.classList.add('hidden');
 
-                if (!inputPertamaError) {
-                    inputPertamaError = input;
+                    element.classList.remove('border-red-500');
+                    element.classList.add('border-gray-300');
+
+                    return true;
                 }
             }
 
-        });
 
-        if (!semuaValid) {
-            event.preventDefault();
+            /*
+            |--------------------------------------------------------------------------
+            | Validasi Nama
+            |--------------------------------------------------------------------------
+            */
 
-            inputPertamaError.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
+            name.addEventListener('input', function() {
+
+                const error = validateText(
+                    name.value,
+                    'Nama SPAB',
+                    3
+                );
+
+                showError(
+                    name,
+                    nameError,
+                    error
+                );
+
             });
 
-            inputPertamaError.focus();
-        }
 
-    });
+            /*
+            |--------------------------------------------------------------------------
+            | Validasi Alamat
+            |--------------------------------------------------------------------------
+            */
+
+            address.addEventListener('input', function() {
+
+                const error = validateText(
+                    address.value,
+                    'Alamat',
+                    10
+                );
+
+                showError(
+                    address,
+                    addressError,
+                    error
+                );
+
+            });
 
 
-</script>
+            /*
+            |--------------------------------------------------------------------------
+            | Validasi Deskripsi
+            |--------------------------------------------------------------------------
+            */
+
+            desc.addEventListener('input', function() {
+
+                const error = validateText(
+                    desc.value,
+                    'Deskripsi',
+                    10
+                );
+
+                showError(
+                    desc,
+                    descError,
+                    error
+                );
+
+            });
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDASI SAAT SUBMIT
+            |--------------------------------------------------------------------------
+            */
+
+            form.addEventListener('submit', function(event) {
+
+                const nameValid = showError(
+                    name,
+                    nameError,
+                    validateText(name.value, 'Nama SPAB', 3)
+                );
+
+                const addressValid = showError(
+                    address,
+                    addressError,
+                    validateText(address.value, 'Alamat', 10)
+                );
+
+                const descValid = showError(
+                    desc,
+                    descError,
+                    validateText(desc.value, 'Deskripsi', 10)
+                );
+                const youtubeUrlValid = showError(
+                    youtubeUrl,
+                    youtubeUrlError,
+                    validateYoutubeUrl(youtubeUrl.value)
+                );
+
+                if (!nameValid || !addressValid || !descValid) {
+
+                    event.preventDefault();
+
+                    // Scroll ke bagian error pertama
+                    const firstError =
+                        document.querySelector('.border-red-500');
+
+                    if (firstError) {
+                        firstError.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+
+                }
+
+            });
+
+        });
+    </script>
+
+
+    <script>
+        form.addEventListener('submit', function(event) {
+
+            let semuaValid = true;
+            let inputPertamaError = null;
+
+            inputs.forEach(function(input) {
+
+                if (!validasiJumlah(input)) {
+                    semuaValid = false;
+
+                    if (!inputPertamaError) {
+                        inputPertamaError = input;
+                    }
+                }
+
+            });
+
+            if (!semuaValid) {
+                event.preventDefault();
+
+                inputPertamaError.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+
+                inputPertamaError.focus();
+            }
+
+        });
+
+        // Javascript vanilla Search kecamatan
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search_subdistrict');
+            const hiddenInput = document.getElementById('hidden_subdistrict_id');
+            const listWrapper = document.getElementById('subdistrict_list');
+            const listItems = listWrapper.querySelectorAll('li');
+
+            // 1. Inisialisasi: Jika ada old() value akibat error validasi form
+            const oldId = hiddenInput.value;
+            if (oldId) {
+                const selectedItem = Array.from(listItems).find(item => item.dataset.id === oldId);
+                if (selectedItem) {
+                    searchInput.value = selectedItem.dataset.name;
+                }
+            }
+
+            // 2. Tampilkan dropdown saat input di-klik/difokuskan
+            searchInput.addEventListener('focus', function() {
+                listWrapper.classList.remove('hidden');
+            });
+
+            // 3. Logika Pencarian/Filtering saat mengetik
+            searchInput.addEventListener('input', function() {
+                const filter = this.value.toLowerCase();
+                listWrapper.classList.remove('hidden');
+
+                listItems.forEach(item => {
+                    const textName = item.dataset.name.toLowerCase();
+                    // Tampilkan list yang sesuai dengan huruf yang diketik (misal: "aju" untuk Ajung)
+                    if (textName.includes(filter)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+
+            // 4. Aksi saat salah satu opsi kecamatan dipilih
+            listItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Set value yang tampil ke user
+                    searchInput.value = this.dataset.name;
+                    // Set value ID sebenarnya ke hidden input
+                    hiddenInput.value = this.dataset.id;
+                    // Sembunyikan daftar dropdown
+                    listWrapper.classList.add('hidden');
+
+                    // PENTING: Trigger event 'change' pada hidden input agar script dependent dropdown 
+                    // (yang memanggil data Desa/Kelurahan) menyadari ada perubahan kecamatan
+                    hiddenInput.dispatchEvent(new Event('change'));
+                });
+            });
+
+            // 5. UX: Tutup dropdown jika user klik di area luar form
+            document.addEventListener('click', function(e) {
+                const wrapper = document.getElementById('kecamatan-wrapper');
+                if (!wrapper.contains(e.target)) {
+                    listWrapper.classList.add('hidden');
+
+                    // Validasi: Jika user mengetik sembarangan tapi tidak memilih dari list,
+                    // kembalikan teks ke pilihan terakhir yang valid
+                    const currentSelected = Array.from(listItems).find(item => item.dataset.id ===
+                        hiddenInput.value);
+                    if (currentSelected) {
+                        searchInput.value = currentSelected.dataset.name;
+                    } else {
+                        searchInput.value = '';
+                        hiddenInput.value = '';
+                    }
+                }
+            });
+        });
+    </script>
 
 @endsection

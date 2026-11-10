@@ -570,6 +570,15 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('sources', SourceController::class);
         Route::resource('storages', StorageController::class);
         Route::resource('receipts', ReceiptHistoryController::class);
+        Route::post('/receipts/{receipt}/submit', [ReceiptHistoryController::class, 'submit'])
+            ->middleware('role:admin_logistik')
+            ->name('receipts.submit');
+        Route::post('/receipts/{receipt}/approve', [ReceiptHistoryController::class, 'approve'])
+            ->middleware('role:super_admin')
+            ->name('receipts.approve');
+        Route::post('/receipts/{receipt}/reject', [ReceiptHistoryController::class, 'reject'])
+            ->middleware('role:super_admin')
+            ->name('receipts.reject');
         Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])->name('receipts.details.create');
         Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])->name('receipts.details.store');
         Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])->name('receipts.details.edit');

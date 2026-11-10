@@ -18,12 +18,19 @@ class ReceiptHistory extends Model
         'storage_id',
         'user_id',
         'desc',
-        'photo', 
+        'photo',
         'document',
+        'status',
+        'submitted_at',
+        'reviewed_by',
+        'reviewed_at',
+        'rejection_reason',
     ];
 
     protected $casts = [
         'date' => 'date',
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
     ];
 
     public function source()
@@ -39,6 +46,11 @@ class ReceiptHistory extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function details()
