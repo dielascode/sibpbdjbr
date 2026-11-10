@@ -7,30 +7,33 @@ class MenuHelper
     /**
      * Mendapatkan menu utama SI-BPBD berdasarkan hak akses role.
      */
+    
     public static function getMainNavItems(): array
     {
+        $role = auth()->user()?->role;
+
         $logisticSubItems = [
-            ['name' => 'Data Barang',        'path' => route('stocks.index')],
-            ['name' => 'Penerimaan Barang',  'path' => route('receipts.index')],
+            ['name' => 'Data Barang', 'path' => route('stocks.index')],
+            ['name' => 'Penerimaan Barang', 'path' => route('receipts.index')],
             ['name' => 'Pengeluaran Barang', 'path' => route('expenses.index')],
             [
                 'name' => 'Master Data',
                 'subItems' => [
                     ['name' => 'Kategori Barang', 'path' => route('category_items.index')],
-                    ['name' => 'Barang',          'path' => route('items.index')],
-                    ['name' => 'Sumber Barang',   'path' => route('sources.index')],
-                    ['name' => 'Satuan',          'path' => route('units.index')],
-                    ['name' => 'Gudang',          'path' => route('storages.index')],
+                    ['name' => 'Barang', 'path' => route('items.index')],
+                    ['name' => 'Sumber Barang', 'path' => route('sources.index')],
+                    ['name' => 'Satuan', 'path' => route('units.index')],
+                    ['name' => 'Gudang', 'path' => route('storages.index')],
                 ],
             ],
         ];
 
-        if (auth()->user()?->role === 'super_admin') {
-            array_unshift($logisticSubItems, [
-                'name' => 'Validasi Barang Masuk',
-                'path' => route('receipts.index', ['status' => 'pending']),
-            ]);
-        }
+            if (in_array($role, ['super_admin', 'kepala_logistik'], true)) {
+                array_unshift($logisticSubItems, [
+                    'name' => 'Validasi Barang Masuk',
+                    'path' => route('receipts.index', ['status' => 'pending']),
+                ]);
+            }
 
         $items = [
             [
@@ -45,7 +48,7 @@ class MenuHelper
                 'subItems' => [
                     ['name' => 'Kencana', 'path' => route('kencana.index')],
                     ['name' => 'Destana', 'path' => route('destana.index')],
-                    ['name' => 'SPAB',    'path' => route('spab.index')],
+                    ['name' => 'SPAB', 'path' => route('spab.index')],
                     ['name' => 'Pestana', 'path' => route('pestana.index')],
                 ],
             ],
@@ -53,36 +56,39 @@ class MenuHelper
                 'icon' => 'alert',
                 'name' => 'Pusdalops',
                 'subItems' => [
-                    ['name' => 'Kejadian',           'path' => route('incident_reports.index')],
-                    ['name' => 'Ekspor Laporan PDF', 'path' => route('pusdalops.incident_reports.export.index')],
+                    ['name' => 'Kejadian', 'path' => route('incident_reports.index')],
+                    [
+                        'name' => 'Ekspor Laporan PDF',
+                        'path' => route('pusdalops.incident_reports.export.index'),
+                    ],
                     [
                         'name' => 'Master Data',
                         'subItems' => [
-                            ['name' => 'Jenis Event',     'path' => route('events.index')],
-                            ['name' => 'Jenis Kejadian',  'path' => route('incidents.index')],
-                            ['name' => 'Jenis Lokasi',    'path' => route('spots.index')],
+                            ['name' => 'Jenis Event', 'path' => route('events.index')],
+                            ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
+                            ['name' => 'Jenis Lokasi', 'path' => route('spots.index')],
                             ['name' => 'Status Kejadian', 'path' => route('statuses.index')],
                         ],
                     ],
                 ],
             ],
             [
-
                 'icon' => 'box',
                 'name' => 'Logistik',
                 'path' => route('logistic.dashboard'),
-                'subItems' => $logisticSubItems,            ],
+                'subItems' => $logisticSubItems,
+            ],
             [
                 'icon' => 'others',
                 'name' => 'Others',
                 'subItems' => [
-                    ['name' => 'Berita',      'path' => route('News.index')],
-                    ['name' => 'Edukasi',     'path' => route('edukasi.index')],
+                    ['name' => 'Berita', 'path' => route('News.index')],
+                    ['name' => 'Edukasi', 'path' => route('edukasi.index')],
                     ['name' => 'Call Center', 'path' => route('call_centers.index')],
                     [
                         'name' => 'Master Data',
                         'subItems' => [
-                            ['name' => 'Kategori Berita',  'path' => route('categories.index')],
+                            ['name' => 'Kategori Berita', 'path' => route('categories.index')],
                             ['name' => 'Kategori Edukasi', 'path' => route('edukasi.categories.index')],
                         ],
                     ],
@@ -90,11 +96,44 @@ class MenuHelper
             ],
         ];
 
-        // Filter berdasarkan peran pengguna (Role-Based Access)
-        $allowedItems = match (auth()->user()?->role) {
+        // Menu khusus Kepala Divisi
+        if (in_array($role, [
+            'kepala_prabencana',
+            'kepala_pusdalop',
+            'kepala_logistik',
+        ], true)) {
+            $items[] = [
+                'icon' => 'user-profile',
+                'name' => 'Kelola Admin',
+                'path' => route('head.users.index'),
+            ];
+        }
+
+        // Pengaturan menu berdasarkan role
+        $allowedItems = match ($role) {
             'admin_praben' => ['Dashboard', 'Prabencana'],
             'admin_pusdalop' => ['Dashboard', 'Pusdalops', 'Others'],
-            'admin_gudang' => ['Dashboard', 'Logistik'],
+            'admin_gudang', 'admin_logistik' => ['Dashboard', 'Logistik'],
+
+            'kepala_prabencana' => [
+                'Dashboard',
+                'Prabencana',
+                'Kelola Admin',
+            ],
+
+            'kepala_pusdalop' => [
+                'Dashboard',
+                'Pusdalops',
+                'Others',
+                'Kelola Admin',
+            ],
+
+            'kepala_logistik' => [
+                'Dashboard',
+                'Logistik',
+                'Kelola Admin',
+            ],
+
             default => null,
         };
 
@@ -104,9 +143,14 @@ class MenuHelper
 
         return array_values(array_filter(
             $items,
-            fn (array $item): bool => in_array($item['name'], $allowedItems, true)
+            fn (array $item): bool => in_array(
+                $item['name'],
+                $allowedItems,
+                true
+            )
         ));
     }
+
 
     /**
      * Mendapatkan menu pengaturan khusus Super Admin.

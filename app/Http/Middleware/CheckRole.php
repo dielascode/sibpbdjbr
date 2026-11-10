@@ -19,6 +19,7 @@ class CheckRole
         if (! in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
+        $routeName = $request->route()?->getName() ?? '';
 
         // Super admin = view only
         if ($user->role === 'super_admin') {
@@ -33,6 +34,43 @@ class CheckRole
 
             if (! $isExempt && ($isWrite || $isForm)) {
                 abort(403, 'Super admin hanya dapat melihat data.');
+            }
+        }
+        /*
+        |--------------------------------------------------------------------------
+        | Aturan Kepala Divisi
+        |--------------------------------------------------------------------------
+        | Kepala Divisi hanya dapat melihat data.
+        | Pengecualian hanya untuk tindakan khusus yang diizinkan.
+        */
+        $isHead = in_array($user->role, [
+            'kepala_prabencana',
+            'kepala_pusdalop',
+            'kepala_logistik',
+        ], true);
+
+        if ($isHead) {
+
+            // Kepala Divisi boleh mengaktifkan/menonaktifkan admin
+            $isUserActivation = in_array($routeName, [
+                'head.users.activate',
+                'head.users.deactivate',
+            ], true);
+
+            // Kepala Logistik boleh menyetujui/menolak penerimaan
+            $isReceiptReview = $user->role === 'kepala_logistik'
+                && in_array($routeName, [
+                    'receipts.approve',
+                    'receipts.reject',
+                ], true);
+
+            $isWrite = ! $request->isMethodSafe();
+
+            $isForm = str_ends_with($routeName, '.create')
+                || str_ends_with($routeName, '.edit');
+
+            if ($isForm || ($isWrite && ! $isUserActivation && ! $isReceiptReview)) {
+                abort(403, 'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.');
             }
         }
 

@@ -105,6 +105,16 @@
                     <option value="admin_gudang" @selected(old('role', $user->role) === 'admin_gudang')>
                         Admin Logistik
                     </option>
+
+                    <option value="kepala_prabencana" @selected(old('role', $user->role) === 'kepala_prabencana')>
+                        Kepala Divisi Prabencana
+                    </option>
+                    <option value="kepala_pusdalop" @selected(old('role', $user->role) === 'kepala_pusdalop')>
+                        Kepala Divisi Pusdalops
+                    </option>
+                    <option value="kepala_logistik" @selected(old('role', $user->role) === 'kepala_logistik')>
+                        Kepala Divisi Logistik
+                    </option>
                 </select>
 
                 @error('role')

@@ -47,10 +47,20 @@ class User extends Authenticatable
     public function dashboardRoute(): string
     {
         return match ($this->role) {
-            'admin_praben'   => 'prabencana.index',
+            // Admin
+            'admin_praben' => 'prabencana.index',
             'admin_logistik' => 'logistic.dashboard',
-            'admin_pusdalop' => 'pusdalop.dashboard',   // dibuat di langkah 4
-            default          => 'admin.dashboard',      // super_admin
+            'admin_pusdalop' => 'pusdalop.dashboard',
+
+            // Kepala Divisi
+            'kepala_prabencana' => 'prabencana.index',
+            'kepala_logistik' => 'logistic.dashboard',
+            'kepala_pusdalop' => 'incident_reports.index',
+
+            // Super Admin
+            'super_admin' => 'admin.dashboard',
+
+            default => 'login',
         };
     }
 }

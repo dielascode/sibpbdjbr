@@ -25,10 +25,13 @@ class AuthLoginController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
+        // Hanya akun yang aktif yang boleh login.
+        $credentials['is_active'] = true;
+
         if (! Auth::attempt($credentials)) {
             return back()
                 ->withInput($request->only('email'))
-                ->with('error', 'Email atau password salah.');
+                ->with('error', 'Email atau password salah, atau akun Anda sedang dinonaktifkan.');
         }
 
         $request->session()->regenerate();
@@ -39,9 +42,12 @@ class AuthLoginController extends Controller
         $route = match ($user->role) {
             'super_admin'    => 'admin.dashboard',
             'admin_praben'   => 'prabencana.index',
+            'kepala_prabencana' => 'prabencana.index',
             'admin_gudang'   => 'logistic.dashboard',
             'admin_logistik' => 'logistic.dashboard',
-            'admin_pusdalop' => 'incident_reports.index', // Pusdalop tanpa beranda, langsung ke daftar insiden
+            'kepala_logistik' => 'logistic.dashboard',
+            'admin_pusdalop' => 'incident_reports.index',
+            'kepala_pusdalop' => 'incident_reports.index',  // Pusdalop tanpa beranda, langsung ke daftar insiden
             default          => null,
         };
 

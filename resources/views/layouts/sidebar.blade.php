@@ -32,7 +32,9 @@
         foreach ($ownerKeywords as $owner => $words) {
             foreach ($words as $word) {
                 if (str_contains($label, $word) || str_contains($groupLabel, $word)) {
-                    return $role === 'super_admin' || $role === $owner;
+                    return $role === 'super_admin'
+                        || $role === $owner
+                        || ($owner === 'admin_logistik' && $role === 'kepala_logistik');
                 }
             }
         }
@@ -347,6 +349,7 @@
         'admin_praben'   => 'prabencana.index',
         'admin_logistik' => 'logistic.dashboard',
         'admin_pusdalop' => 'incident_reports.index',
+        'kepala_logistik' => 'logistic.dashboard',
         default          => 'admin.dashboard',
     };
     
@@ -369,7 +372,9 @@
         foreach ($ownerKeywords as $owner => $words) {
             foreach ($words as $word) {
                 if (str_contains($label, $word) || str_contains($groupLabel, $word)) {
-                    return $role === 'super_admin' || $role === $owner;
+                    return $role === 'super_admin'
+                        || $role === $owner
+                        || ($owner === 'admin_logistik' && $role === 'kepala_logistik');
                 }
             }
         }

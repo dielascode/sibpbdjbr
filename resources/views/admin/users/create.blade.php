@@ -104,7 +104,18 @@
                     <option value="admin_gudang">
                         Admin Logistik
                     </option>
+
+                    <option value="kepala_prabencana" {{ old('role') == 'kepala_prabencana' ? 'selected' : '' }}>
+                        Kepala Divisi Prabencana
+                    </option>
+                    <option value="kepala_pusdalop" {{ old('role') == 'kepala_pusdalop' ? 'selected' : '' }}>
+                        Kepala Divisi Pusdalops
+                    </option>
+                    <option value="kepala_logistik" {{ old('role') == 'kepala_logistik' ? 'selected' : '' }}>
+                        Kepala Divisi Logistik
+                    </option>
                 </select>
+
 
                 @error('role')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>

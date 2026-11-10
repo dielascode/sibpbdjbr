@@ -1,6 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $role = auth()->user()->role;
+
+    $isSuperAdmin = $role === 'super_admin';
+
+    $isHead = in_array($role, [
+        'kepala_prabencana',
+        'kepala_pusdalop',
+        'kepala_logistik',
+    ], true);
+@endphp
 <x-common.page-breadcrumb pageTitle="Users" />
 
 <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -19,7 +30,7 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 
             <!-- Search -->
-            <form method="GET" action="{{ route('user.index') }}">
+            <form method="GET" action="{{ $isSuperAdmin ? route('user.index') : route('head.users.index') }}">
                 <div class="relative">
                     <button
                         type="submit"
@@ -52,30 +63,31 @@
                 </div>
             </form>
 
-            <!-- Add User -->
-            <a
-                href="{{ route('user.create') }}"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600"
-            >
-                <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
+            @if ($isSuperAdmin)
+                <!-- Add User -->
+                <a
+                    href="{{ route('user.create') }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600"
                 >
-                    <path
-                        d="M10 4.16669V15.8334M4.16667 10H15.8333"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-                </svg>
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M10 4.16669V15.8334M4.16667 10H15.8333"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
 
-                Tambah User
-            </a>
-
+                    Tambah User
+                </a>
+            @endif
         </div>
     </div>
 
@@ -105,6 +117,9 @@
 
                         <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                             Registered
+                        </th>
+                        <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
+                            Status Akun
                         </th>
 
                         <th class="relative px-4 py-3">
@@ -161,6 +176,11 @@
                                         'admin_pusdalop' => 'Admin Pusdalop',
                                         'admin_praben' => 'Admin Prabencana',
                                         'admin_gudang' => 'Admin Logistik',
+                                        'admin_logistik' => 'Admin Logistik',
+
+                                        'kepala_prabencana' => 'Kepala Divisi Prabencana',
+                                        'kepala_pusdalop' => 'Kepala Divisi Pusdalops',
+                                        'kepala_logistik' => 'Kepala Divisi Logistik',
                                         default => $user->role,
                                     };
                                 @endphp
@@ -177,80 +197,136 @@
                                     {{ $user->created_at?->format('d M Y') }}
                                 </div>
                             </td>
-
-                            <!-- Actions -->
-                            <td class="px-4 py-4 text-sm font-medium text-right whitespace-nowrap">
-
-                                <div class="flex justify-center relative">
-
-                                    <x-common.table-dropdown>
-
-                                        <x-slot name="button">
-
-                                            <button
-                                                type="button"
-                                                aria-haspopup="true"
-                                                aria-expanded="false"
-                                                class="text-gray-500 dark:text-gray-400"
-                                            >
-                                                <svg
-                                                    class="fill-current"
-                                                    width="24"
-                                                    height="24"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                >
-                                                    <path
-                                                        fill-rule="evenodd"
-                                                        clip-rule="evenodd"
-                                                        d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 11.995V12.005C19.749 12.9715 18.9655 13.755 17.999 13.755C17.0325 13.755 16.249 12.9715 16.249 12.005V11.995C16.249 11.0285 17.0325 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"
-                                                        fill="currentColor"
-                                                    />
-                                                </svg>
-                                            </button>
-
-                                        </x-slot>
-
-                                        <x-slot name="content">
-
-                                            <a
-                                                href="{{ route('user.edit', $user) }}"
-                                                class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                                            >
-                                                Edit
-                                            </a>
-
-                                            <form
-                                                action="{{ route('user.destroy', $user) }}"
-                                                method="POST"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button
-                                                    type="submit"
-                                                    onclick="return confirm('Yakin ingin menghapus user ini?')"
-                                                    class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </form>
-
-                                        </x-slot>
-
-                                    </x-common.table-dropdown>
-
-                                </div>
-
+                            <!-- Status Akun -->
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                @if ($user->is_active ?? true)
+                                    <span class="px-2.5 py-1 inline-flex text-xs font-semibold rounded-full bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400">
+                                        Aktif
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 inline-flex text-xs font-semibold rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                                        Nonaktif
+                                    </span>
+                                @endif
                             </td>
 
+                           
+                            <!-- Actions -->
+                            <td class="px-4 py-4 text-sm font-medium text-center whitespace-nowrap">
+
+                                @if ($isHead)
+
+                                    {{-- Kepala Divisi hanya dapat mengaktifkan atau menonaktifkan admin --}}
+                                    @if ($user->is_active ?? true)
+
+                                        <form
+                                            action="{{ route('head.users.deactivate', $user) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin menonaktifkan akun {{ addslashes($user->name) }}?')"
+                                        >
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button
+                                                type="submit"
+                                                class="inline-flex items-center justify-center rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400"
+                                            >
+                                                Nonaktifkan
+                                            </button>
+                                        </form>
+
+                                    @else
+
+                                        <form
+                                            action="{{ route('head.users.activate', $user) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin mengaktifkan kembali akun {{ addslashes($user->name) }}?')"
+                                        >
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button
+                                                type="submit"
+                                                class="inline-flex items-center justify-center rounded-lg bg-green-50 px-3 py-2 text-xs font-semibold text-green-600 hover:bg-green-100 dark:bg-green-500/10 dark:text-green-400"
+                                            >
+                                                Aktifkan
+                                            </button>
+                                        </form>
+
+                                    @endif
+
+                                @elseif ($isSuperAdmin)
+
+                                    {{-- Super Admin tetap memiliki fitur Edit dan Delete --}}
+                                    <div class="flex justify-center relative">
+
+                                        <x-common.table-dropdown>
+
+                                            <x-slot name="button">
+                                                <button
+                                                    type="button"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false"
+                                                    class="text-gray-500 dark:text-gray-400"
+                                                >
+                                                    <svg
+                                                        class="fill-current"
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            fill-rule="evenodd"
+                                                            clip-rule="evenodd"
+                                                            d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 12.005V11.995C19.749 11.0285 19.749 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"
+                                                            fill="currentColor"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </x-slot>
+
+                                            <x-slot name="content">
+
+                                                <a
+                                                    href="{{ route('user.edit', $user) }}"
+                                                    class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                                                >
+                                                    Edit
+                                                </a>
+
+                                                <form
+                                                    action="{{ route('user.destroy', $user) }}"
+                                                    method="POST"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button
+                                                        type="submit"
+                                                        onclick="return confirm('Yakin ingin menghapus user ini?')"
+                                                        class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </form>
+
+                                            </x-slot>
+
+                                        </x-common.table-dropdown>
+
+                                    </div>
+
+                                @endif
+
+                            </td>
                         </tr>
 
                     @empty
 
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                            <td colspan="7" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
                                 Belum ada data user.
                             </td>
                         </tr>

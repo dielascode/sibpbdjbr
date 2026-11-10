@@ -165,12 +165,12 @@
                     @csrf
                     <button type="submit"
                         class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
-                        onclick="return confirm('Ajukan penerimaan ini untuk divalidasi superadmin?')">
+                        onclick="return confirm('Ajukan penerimaan ini untuk divalidasi Kepala Logistik?')">
                         Ajukan Validasi
                     </button>
                 </form>
             </div>
-        @elseif (auth()->user()?->role === 'super_admin' && $receipt->status === 'pending')
+        @elseif (auth()->user()?->role === 'kepala_logistik' && $receipt->status === 'pending')
             <div class="grid gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/30 dark:bg-amber-500/5 md:grid-cols-2">
                 <form action="{{ route('receipts.approve', $receipt) }}" method="POST" class="flex items-end">
                     @csrf

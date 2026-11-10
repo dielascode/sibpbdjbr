@@ -264,7 +264,10 @@ class ReceiptHistoryController extends Controller
 
     public function submit(ReceiptHistory $receipt): RedirectResponse
     {
-        abort_unless(Auth::user()?->role === 'admin_logistik', 403);
+        abort_unless(
+        in_array(Auth::user()?->role, ['super_admin','admin_logistik'], true),
+        403
+    );
 
         DB::transaction(function () use ($receipt): void {
             $lockedReceipt = ReceiptHistory::query()
@@ -282,12 +285,15 @@ class ReceiptHistoryController extends Controller
 
         return redirect()
             ->route('receipts.show', $receipt)
-            ->with('success', 'Penerimaan berhasil diajukan untuk validasi superadmin.');
+            ->with('success', 'Penerimaan berhasil diajukan untuk validasi .');
     }
 
     public function approve(ReceiptHistory $receipt): RedirectResponse
     {
-        abort_unless(Auth::user()?->role === 'super_admin', 403);
+        abort_unless(
+        in_array(Auth::user()?->role, ['super_admin', 'kepala_logistik'], true),
+        403
+    );
 
         DB::transaction(function () use ($receipt): void {
             $lockedReceipt = ReceiptHistory::query()
@@ -331,7 +337,10 @@ class ReceiptHistoryController extends Controller
 
     public function reject(Request $request, ReceiptHistory $receipt): RedirectResponse
     {
-        abort_unless(Auth::user()?->role === 'super_admin', 403);
+        abort_unless(
+        in_array(Auth::user()?->role, ['super_admin', 'kepala_logistik'], true),
+        403
+    );
 
         $validated = $request->validate([
             'rejection_reason' => ['required', 'string', 'max:2000'],
@@ -403,7 +412,7 @@ class ReceiptHistoryController extends Controller
     private function ensureEditable(ReceiptHistory $receipt): void
     {
         abort_unless(
-            Auth::user()?->role === 'admin_logistik'
+            in_array(Auth::user()?->role, ['admin_logistik'], true)
                 && in_array($receipt->status, ['draft', 'rejected'], true),
             403,
             'Penerimaan hanya dapat diubah admin logistik saat masih berupa draf atau ditolak.',

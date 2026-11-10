@@ -484,14 +484,26 @@ Route::post('/logout', [AuthLoginController::class, 'logout'])
 Route::middleware('auth')->prefix('superadmin')->group(function () {
 
     // Dashboard: semua role
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:super_admin,admin_pusdalop,admin_praben,admin_logistik')
+        ->middleware('role:super_admin,admin_pusdalop,admin_praben,admin_logistik,kepala_prabencana,kepala_pusdalop,kepala_logistik')
         ->name('admin.dashboard');
 
     // ===== SUPER ADMIN SAJA =====
     Route::middleware('role:super_admin')->group(function () {
         Route::resource('user', UserController::class)->except(['show']);
         Route::resource('tools', ToolsController::class)->except(['show']);
+    });
+    //Kepala Divisi (Kepala Prabencana, Kepala Pusdalop, Kepala Logistik) hanya bisa mengelola akun admin yang sesuai dengan divisinya.
+    Route::middleware('role:kepala_prabencana,kepala_pusdalop,kepala_logistik')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('head.users.index');
+
+        Route::patch('/users/{user}/deactivate', [UserController::class, 'deactivate'])
+            ->name('head.users.deactivate');
+
+        Route::patch('/users/{user}/activate', [UserController::class, 'activate'])
+            ->name('head.users.activate');
     });
 
     // ===== PRABENCANA: READ-ONLY SUPERADMIN, CRUD ADMIN PRABENCANA =====
@@ -502,7 +514,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('spab', SpabController::class)->except(['index', 'show']);
     });
 
-    Route::middleware('role:super_admin,admin_praben')->group(function () {
+    Route::middleware('role:super_admin,admin_praben,kepala_prabencana')->group(function () {
         Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
         Route::resource('destana', DestanaController::class)->only(['index']);
         Route::resource('kencana', KencanaController::class)->only(['index']);
@@ -511,7 +523,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     });
 
     // ===== PUSDALOP =====
-    Route::middleware('role:super_admin,admin_pusdalop')->group(function () {
+    Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
         Route::resource('edukasi', EducationController::class)->except(['show']);
         Route::resource('call_centers', CallCenterController::class)->except(['show']);
@@ -562,23 +574,33 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     });
 
     // ===== LOGISTIK =====
-    Route::middleware('role:super_admin,admin_logistik')->group(function () {
+    Route::middleware('role:super_admin,admin_logistik,kepala_logistik')->group(function () {
         Route::resource('items', ItemController::class)->except(['show', 'destroy']);
         Route::patch('items/{item}/toggle-status', [ItemController::class, 'toggleStatus'])->name('items.toggle-status');
         Route::resource('category_items', CategoryItemController::class)->except(['show']);
         Route::resource('units', UnitController::class)->except(['show']);
         Route::resource('sources', SourceController::class);
         Route::resource('storages', StorageController::class);
-        Route::resource('receipts', ReceiptHistoryController::class);
+        // Admin Logistik: membuat dan mengelola pengajuan penerimaan
+        Route::resource('receipts', ReceiptHistoryController::class)
+            ->except(['index', 'show']);
         Route::post('/receipts/{receipt}/submit', [ReceiptHistoryController::class, 'submit'])
             ->middleware('role:admin_logistik')
             ->name('receipts.submit');
         Route::post('/receipts/{receipt}/approve', [ReceiptHistoryController::class, 'approve'])
-            ->middleware('role:super_admin')
+            ->middleware('role:super_admin,kepala_logistik')
             ->name('receipts.approve');
         Route::post('/receipts/{receipt}/reject', [ReceiptHistoryController::class, 'reject'])
-            ->middleware('role:super_admin')
+            ->middleware('role:super_admin,kepala_logistik')
             ->name('receipts.reject');
+        // Daftar dan detail penerimaan barang
+        Route::middleware('role:super_admin,admin_logistik,kepala_logistik')->group(function () {
+            Route::get('/receipts', [ReceiptHistoryController::class, 'index'])
+                ->name('receipts.index');
+
+            Route::get('/receipts/{receipt}', [ReceiptHistoryController::class, 'show'])
+                ->name('receipts.show');
+        });
         Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])->name('receipts.details.create');
         Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])->name('receipts.details.store');
         Route::get('/receipts/{receipt}/details/{detail}/edit', [ReceiptHistoryDetailController::class, 'edit'])->name('receipts.details.edit');
@@ -601,7 +623,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
                 'totalStorages' => Storage::count(),
             ]);
         })
-            ->middleware('role:super_admin,admin_logistik')
+            ->middleware('role:super_admin,admin_logistik,kepala_logistik')
             ->name('logistic.dashboard');
     });
 });

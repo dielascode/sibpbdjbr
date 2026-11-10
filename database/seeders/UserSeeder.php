@@ -41,6 +41,24 @@ class UserSeeder extends Seeder
                 'password' => 'logistikadmin123',
                 'role' => 'admin_logistik',
             ],
+            [
+                'name' => 'Kepala Divisi Prabencana',
+                'email' => 'kepala.prabencana@gmail.com',
+                'password' => 'kepalaprabencana123',
+                'role' => 'kepala_prabencana',
+            ],
+            [
+                'name' => 'Kepala Divisi Pusdalops',
+                'email' => 'kepala.pusdalop@gmail.com',
+                'password' => 'kepalapusdalop123',
+                'role' => 'kepala_pusdalop',
+            ],
+            [
+                'name' => 'Kepala Divisi Logistik',
+                'email' => 'kepala.logistik@gmail.com',
+                'password' => 'kepalalogistik123',
+                'role' => 'kepala_logistik',
+            ],
         ];
 
         foreach ($users as $user) {
