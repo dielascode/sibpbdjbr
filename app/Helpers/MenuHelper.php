@@ -68,40 +68,6 @@ class MenuHelper
             ],
             [
 
-                'icon'     => 'box',
-                'name'     => 'Logistik',
-                'path'     => route('logistic.dashboard'),
-                'subItems' => [
-                    ['name' => 'Data Barang',        'path' => route('stocks.index')],
-                    ['name' => 'Penerimaan Barang',  'path' => route('receipts.index')],
-                    ['name' => 'Pengeluaran Barang', 'path' => route('expenses.index')],
-                    [
-                        'name'     => 'Master Data',
-                        'subItems' => [
-                            [
-                                'name' => 'Kategori Barang',
-                                'path' => route('category_items.index'),
-                            ],
-                            [
-                                'name' => 'Barang',
-                                'path' => route('items.index'),
-                            ],
-                            [
-                                'name' => 'Satuan',
-                                'path' => route('units.index'),
-                            ],
-                            [
-                                'name' => 'Sumber Barang',
-                                'path' => route('sources.index'),
-                            ],
-                            [
-                                'name' => 'Gudang',
-                                'path' => route('storages.index'),
-                            ],
-                        ],
-                    ],
-                ],
-
                 'icon' => 'box',
                 'name' => 'Logistik',
                 'path' => route('logistic.dashboard'),
