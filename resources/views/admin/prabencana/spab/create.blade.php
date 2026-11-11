@@ -73,6 +73,10 @@
                     <input type="text" id="search_subdistrict" autocomplete="off"
                         placeholder="-- Ketik / Pilih Kecamatan --"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 @error('subdistrict_id') border-red-500 @enderror">
+                    <p id="subdistrictClientError" class="mt-1 text-sm text-red-500 hidden"></p>
+                    @error('subdistrict_id')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
 
                     <ul id="subdistrict_list"
                         class="absolute z-50 w-full bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg mt-1 hidden max-h-60 overflow-y-auto">
@@ -96,6 +100,10 @@
                     <input type="text" id="search_village" autocomplete="off"
                         placeholder="-- Pilih Kecamatan Terlebih Dahulu --" disabled
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-gray-800/50 transition-colors @error('village_id') border-red-500 @enderror">
+                    <p id="villageClientError" class="mt-1 text-sm text-red-500 hidden"></p>
+                    @error('village_id')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
 
                     <ul id="village_list"
                         class="absolute z-50 w-full bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg mt-1 hidden max-h-60 overflow-y-auto">
@@ -109,68 +117,39 @@
                         @endforeach
                     </ul>
                 </div>
-                {{-- INSTANSI --}}
-                <div>
 
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Instansi
-                    </label>
+<!-- Input Bentuk Satuan Pendidikan (Input Utama) -->
+<div class="mb-4.5">
+    <label class="mb-2.5 block text-black dark:text-white">
+        Bentuk Satuan Pendidikan <span class="text-meta-1">*</span>
+    </label>
+    <div class="relative">
+        <input type="hidden" name="satuan_pendidikan" id="hidden_satuan" value="{{ old('satuan_pendidikan') }}" required>
+        <input type="text" id="search_satuan" autocomplete="off" value="{{ old('satuan_pendidikan') }}" placeholder="-- Ketik / Pilih Satuan Pendidikan --"
+            class="w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary">
+        <p id="satuanClientError" class="mt-1 text-sm text-red-500 hidden"></p>
+        <ul id="list_satuan" class="absolute z-50 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-md border border-stroke bg-white shadow-default dark:border-form-strokedark dark:bg-boxdark"></ul>
+        @error('satuan_pendidikan')
+            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+        @enderror
+    </div>
+</div>
 
-                    <select name="institution" required
-                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-
-                        <option value="">-- Pilih Instansi --</option>
-
-                        <option value="dispendikprov" {{ old('institution') == 'dispendikprov' ? 'selected' : '' }}>
-                            Dispendik Provinsi
-                        </option>
-
-                        <option value="kemenag" {{ old('institution') == 'kemenag' ? 'selected' : '' }}>
-                            Kemenag
-                        </option>
-
-                        <option value="dispendikkab" {{ old('institution') == 'dispendikkab' ? 'selected' : '' }}>
-                            Dispendik Kabupaten
-                        </option>
-
-                    </select>
-
-                    @error('institution')
-                        <p class="mt-1 text-sm text-red-500">
-                            {{ $message }}
-                        </p>
-                    @enderror
-
-                </div>
-
-
-                {{-- JENJANG --}}
-                <div>
-
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Jenjang Pendidikan
-                    </label>
-
-                    <select name="level_education" required
-                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-
-                        <option value="">-- Pilih Jenjang --</option>
-
-                        @foreach (['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTS', 'MA', 'MAK'] as $level)
-                            <option value="{{ $level }}" {{ old('level_education') == $level ? 'selected' : '' }}>
-                                {{ $level }}
-                            </option>
-                        @endforeach
-
-                    </select>
-
-                    @error('level_education')
-                        <p class="mt-1 text-sm text-red-500">
-                            {{ $message }}
-                        </p>
-                    @enderror
-
-                </div>
+<!-- Input Kementerian / Lembaga (Auto-fill / Readonly) -->
+<div class="mb-4.5">
+    <label class="mb-2.5 block text-black dark:text-white">
+        Kementerian / Lembaga Pengaung
+    </label>
+    <div class="relative">
+        <input type="hidden" name="instansi_pengaung" id="hidden_instansi" value="{{ old('instansi_pengaung') }}" required>
+        <input type="text" id="display_instansi" value="{{ old('instansi_pengaung') }}" readonly placeholder="Otomatis terisi..."
+            class="w-full rounded border-[1.5px] border-stroke bg-gray-2 py-3 px-5 font-medium outline-none cursor-not-allowed dark:border-form-strokedark dark:bg-meta-4 dark:text-white text-gray-500">
+        <p id="instansiClientError" class="mt-1 text-sm text-red-500 hidden"></p>
+        @error('instansi_pengaung')
+            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+        @enderror
+    </div>
+</div>
 
                 {{-- STATUS --}}
                 <div>
@@ -178,7 +157,7 @@
                         Status
                     </label>
 
-                    <select name="status" required
+                    <select name="status" id="status" required
                         class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                         <option value="">-- Pilih Status --</option>
 
@@ -195,6 +174,7 @@
                         </option>
                     </select>
 
+                    <p id="statusClientError" class="mt-1 text-sm text-red-500 hidden"></p>
 
                     @error('status')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
@@ -226,6 +206,7 @@
                         </div>
                     </div>
 
+                    <p id="tanggalClientError" class="mt-1 text-sm text-red-500 hidden"></p>
                     @error('tanggal_pelaksanaan')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
@@ -362,7 +343,7 @@
                         class="block h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
 
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        Format yang diizinkan hanya PDF. Ukuran maksimal 20 MB.
+                        Format yang diizinkan hanya PDF. Ukuran maksimal 10 MB.
                     </p>
 
                     <p id="dokumenSpabError" class="mt-1 text-sm text-red-500 hidden"></p>
@@ -427,368 +408,188 @@
     {{-- ========================================================= --}}
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('spabForm');
 
-            youtubeUrl.addEventListener('input', function() {
-                const error = validateYoutubeUrl(youtubeUrl.value);
+    if (!form) {
+        return;
+    }
 
-                showError(
-                    youtubeUrl,
-                    youtubeUrlError,
-                    error
-                );
-            });
+    const name = document.getElementById('name');
+    const address = document.getElementById('address');
+    const description = document.getElementById('desc');
+    const youtubeUrl = document.getElementById('youtube_url');
+    const date = document.getElementById('tanggal_pelaksanaan');
+    const documentInput = document.getElementById('dokumen_spab');
+    const participants = Array.from(form.querySelectorAll('.jumlah-peserta'));
 
-            const inputs = document.querySelectorAll('.jumlah-peserta');
-            const form = document.getElementById('spabForm');
+    function showError(input, errorElement, message) {
+        if (errorElement) {
+            errorElement.textContent = message;
+            errorElement.classList.toggle('hidden', !message);
+        }
 
-            const dokumenSpab = document.getElementById('dokumen_spab');
-            const dokumenSpabError = document.getElementById('dokumenSpabError');
+        if (input) {
+            input.classList.toggle('border-red-500', Boolean(message));
+        }
 
-            const form = document.getElementById('spabForm');
+        return message === '';
+    }
 
-            const name = document.getElementById('name');
-            const address = document.getElementById('address');
-            const desc = document.getElementById('desc');
-            const youtubeUrl = document.getElementById('youtube_url');
+    function validateText(input, errorElement, label, minLength, maxLength) {
+        const value = input.value.trim();
+        let message = '';
+        const pattern = label === 'Nama SPAB'
+            ? /^(?=.*\p{L})(?!.*(.)\1{2,})[\p{L}\p{N}\s.,'()&\-\/]+$/u
+            : /^(?=.*\p{L})(?!.*(.)\1{2,})[\p{L}\p{N}\s.,'()\-\/]+$/u;
 
-            const youtubeUrlError = document.getElementById('youtubeUrlError');
-            const nameError = document.getElementById('nameError');
-            const addressError = document.getElementById('addressError');
-            const descError = document.getElementById('descError');
+        if (!value) {
+            message = label + ' wajib diisi.';
+        } else if (value.length < minLength) {
+            message = label + ' minimal ' + minLength + ' karakter.';
+        } else if (value.length > maxLength) {
+            message = label + ' maksimal ' + maxLength + ' karakter.';
+        } else if (!pattern.test(value)) {
+            message = label + ' berisi karakter yang tidak valid.';
+        }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Fungsi validasi
-            |--------------------------------------------------------------------------
-            */
+        return showError(input, errorElement, message);
+    }
 
-            function validateText(value, fieldName, minLength) {
+    function validateYoutubeUrl() {
+        const value = youtubeUrl.value.trim();
+        const pattern = /^https?:\/\/(www\.)?(youtube\.com\/(watch\?v=[a-zA-Z0-9_-]{11}(&[a-zA-Z0-9_=&%-]*)?|embed\/[a-zA-Z0-9_-]{11}|shorts\/[a-zA-Z0-9_-]{11}|live\/[a-zA-Z0-9_-]{11})|youtu\.be\/[a-zA-Z0-9_-]{11})([?&][a-zA-Z0-9_=&%-]*)?$/i;
+        const message = value && !pattern.test(value)
+            ? 'Masukkan link video YouTube yang benar.'
+            : '';
 
+        return showError(youtubeUrl, document.getElementById('youtubeUrlError'), message);
+    }
 
-                function validateYoutubeUrl(value) {
-                    value = value.trim();
+    function validateParticipant(input) {
+        const errorElement = input.parentElement.querySelector('.jumlah-peserta-error');
+        const value = input.value.trim();
+        const max = Number(input.max);
+        let message = '';
 
-                    // Link boleh dikosongkan karena sifatnya opsional.
-                    if (value === '') {
-                        return '';
-                    }
-
-                    const pattern =
-                        /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}(?:&[^\s]*)?|youtu\.be\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?|youtube\.com\/(?:embed|shorts)\/[A-Za-z0-9_-]{11}(?:\?[^\s]*)?)$/i;
-
-                    if (!pattern.test(value)) {
-                        return 'Link tidak valid. Masukkan URL video YouTube yang benar.';
-                    }
-
-                    return '';
-                }
-                //validasi jumlah peserta
-                if (!form || inputs.length === 0) {
-                    return;
-                }
-
-                function validasiJumlah(input) {
-
-                    const error = input.parentElement.querySelector(
-                        '.jumlah-peserta-error'
-                    );
-
-                    const nilai = input.value.trim();
-                    let pesan = '';
-
-                    if (nilai === '') {
-                        pesan = 'Jumlah peserta wajib diisi.';
-                    } else if (!/^\d+$/.test(nilai)) {
-                        pesan = 'Masukkan bilangan bulat tanpa huruf atau desimal.';
-                    } else {
-                        const jumlah = Number(nilai);
-
-                        if (!Number.isSafeInteger(jumlah)) {
-                            pesan = 'Jumlah peserta tidak valid.';
-                        } else if (jumlah < 0) {
-                            pesan = 'Jumlah peserta tidak boleh negatif.';
-                        } else if (jumlah > 100000) {
-                            pesan = 'Jumlah peserta maksimal 100.000 orang.';
-                        }
-                    }
-
-                    error.textContent = pesan;
-                    error.classList.toggle('hidden', !pesan);
-
-                    input.classList.toggle('border-red-500', !!pesan);
-
-                    return pesan === '';
-                }
-
-                inputs.forEach(function(input) {
-
-                    input.addEventListener('input', function() {
-                        validasiJumlah(input);
-                    });
-
-                    input.addEventListener('blur', function() {
-                        validasiJumlah(input);
-                    });
-
-                });
-
-                function validasiDokumenSpab() {
-                    const file = dokumenSpab.files[0];
-                    let pesan = '';
-
-                    // Dokumen bersifat opsional.
-                    if (file) {
-                        const namaValid = /\.pdf$/i.test(file.name);
-                        const tipeValid = file.type === 'application/pdf';
-                        const ukuranValid = file.size <= 10 * 1024 * 1024;
-
-                        if (!namaValid || !tipeValid) {
-                            pesan = 'Dokumen harus berupa file PDF.';
-                        } else if (!ukuranValid) {
-                            pesan = 'Ukuran dokumen maksimal 20 MB.';
-                        }
-                    }
-                    dokumenSpabError.textContent = pesan;
-                    dokumenSpabError.classList.toggle('hidden', !pesan);
-                    dokumenSpab.classList.toggle('border-red-500', !!pesan);
-
-                    return pesan === '';
-                }
-
-                dokumenSpab.addEventListener('change', validasiDokumenSpab);
-                if (!validasiDokumenSpab()) {
-                    event.preventDefault();
-                    dokumenSpab.focus();
-                    return;
-                }
-
-                value = value.trim();
-
-                if (value.length === 0) {
-                    return fieldName + ' wajib diisi.';
-                }
-
-                if (value.length < minLength) {
-                    return fieldName + ' minimal ' + minLength + ' karakter.';
-                }
-
-                // Harus memiliki huruf
-                if (!/[a-zA-ZÀ-ÿ]/.test(value)) {
-                    return fieldName + ' harus mengandung huruf.';
-                }
-
-                // Menolak karakter yang sama 3 kali atau lebih.
-                // Contoh:
-                // 000
-                // aaa
-                // ...
-                // (((
-                // )))
-
-                if (/(.)\1{2,}/u.test(value)) {
-                    return fieldName +
-                        ' tidak boleh memiliki karakter yang sama secara berulang 3 kali atau lebih.';
-                }
-
-                // Menolak hanya simbol
-                if (/^[^a-zA-ZÀ-ÿ0-9]+$/u.test(value)) {
-                    return fieldName + ' tidak boleh hanya berisi simbol.';
-                }
-
-                return '';
+        if (value === '') {
+            message = 'Jumlah peserta wajib diisi.';
+        } else if (!/^\d+$/.test(value)) {
+            message = 'Masukkan bilangan bulat tanpa huruf atau desimal.';
+        } else {
+            const quantity = Number(value);
+            if (!Number.isSafeInteger(quantity)) {
+                message = 'Jumlah peserta tidak valid.';
+            } else if (quantity < Number(input.min)) {
+                message = 'Jumlah peserta tidak boleh kurang dari ' + input.min + '.';
+            } else if (quantity > max) {
+                message = 'Jumlah peserta tidak boleh melebihi ' + max + ' orang.';
             }
+        }
 
+        return showError(input, errorElement, message);
+    }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Tampilkan error
-            |--------------------------------------------------------------------------
-            */
+    function validateDocument() {
+        const file = documentInput.files[0];
+        let message = '';
 
-            function showError(element, errorElement, message) {
+        if (file) {
+            const hasPdfExtension = /\.pdf$/i.test(file.name);
+            const hasPdfMimeType = !file.type || file.type === 'application/pdf';
 
-                if (message) {
-
-                    errorElement.textContent = message;
-                    errorElement.classList.remove('hidden');
-
-                    element.classList.add('border-red-500');
-                    element.classList.remove('border-gray-300');
-
-                    return false;
-
-                } else {
-
-                    errorElement.textContent = '';
-                    errorElement.classList.add('hidden');
-
-                    element.classList.remove('border-red-500');
-                    element.classList.add('border-gray-300');
-
-                    return true;
-                }
+            if (!hasPdfExtension || !hasPdfMimeType) {
+                message = 'Dokumen harus berupa file PDF.';
+            } else if (file.size > 10 * 1024 * 1024) {
+                message = 'Ukuran dokumen maksimal 10 MB.';
             }
+        }
 
+        return showError(documentInput, document.getElementById('dokumenSpabError'), message);
+    }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Validasi Nama
-            |--------------------------------------------------------------------------
-            */
+    function validateChoice(input, control, errorElement, label) {
+        const message = input.value.trim() ? '' : label + ' wajib dipilih.';
+        showError(control, errorElement, message);
+        return { valid: message === '', control: control };
+    }
 
-            name.addEventListener('input', function() {
+    function validateDate() {
+        const value = date.value.trim();
+        const today = new Date();
+        const minimumDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+        let message = '';
 
-                const error = validateText(
-                    name.value,
-                    'Nama SPAB',
-                    3
-                );
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            message = 'Tanggal pelaksanaan wajib dipilih.';
+        } else if (value < minimumDate) {
+            message = 'Tanggal pelaksanaan tidak boleh sebelum hari ini.';
+        }
 
-                showError(
-                    name,
-                    nameError,
-                    error
-                );
+        showError(date, document.getElementById('tanggalClientError'), message);
+        return { valid: message === '', control: date };
+    }
 
-            });
+    const textFields = [
+        { input: name, error: document.getElementById('nameError'), label: 'Nama SPAB', min: 3, max: 200 },
+        { input: address, error: document.getElementById('addressError'), label: 'Alamat', min: 10, max: 500 },
+        { input: description, error: document.getElementById('descError'), label: 'Deskripsi', min: 10, max: 1000 }
+    ];
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | Validasi Alamat
-            |--------------------------------------------------------------------------
-            */
-
-            address.addEventListener('input', function() {
-
-                const error = validateText(
-                    address.value,
-                    'Alamat',
-                    10
-                );
-
-                showError(
-                    address,
-                    addressError,
-                    error
-                );
-
-            });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Validasi Deskripsi
-            |--------------------------------------------------------------------------
-            */
-
-            desc.addEventListener('input', function() {
-
-                const error = validateText(
-                    desc.value,
-                    'Deskripsi',
-                    10
-                );
-
-                showError(
-                    desc,
-                    descError,
-                    error
-                );
-
-            });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI SAAT SUBMIT
-            |--------------------------------------------------------------------------
-            */
-
-            form.addEventListener('submit', function(event) {
-
-                const nameValid = showError(
-                    name,
-                    nameError,
-                    validateText(name.value, 'Nama SPAB', 3)
-                );
-
-                const addressValid = showError(
-                    address,
-                    addressError,
-                    validateText(address.value, 'Alamat', 10)
-                );
-
-                const descValid = showError(
-                    desc,
-                    descError,
-                    validateText(desc.value, 'Deskripsi', 10)
-                );
-                const youtubeUrlValid = showError(
-                    youtubeUrl,
-                    youtubeUrlError,
-                    validateYoutubeUrl(youtubeUrl.value)
-                );
-
-                if (!nameValid || !addressValid || !descValid) {
-
-                    event.preventDefault();
-
-                    // Scroll ke bagian error pertama
-                    const firstError =
-                        document.querySelector('.border-red-500');
-
-                    if (firstError) {
-                        firstError.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'center'
-                        });
-                    }
-
-                }
-
-            });
-
+    textFields.forEach(function (field) {
+        field.input.addEventListener('input', function () {
+            validateText(field.input, field.error, field.label, field.min, field.max);
         });
-    </script>
+    });
 
+    participants.forEach(function (input) {
+        input.addEventListener('input', function () { validateParticipant(input); });
+        input.addEventListener('blur', function () { validateParticipant(input); });
+    });
 
-    <script>
-        form.addEventListener('submit', function(event) {
+    youtubeUrl.addEventListener('input', validateYoutubeUrl);
+    documentInput.addEventListener('change', validateDocument);
 
-            let semuaValid = true;
-            let inputPertamaError = null;
+    form.addEventListener('submit', function (event) {
+        const checks = textFields.map(function (field) {
+            return {
+                valid: validateText(field.input, field.error, field.label, field.min, field.max),
+                control: field.input
+            };
+        });
+        const hiddenSubdistrict = document.getElementById('hidden_subdistrict_id');
+        const searchSubdistrict = document.getElementById('search_subdistrict');
+        const hiddenVillage = document.getElementById('hidden_village_id');
+        const searchVillage = document.getElementById('search_village');
+        const hiddenSatuan = document.getElementById('hidden_satuan');
+        const searchSatuan = document.getElementById('search_satuan');
+        const hiddenInstansi = document.getElementById('hidden_instansi');
+        const displayInstansi = document.getElementById('display_instansi');
+        const status = document.getElementById('status');
 
-            inputs.forEach(function(input) {
-
-                if (!validasiJumlah(input)) {
-                    semuaValid = false;
-
-                    if (!inputPertamaError) {
-                        inputPertamaError = input;
-                    }
-                }
-
-            });
-
-            if (!semuaValid) {
-                event.preventDefault();
-
-                inputPertamaError.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-
-                inputPertamaError.focus();
-            }
-
+        checks.push(validateChoice(hiddenSubdistrict, searchSubdistrict, document.getElementById('subdistrictClientError'), 'Kecamatan'));
+        checks.push(validateChoice(hiddenVillage, searchVillage, document.getElementById('villageClientError'), 'Desa/Kelurahan'));
+        checks.push(validateChoice(hiddenSatuan, searchSatuan, document.getElementById('satuanClientError'), 'Bentuk satuan pendidikan'));
+        checks.push(validateChoice(hiddenInstansi, displayInstansi, document.getElementById('instansiClientError'), 'Kementerian/Lembaga'));
+        checks.push(validateChoice(status, status, document.getElementById('statusClientError'), 'Status'));
+        checks.push(validateDate());
+        checks.push({ valid: validateYoutubeUrl(), control: youtubeUrl });
+        checks.push({ valid: validateDocument(), control: documentInput });
+        participants.forEach(function (input) {
+            checks.push({ valid: validateParticipant(input), control: input });
         });
 
-        // Javascript vanilla Search kecamatan
-    </script>
+        const firstInvalid = checks.find(function (check) { return !check.valid; });
 
-    <script>
+        if (firstInvalid) {
+            event.preventDefault();
+            firstInvalid.control.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.control.focus();
+        }
+    });
+});
+</script>
+<script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchSubdistrict = document.getElementById('search_subdistrict');
             const hiddenSubdistrict = document.getElementById('hidden_subdistrict_id');
@@ -949,4 +750,81 @@
             });
         });
     </script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const spabData = {
+        "Kementrian Pendidikan dan Kebudayaan (Kemendikdasmen)": [
+            "Taman Kanak-kanak (TK)", "Sekolah Dasar (SD)", "Sekolah Menengah Pertama (SMP)", "Sekolah Menengah Atas (SMA)", "Sekolah Menengah Kejuruan (SMK)"
+        ],
+        "Kementrian Agama (Kemenag)": [
+            "Raudhatul Athfal (RA)", "Madrasah Ibtidaiyah (MI)", "Madrasah Tsanawiyah (MTs)", "Madrasah Aliyah (MA)", "Madrasah Aliyah Ketrampilan (MAK)"
+        ],
+        "Kementrian Sosial (Kemensos)": [
+            "Sekolah Rakyat (SD Rakyat)", "Sekolah Rakyat (SMP Rakyat)", "Sekolah Rakyat (SMA Rakyat)"
+        ]
+    };
+    const searchSatuan = document.getElementById('search_satuan');
+    const hiddenSatuan = document.getElementById('hidden_satuan');
+    const listSatuan = document.getElementById('list_satuan');
+    const displayInstansi = document.getElementById('display_instansi');
+    const hiddenInstansi = document.getElementById('hidden_instansi');
+    const reverseMap = {};
+
+    Object.entries(spabData).forEach(function ([instansi, satuanArray]) {
+        satuanArray.forEach(function (satuan) {
+            reverseMap[satuan] = instansi;
+            const item = document.createElement('li');
+            item.className = 'cursor-pointer py-2 px-4 text-black hover:bg-gray-2 dark:text-white dark:hover:bg-meta-4';
+            item.dataset.value = satuan;
+            item.textContent = satuan;
+            listSatuan.appendChild(item);
+        });
+    });
+
+    searchSatuan.addEventListener('focus', function () {
+        listSatuan.classList.remove('hidden');
+        listSatuan.querySelectorAll('li').forEach(function (item) {
+            item.style.display = 'block';
+        });
+        this.select();
+    });
+
+    searchSatuan.addEventListener('input', function () {
+        const filterText = this.value.toLowerCase().trim();
+        hiddenSatuan.value = '';
+        hiddenInstansi.value = '';
+        displayInstansi.value = '';
+        listSatuan.classList.remove('hidden');
+        listSatuan.querySelectorAll('li').forEach(function (item) {
+            item.style.display = item.textContent.toLowerCase().includes(filterText) ? 'block' : 'none';
+        });
+    });
+
+    listSatuan.addEventListener('click', function (event) {
+        const item = event.target.closest('li');
+        if (!item) {
+            return;
+        }
+
+        const satuan = item.dataset.value;
+        searchSatuan.value = satuan;
+        hiddenSatuan.value = satuan;
+        hiddenInstansi.value = reverseMap[satuan] || '';
+        displayInstansi.value = hiddenInstansi.value;
+        listSatuan.classList.add('hidden');
+        document.getElementById('satuanClientError').classList.add('hidden');
+        document.getElementById('instansiClientError').classList.add('hidden');
+        searchSatuan.classList.remove('border-red-500');
+        displayInstansi.classList.remove('border-red-500');
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!searchSatuan.contains(event.target) && !listSatuan.contains(event.target)) {
+            listSatuan.classList.add('hidden');
+        }
+    });
+});
+</script>
 @endsection

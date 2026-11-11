@@ -45,7 +45,7 @@ class SPABController extends Controller
                 'string',
                 'min:3',
                 'max:200',
-                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()&\-\/]+$/u',
             ],
 
             'subdistrict_id' => [
@@ -59,13 +59,27 @@ class SPABController extends Controller
             ],
 
             'institution' => [
-                'required',
+                'nullable',
+                'required_without:instansi_pengaung',
                 'in:dispendikprov,kemenag,dispendikkab',
             ],
 
             'level_education' => [
-                'required',
+                'nullable',
+                'required_without:satuan_pendidikan',
                 'in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
+            ],
+
+            'instansi_pengaung' => [
+                'nullable',
+                'required_without:institution',
+                'in:Kementrian Pendidikan dan Kebudayaan (Kemendikdasmen),Kementrian Agama (Kemenag),Kementrian Sosial (Kemensos)',
+            ],
+
+            'satuan_pendidikan' => [
+                'nullable',
+                'required_without:level_education',
+                'in:Taman Kanak-kanak (TK),Sekolah Dasar (SD),Sekolah Menengah Pertama (SMP),Sekolah Menengah Atas (SMA),Sekolah Menengah Kejuruan (SMK),Raudhatul Athfal (RA),Madrasah Ibtidaiyah (MI),Madrasah Tsanawiyah (MTs),Madrasah Aliyah (MA),Madrasah Aliyah Ketrampilan (MAK),Sekolah Rakyat (SD Rakyat),Sekolah Rakyat (SMP Rakyat),Sekolah Rakyat (SMA Rakyat)',
             ],
 
             'status' => [
@@ -97,7 +111,7 @@ class SPABController extends Controller
             'tanggal_pelaksanaan' => [
                 'required',
                 'date_format:Y-m-d',
-                'after_or_equal:' . today()->toDateString(),
+                'after_or_equal:'.today()->toDateString(),
             ],
             // Jumlah siswa
             'jumlah_siswa' => [
@@ -142,9 +156,15 @@ class SPABController extends Controller
 
             'institution.required' => 'Instansi wajib dipilih.',
             'institution.in' => 'Instansi yang dipilih tidak valid.',
+            'institution.required_without' => 'Instansi wajib dipilih.',
+            'instansi_pengaung.required_without' => 'Kementerian/Lembaga wajib dipilih.',
+            'instansi_pengaung.in' => 'Kementerian/Lembaga yang dipilih tidak valid.',
 
             'level_education.required' => 'Jenjang pendidikan wajib dipilih.',
             'level_education.in' => 'Jenjang pendidikan tidak valid.',
+            'level_education.required_without' => 'Jenjang pendidikan wajib dipilih.',
+            'satuan_pendidikan.required_without' => 'Bentuk satuan pendidikan wajib dipilih.',
+            'satuan_pendidikan.in' => 'Bentuk satuan pendidikan yang dipilih tidak valid.',
 
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status hanya boleh Tangguh, Tanggap, atau Tangkas.',
@@ -167,47 +187,59 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.date_format' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
-            'jumlah_siswa.required' =>
-                'Jumlah siswa wajib diisi.',
+            'jumlah_siswa.required' => 'Jumlah siswa wajib diisi.',
 
-            'jumlah_siswa.integer' =>
-                'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_siswa.integer' => 'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_siswa.min' =>
-                'Jumlah siswa tidak boleh kurang dari 0.',
+            'jumlah_siswa.min' => 'Jumlah siswa tidak boleh kurang dari 0.',
 
-            'jumlah_siswa.max' =>
-                'Jumlah siswa tidak boleh melebihi 10000 orang.',
+            'jumlah_siswa.max' => 'Jumlah siswa tidak boleh melebihi 10000 orang.',
 
+            'jumlah_guru.required' => 'Jumlah guru wajib diisi.',
 
-            'jumlah_guru.required' =>
-                'Jumlah guru wajib diisi.',
+            'jumlah_guru.integer' => 'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_guru.integer' =>
-                'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_guru.min' => 'Jumlah guru tidak boleh kurang dari 0.',
 
-            'jumlah_guru.min' =>
-                'Jumlah guru tidak boleh kurang dari 0.',
+            'jumlah_guru.max' => 'Jumlah guru tidak boleh melebihi 1000 orang.',
 
-            'jumlah_guru.max' =>
-                'Jumlah guru tidak boleh melebihi 1000 orang.',
+            'jumlah_tenaga_kependidikan.required' => 'Jumlah tenaga kependidikan wajib diisi.',
 
-            'jumlah_tenaga_kependidikan.required' =>
-                'Jumlah tenaga kependidikan wajib diisi.',
+            'jumlah_tenaga_kependidikan.integer' => 'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_tenaga_kependidikan.integer' =>
-                'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_tenaga_kependidikan.min' => 'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
 
-            'jumlah_tenaga_kependidikan.min' =>
-                'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
-
-            'jumlah_tenaga_kependidikan.max' =>
-                'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
+            'jumlah_tenaga_kependidikan.max' => 'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
 
             'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
             'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',
-            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 20 MB.',
+            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 10 MB.',
         ]);
+
+        if (isset($validated['satuan_pendidikan'])) {
+            $validated['level_education'] = match ($validated['satuan_pendidikan']) {
+                'Taman Kanak-kanak (TK)', 'Sekolah Dasar (SD)', 'Sekolah Rakyat (SD Rakyat)' => 'SD',
+                'Sekolah Menengah Pertama (SMP)', 'Sekolah Rakyat (SMP Rakyat)' => 'SMP',
+                'Sekolah Menengah Atas (SMA)', 'Sekolah Rakyat (SMA Rakyat)' => 'SMA',
+                'Sekolah Menengah Kejuruan (SMK)' => 'SMK',
+                'Raudhatul Athfal (RA)', 'Madrasah Ibtidaiyah (MI)' => 'MI',
+                'Madrasah Tsanawiyah (MTs)' => 'MTS',
+                'Madrasah Aliyah (MA)' => 'MA',
+                'Madrasah Aliyah Ketrampilan (MAK)' => 'MAK',
+            };
+        }
+
+        if (isset($validated['instansi_pengaung'])) {
+            $validated['institution'] = match ($validated['instansi_pengaung']) {
+                'Kementrian Agama (Kemenag)' => 'kemenag',
+                'Kementrian Pendidikan dan Kebudayaan (Kemendikdasmen)',
+                'Kementrian Sosial (Kemensos)' => in_array($validated['level_education'], ['SD', 'SMP'], true)
+                    ? 'dispendikkab'
+                    : 'dispendikprov',
+            };
+        }
+
+        unset($validated['satuan_pendidikan'], $validated['instansi_pengaung']);
 
         /*
         |--------------------------------------------------------------------------
@@ -228,7 +260,7 @@ class SPABController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'name' => 'Data SPAB tersebut sudah terdaftar. Silakan periksa kembali karena data yang sama tidak boleh dimasukkan dua kali.'
+                    'name' => 'Data SPAB tersebut sudah terdaftar. Silakan periksa kembali karena data yang sama tidak boleh dimasukkan dua kali.',
                 ]);
         }
 
@@ -288,7 +320,7 @@ class SPABController extends Controller
                 'string',
                 'min:3',
                 'max:200',
-                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()\-\/]+$/u',
+                'regex:/^(?=.*\pL)(?!.*(.)\1{2,})[\pL\pN\s.,\'()&\-\/]+$/u',
             ],
 
             'subdistrict_id' => [
@@ -302,13 +334,27 @@ class SPABController extends Controller
             ],
 
             'institution' => [
-                'required',
+                'nullable',
+                'required_without:instansi_pengaung',
                 'in:dispendikprov,kemenag,dispendikkab',
             ],
 
             'level_education' => [
-                'required',
+                'nullable',
+                'required_without:satuan_pendidikan',
                 'in:SD,SMP,SMA,SMK,MI,MTS,MA,MAK',
+            ],
+
+            'instansi_pengaung' => [
+                'nullable',
+                'required_without:institution',
+                'in:Kementrian Pendidikan dan Kebudayaan (Kemendikdasmen),Kementrian Agama (Kemenag),Kementrian Sosial (Kemensos)',
+            ],
+
+            'satuan_pendidikan' => [
+                'nullable',
+                'required_without:level_education',
+                'in:Taman Kanak-kanak (TK),Sekolah Dasar (SD),Sekolah Menengah Pertama (SMP),Sekolah Menengah Atas (SMA),Sekolah Menengah Kejuruan (SMK),Raudhatul Athfal (RA),Madrasah Ibtidaiyah (MI),Madrasah Tsanawiyah (MTs),Madrasah Aliyah (MA),Madrasah Aliyah Ketrampilan (MAK),Sekolah Rakyat (SD Rakyat),Sekolah Rakyat (SMP Rakyat),Sekolah Rakyat (SMA Rakyat)',
             ],
 
             'status' => [
@@ -317,6 +363,7 @@ class SPABController extends Controller
             ],
 
             'address' => [
+                'sometimes',
                 'required',
                 'string',
                 'min:10',
@@ -340,10 +387,12 @@ class SPABController extends Controller
             'tanggal_pelaksanaan' => [
                 'required',
                 'date_format:Y-m-d',
-                'after_or_equal:' . today()->toDateString(),
+                ...($request->input('tanggal_pelaksanaan') === $spab->tanggal_pelaksanaan
+                    ? []
+                    : ['after_or_equal:'.today()->toDateString()]),
             ],
 
-                        // Jumlah siswa
+            // Jumlah siswa
             'jumlah_siswa' => [
                 'required',
                 'integer',
@@ -386,9 +435,15 @@ class SPABController extends Controller
 
             'institution.required' => 'Instansi wajib dipilih.',
             'institution.in' => 'Instansi tidak valid.',
+            'institution.required_without' => 'Instansi wajib dipilih.',
+            'instansi_pengaung.required_without' => 'Kementerian/Lembaga wajib dipilih.',
+            'instansi_pengaung.in' => 'Kementerian/Lembaga tidak valid.',
 
             'level_education.required' => 'Jenjang pendidikan wajib dipilih.',
             'level_education.in' => 'Jenjang pendidikan tidak valid.',
+            'level_education.required_without' => 'Jenjang pendidikan wajib dipilih.',
+            'satuan_pendidikan.required_without' => 'Bentuk satuan pendidikan wajib dipilih.',
+            'satuan_pendidikan.in' => 'Bentuk satuan pendidikan tidak valid.',
 
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status hanya boleh Tangguh, Tanggap, atau Tangkas.',
@@ -409,47 +464,60 @@ class SPABController extends Controller
             'tanggal_pelaksanaan.date_format' => 'Format tanggal pelaksanaan tidak valid.',
             'tanggal_pelaksanaan.after_or_equal' => 'Tanggal pelaksanaan tidak boleh sebelum hari ini.',
 
-            'jumlah_siswa.required' =>
-                'Jumlah siswa wajib diisi.',
+            'jumlah_siswa.required' => 'Jumlah siswa wajib diisi.',
 
-            'jumlah_siswa.integer' =>
-                'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_siswa.integer' => 'Jumlah siswa harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_siswa.min' =>
-                'Jumlah siswa tidak boleh kurang dari 0.',
+            'jumlah_siswa.min' => 'Jumlah siswa tidak boleh kurang dari 0.',
 
-            'jumlah_siswa.max' =>
-                'Jumlah siswa tidak boleh melebihi 10000 orang.',
+            'jumlah_siswa.max' => 'Jumlah siswa tidak boleh melebihi 10000 orang.',
 
+            'jumlah_guru.required' => 'Jumlah guru wajib diisi.',
 
-            'jumlah_guru.required' =>
-                'Jumlah guru wajib diisi.',
+            'jumlah_guru.integer' => 'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_guru.integer' =>
-                'Jumlah guru harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_guru.min' => 'Jumlah guru tidak boleh kurang dari 0.',
 
-            'jumlah_guru.min' =>
-                'Jumlah guru tidak boleh kurang dari 0.',
+            'jumlah_guru.max' => 'Jumlah guru tidak boleh melebihi 1000 orang.',
 
-            'jumlah_guru.max' =>
-                'Jumlah guru tidak boleh melebihi 1000 orang.',
+            'jumlah_tenaga_kependidikan.required' => 'Jumlah tenaga kependidikan wajib diisi.',
 
-            'jumlah_tenaga_kependidikan.required' =>
-                'Jumlah tenaga kependidikan wajib diisi.',
+            'jumlah_tenaga_kependidikan.integer' => 'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
 
-            'jumlah_tenaga_kependidikan.integer' =>
-                'Jumlah tenaga kependidikan harus berupa bilangan bulat tanpa huruf atau desimal.',
+            'jumlah_tenaga_kependidikan.min' => 'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
 
-            'jumlah_tenaga_kependidikan.min' =>
-                'Jumlah tenaga kependidikan tidak boleh kurang dari 0.',
-
-            'jumlah_tenaga_kependidikan.max' =>
-                'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
+            'jumlah_tenaga_kependidikan.max' => 'Jumlah tenaga kependidikan tidak boleh melebihi 1000 orang.',
 
             'dokumen_spab.file' => 'Dokumen SPAB harus berupa file.',
             'dokumen_spab.mimes' => 'Dokumen SPAB hanya boleh menggunakan format PDF.',
-            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 20 MB.',
+            'dokumen_spab.max' => 'Ukuran dokumen SPAB maksimal 10 MB.',
         ]);
+
+        if (isset($validated['satuan_pendidikan'])) {
+            $validated['level_education'] = match ($validated['satuan_pendidikan']) {
+                'Taman Kanak-kanak (TK)', 'Sekolah Dasar (SD)', 'Sekolah Rakyat (SD Rakyat)' => 'SD',
+                'Sekolah Menengah Pertama (SMP)', 'Sekolah Rakyat (SMP Rakyat)' => 'SMP',
+                'Sekolah Menengah Atas (SMA)', 'Sekolah Rakyat (SMA Rakyat)' => 'SMA',
+                'Sekolah Menengah Kejuruan (SMK)' => 'SMK',
+                'Raudhatul Athfal (RA)', 'Madrasah Ibtidaiyah (MI)' => 'MI',
+                'Madrasah Tsanawiyah (MTs)' => 'MTS',
+                'Madrasah Aliyah (MA)' => 'MA',
+                'Madrasah Aliyah Ketrampilan (MAK)' => 'MAK',
+            };
+        }
+
+        if (isset($validated['instansi_pengaung'])) {
+            $validated['institution'] = match ($validated['instansi_pengaung']) {
+                'Kementrian Agama (Kemenag)' => 'kemenag',
+                'Kementrian Pendidikan dan Kebudayaan (Kemendikdasmen)',
+                'Kementrian Sosial (Kemensos)' => in_array($validated['level_education'], ['SD', 'SMP'], true)
+                    ? 'dispendikkab'
+                    : 'dispendikprov',
+            };
+        }
+
+        unset($validated['satuan_pendidikan'], $validated['instansi_pengaung']);
+        $validated['address'] = $validated['address'] ?? $spab->address;
 
         /*
         |--------------------------------------------------------------------------
@@ -471,7 +539,7 @@ class SPABController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'name' => 'Data SPAB tersebut sudah terdaftar. Data yang sama tidak dapat digunakan.'
+                    'name' => 'Data SPAB tersebut sudah terdaftar. Data yang sama tidak dapat digunakan.',
                 ]);
         }
         if ($request->hasFile('dokumen_spab')) {
