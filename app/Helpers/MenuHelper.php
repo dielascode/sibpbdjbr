@@ -64,9 +64,9 @@ class MenuHelper
                     [
                         'name' => 'Master Data',
                         'subItems' => [
-                            ['name' => 'Jenis Event', 'path' => route('events.index')],
+                            ['name' => 'Jenis Peristiwa', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
-                            ['name' => 'Jenis Lokasi', 'path' => route('spots.index')],
+                            ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
                             ['name' => 'Status Kejadian', 'path' => route('statuses.index')],
                         ],
                     ],
