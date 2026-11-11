@@ -2,6 +2,16 @@
 
 @section('content')
 
+    <!-- Tambahkan di <head> -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <!-- Tema kalender yg clean -->
+
+    <!-- Tambahkan sebelum </body> -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/id.js"></script> <!-- Translate ke Bahasa Indonesia -->
+
+
     <x-common.page-breadcrumb pageTitle="Tambah SPAB" />
 
     <x-common.component-card title="Tambah SPAB (Satuan Pendidikan Aman Bencana)">
@@ -192,15 +202,29 @@
                 </div>
 
                 {{-- TANGGAL PELAKSANAAN SPAB --}}
-                <div>
+                <div class="mb-4">
                     <label for="tanggal_pelaksanaan"
                         class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Tanggal Pelaksanaan SPAB
+                        Tanggal Pelaksanaan SPAB <span class="text-red-500">*</span>
                     </label>
 
-                    <input type="date" name="tanggal_pelaksanaan" id="tanggal_pelaksanaan"
-                        value="{{ old('tanggal_pelaksanaan') }}" min="{{ today()->toDateString() }}" required
-                        class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                    <div class="relative">
+                        {{-- Kita ubah menjadi type="text" karena Flatpickr yang akan meng-handle kalendernya --}}
+                        <input type="text" name="tanggal_pelaksanaan" id="tanggal_pelaksanaan"
+                            value="{{ old('tanggal_pelaksanaan') }}" required placeholder="Pilih Tanggal Pelaksanaan"
+                            class="datepicker-spab dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 pr-10 text-sm text-gray-800 focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
+                        {{-- Ikon Kalender SVG (Gaya Google Forms) --}}
+                        <div
+                            class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500 dark:text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
 
                     @error('tanggal_pelaksanaan')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
@@ -907,6 +931,22 @@
                 searchVillage.placeholder = '-- Pilih Kecamatan Terlebih Dahulu --';
                 filterVillages('');
             }
+        });
+    </script>
+
+    {{-- JS Input Tanggal SPAB --}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            flatpickr(".datepicker-spab", {
+                locale: "id",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d F Y",
+                disableMobile: "true",
+                onChange: function(selectedDates, dateStr, instance) {
+                    // (Opsional)
+                }
+            });
         });
     </script>
 @endsection
