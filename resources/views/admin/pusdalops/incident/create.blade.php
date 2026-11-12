@@ -84,42 +84,52 @@
                     Alamat Kejadian
                 </h2>
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <div>
-                        <label for="subdistrict_id"
+                    <div class="relative" id="kecamatan-wrapper">
+                        <label for="search_subdistrict"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Kecamatan
                         </label>
-                        <select name="subdistrict_id" id="subdistrict_id" required
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                            <option value="">-- Pilih Kecamatan --</option>
-                            @foreach ($subdistricts as $subdistrict)
-                                <option value="{{ $subdistrict->id }}"
-                                    {{ old('subdistrict_id', $incidentReport->subdistrict_id ?? null) == $subdistrict->id ? 'selected' : '' }}>
-                                    {{ $subdistrict->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="subdistrict_id" id="hidden_subdistrict_id"
+                            value="{{ old('subdistrict_id', $incidentReport->subdistrict_id ?? '') }}">
+                        <input type="text" id="search_subdistrict" autocomplete="off" required
+                            placeholder="-- Ketik / Pilih Kecamatan --"
+                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 @error('subdistrict_id') border-red-500 @enderror">
                         @error('subdistrict_id')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror
+                        <ul id="subdistrict_list"
+                            class="absolute z-50 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                            @foreach ($subdistricts as $subdistrict)
+                                <li data-id="{{ $subdistrict->id }}" data-name="{{ $subdistrict->name }}"
+                                    class="cursor-pointer px-4 py-2.5 text-sm text-gray-800 transition-colors hover:bg-gray-100 dark:text-white/90 dark:hover:bg-gray-800">
+                                    {{ $subdistrict->name }}
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                    <div>
-                        <label for="village_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    <div class="relative" id="desa-wrapper">
+                        <label for="search_village"
+                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                             Desa
                         </label>
-                        <select name="village_id" id="village_id" required
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                            <option value="">-- Pilih Desa --</option>
-                            @foreach ($villages as $village)
-                                <option value="{{ $village->id }}" data-subdistrict="{{ $village->subdistrict_id }}"
-                                    {{ old('village_id', $incidentReport->village_id ?? null) == $village->id ? 'selected' : '' }}>
-                                    {{ $village->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="village_id" id="hidden_village_id"
+                            value="{{ old('village_id', $incidentReport->village_id ?? '') }}">
+                        <input type="text" id="search_village" autocomplete="off" required
+                            placeholder="-- Pilih Kecamatan Terlebih Dahulu --" disabled
+                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-gray-800/50 @error('village_id') border-red-500 @enderror">
                         @error('village_id')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror
+                        <ul id="village_list"
+                            class="absolute z-50 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                            @foreach ($villages as $village)
+                                <li data-id="{{ $village->id }}" data-name="{{ $village->name }}"
+                                    data-subdistrict-id="{{ $village->subdistrict_id }}"
+                                    class="hidden cursor-pointer px-4 py-2.5 text-sm text-gray-800 transition-colors hover:bg-gray-100 dark:text-white/90 dark:hover:bg-gray-800">
+                                    {{ $village->name }}
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
                     <div>
                         <label for="hamlet" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -310,45 +320,168 @@
     @endpush
     @push('scripts')
         <script>
-            
-        document.addEventListener('DOMContentLoaded', function () {
-            const subdistrictSelect = document.getElementById('subdistrict_id');
-            const villageSelect = document.getElementById('village_id');
+            document.addEventListener('DOMContentLoaded', function () {
+                const subdistrictWrapper = document.getElementById('kecamatan-wrapper');
+                const searchSubdistrict = document.getElementById('search_subdistrict');
+                const hiddenSubdistrict = document.getElementById('hidden_subdistrict_id');
+                const subdistrictList = document.getElementById('subdistrict_list');
+                const subdistrictItems = Array.from(subdistrictList.querySelectorAll('li'));
 
-            const villageOptions = Array.from(
-                villageSelect.querySelectorAll('option[data-subdistrict]')
-            );
+                const villageWrapper = document.getElementById('desa-wrapper');
+                const searchVillage = document.getElementById('search_village');
+                const hiddenVillage = document.getElementById('hidden_village_id');
+                const villageList = document.getElementById('village_list');
+                const villageItems = Array.from(villageList.querySelectorAll('li'));
 
-            function filterVillages(keepSelected = false) {
-                const selectedSubdistrict = subdistrictSelect.value;
-                const previousVillage = keepSelected ? villageSelect.value : '';
+                function filterSubdistricts(searchTerm = '') {
+                    subdistrictItems.forEach(function (item) {
+                        item.classList.toggle(
+                            'hidden',
+                            !item.dataset.name.toLowerCase().includes(searchTerm)
+                        );
+                    });
+                }
 
-                villageOptions.forEach(function (option) {
-                    const isMatch =
-                        selectedSubdistrict !== '' &&
-                        option.dataset.subdistrict === selectedSubdistrict;
+                function filterVillages(subdistrictId, searchTerm = '') {
+                    villageItems.forEach(function (item) {
+                        const belongsToSubdistrict = item.dataset.subdistrictId === subdistrictId;
+                        const matchesSearch = item.dataset.name.toLowerCase().includes(searchTerm);
 
-                    option.hidden = !isMatch;
-                    option.disabled = !isMatch;
+                        item.classList.toggle('hidden', !belongsToSubdistrict || !matchesSearch);
+                    });
+                }
+
+                function resetVillageSelection() {
+                    searchVillage.value = '';
+                    hiddenVillage.value = '';
+                    searchVillage.disabled = true;
+                    searchVillage.placeholder = '-- Pilih Kecamatan Terlebih Dahulu --';
+                    searchVillage.setCustomValidity('');
+                    villageList.classList.add('hidden');
+                    filterVillages('');
+                }
+
+                function selectSubdistrict(item) {
+                    const hasChanged = hiddenSubdistrict.value !== item.dataset.id;
+
+                    searchSubdistrict.value = item.dataset.name;
+                    hiddenSubdistrict.value = item.dataset.id;
+                    searchSubdistrict.setCustomValidity('');
+                    subdistrictList.classList.add('hidden');
+
+                    if (hasChanged) {
+                        resetVillageSelection();
+                    }
+
+                    searchVillage.disabled = false;
+                    searchVillage.placeholder = '-- Ketik / Pilih Desa --';
+                    filterVillages(item.dataset.id);
+                    villageList.classList.remove('hidden');
+                }
+
+                function selectVillage(item) {
+                    searchVillage.value = item.dataset.name;
+                    hiddenVillage.value = item.dataset.id;
+                    searchVillage.setCustomValidity('');
+                    villageList.classList.add('hidden');
+                }
+
+                searchSubdistrict.addEventListener('focus', function () {
+                    subdistrictList.classList.remove('hidden');
                 });
 
-                // Pastikan desa yang dipilih memang milik kecamatan tersebut.
-                const selectedOption = villageOptions.find(function (option) {
-                    return option.value === previousVillage &&
-                        option.dataset.subdistrict === selectedSubdistrict;
+                searchSubdistrict.addEventListener('input', function () {
+                    const searchTerm = this.value.toLowerCase().trim();
+
+                    if (hiddenSubdistrict.value) {
+                        hiddenSubdistrict.value = '';
+                        resetVillageSelection();
+                    }
+
+                    searchSubdistrict.setCustomValidity(
+                        searchTerm ? 'Pilih kecamatan dari daftar.' : ''
+                    );
+                    filterSubdistricts(searchTerm);
+                    subdistrictList.classList.remove('hidden');
                 });
 
-                villageSelect.value = selectedOption ? previousVillage : '';
-            }
+                subdistrictItems.forEach(function (item) {
+                    item.addEventListener('click', function () {
+                        selectSubdistrict(item);
+                    });
+                });
 
-            subdistrictSelect.addEventListener('change', function () {
-                filterVillages(false);
+                searchVillage.addEventListener('focus', function () {
+                    if (!this.disabled) {
+                        filterVillages(hiddenSubdistrict.value, this.value.toLowerCase().trim());
+                        villageList.classList.remove('hidden');
+                    }
+                });
+
+                searchVillage.addEventListener('input', function () {
+                    hiddenVillage.value = '';
+                    this.setCustomValidity(this.value ? 'Pilih desa dari daftar.' : '');
+                    filterVillages(hiddenSubdistrict.value, this.value.toLowerCase().trim());
+                    villageList.classList.remove('hidden');
+                });
+
+                villageItems.forEach(function (item) {
+                    item.addEventListener('click', function () {
+                        selectVillage(item);
+                    });
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (!subdistrictWrapper.contains(event.target)) {
+                        subdistrictList.classList.add('hidden');
+
+                        const selectedSubdistrict = subdistrictItems.find(function (item) {
+                            return item.dataset.id === hiddenSubdistrict.value;
+                        });
+                        searchSubdistrict.value = selectedSubdistrict ? selectedSubdistrict.dataset.name : '';
+                        searchSubdistrict.setCustomValidity('');
+                    }
+
+                    if (!villageWrapper.contains(event.target) && !subdistrictWrapper.contains(event.target)) {
+                        villageList.classList.add('hidden');
+
+                        const selectedVillage = villageItems.find(function (item) {
+                            return item.dataset.id === hiddenVillage.value;
+                        });
+                        searchVillage.value = selectedVillage ? selectedVillage.dataset.name : '';
+                        searchVillage.setCustomValidity('');
+                    }
+                });
+
+                const selectedSubdistrict = subdistrictItems.find(function (item) {
+                    return item.dataset.id === hiddenSubdistrict.value;
+                });
+
+                if (selectedSubdistrict) {
+                    searchSubdistrict.value = selectedSubdistrict.dataset.name;
+                    searchSubdistrict.setCustomValidity('');
+                    searchVillage.disabled = false;
+                    searchVillage.placeholder = '-- Ketik / Pilih Desa --';
+                    filterVillages(selectedSubdistrict.dataset.id);
+
+                    const selectedVillage = villageItems.find(function (item) {
+                        return item.dataset.id === hiddenVillage.value &&
+                            item.dataset.subdistrictId === selectedSubdistrict.dataset.id;
+                    });
+
+                    if (selectedVillage) {
+                        searchVillage.value = selectedVillage.dataset.name;
+                        searchVillage.setCustomValidity('');
+                    } else {
+                        hiddenVillage.value = '';
+                    }
+                } else {
+                    hiddenSubdistrict.value = '';
+                    searchSubdistrict.value = '';
+                    searchSubdistrict.setCustomValidity('');
+                    resetVillageSelection();
+                }
             });
-
-            // Mempertahankan data ketika halaman edit atau validasi gagal.
-            filterVillages(true);
-        });
-
         </script>
     @endpush
 @endsection
