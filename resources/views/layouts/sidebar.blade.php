@@ -263,7 +263,9 @@
                                                     <li>
                                                         @if (isset($subItem['subItems']))
                                                             {{-- Nested submenu --}}
-                                                            <div x-data="{ open: false }">
+                                                            <div
+                                                                x-data="{ open: false }"
+                                                                x-init="open = @js(array_column($subItem['subItems'], 'path')).some(path => isActive(path))">
                                                                 <button type="button" @click="open = !open" class="menu-dropdown-item w-full">
                                                                     <span>
                                                                         {{ __($subItem['name']) }}
@@ -518,7 +520,9 @@
                                                 @foreach ($item['subItems'] as $subItem)
                                                     <li>
                                                         @if (isset($subItem['subItems']))
-                                                            <div x-data="{ open: false }">
+                                                            <div
+                                                                x-data="{ open: false }"
+                                                                x-init="open = @js(array_column($subItem['subItems'], 'path')).some(path => isActive(path))">
                                                                 <button type="button" @click="open = !open" class="menu-dropdown-item w-full">
                                                                     <span>{{ __($subItem['name']) }}</span>
                                                                     <svg class="ltr:ml-auto rtl:mr-auto w-4 h-4 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 20 20" fill="currentColor">
