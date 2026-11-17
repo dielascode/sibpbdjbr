@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\BatchStock;
 use App\Models\ReceiptHistory;
 use App\Models\ReceiptHistoryDetail;
+use App\Models\ExpenseHistory;
+use App\Models\ExpenseHistoryDetail;
+use App\Models\ExpenseHistoryDetailBatch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -181,7 +184,6 @@ class LogisticController extends Controller
                     . substr($digits, 0, 3)
                     . '-'
                     . substr($digits, 3, 3);
-
             } while (
                 ReceiptHistory::where('rec_number', $recNumber)->exists()
             );
@@ -225,11 +227,226 @@ class LogisticController extends Controller
         ], 201);
     }
 
-    public function indexBarangKeluar() {}
+    public function indexBarangKeluar()
+    {
+        // abort_unless(
+        //     in_array(Auth::user()->role, [
+        //         'admin_logistik',
+        //         'kepala_logistik',
+        //         'super_admin',
+        //     ], true),
+        //     403,
+        //     'Anda tidak memiliki akses.'
+        // );
 
-    public function detailBarangKeluar($id) {}
+        $data = ExpenseHistory::with([
+            'incidentReport',
+            'user',
+            'details.item',
+            'details.unit',
+            'details.batches.batch',
+        ])
+            ->latest('date')
+            ->latest('id')
+            ->paginate(10);
 
-    public function storeBarangKeluar(Request $request) {}
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar barang keluar berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    public function detailBarangKeluar($id)
+    {
+        // abort_unless(
+        //     in_array(Auth::user()->role, [
+        //         'admin_logistik',
+        //         'kepala_logistik',
+        //         'super_admin',
+        //     ], true),
+        //     403,
+        //     'Anda tidak memiliki akses.'
+        // );
+
+        $expense = ExpenseHistory::with([
+            'incidentReport',
+            'user',
+            'details.item',
+            'details.package',
+            'details.unit',
+            'details.batches.batch.item',
+        ])->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail barang keluar berhasil diambil.',
+            'data' => $expense,
+        ]);
+    }
+    public function storeBarangKeluar(Request $request)
+    {
+        // abort_unless(
+        //     in_array(Auth::user()->role, [
+        //         'admin_logistik',
+        //         'super_admin',
+        //     ], true),
+        //     403,
+        //     'Hanya admin logistik yang dapat membuat barang keluar.'
+        // );
+
+        $validated = $request->validate([
+            'date' => [
+                'required',
+                'date',
+                'before_or_equal:today',
+            ],
+            'incident_reports_id' => [
+                'required',
+                // 'exists:incident_reports,id', mati sementara
+            ],
+            'recipient' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+            'desc' => [
+                'nullable',
+                'string',
+            ],
+            'items' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+            'items.*.item_id' => [
+                'required',
+                'exists:items,id',
+            ],
+            'items.*.qty' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'items.*.unit_id' => [
+                'nullable',
+                'exists:units,id',
+            ],
+        ]);
+
+        $expense = DB::transaction(function () use ($validated) {
+
+            do {
+                $number = 'EXP-'
+                    . str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT)
+                    . '-'
+                    . str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT);
+            } while (
+                ExpenseHistory::where('expen_number', $number)->exists()
+            );
+
+            $preparedItems = [];
+
+            foreach ($validated['items'] as $index => $item) {
+
+                $batches = BatchStock::where('item_id', $item['item_id'])
+                    ->where('qty_avb', '>', 0)
+                    ->where(function ($query) use ($validated) {
+                        $query->whereNull('date_exp')
+                            ->orWhereDate('date_exp', '>=', $validated['date']);
+                    })
+                    ->orderByRaw('CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END')
+                    ->orderBy('date_exp', 'asc')
+                    ->orderBy('date_in', 'asc')
+                    ->orderBy('id', 'asc')
+                    ->lockForUpdate()
+                    ->get();
+
+                $availableQty = $batches->sum('qty_avb');
+                $requiredQty = $item['qty'];
+
+                if ($availableQty < $requiredQty) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.qty" => [
+                            "Stok barang ID {$item['item_id']} tidak mencukupi. "
+                                . "Stok tersedia: {$availableQty}, "
+                                . "jumlah diminta: {$requiredQty}.",
+                        ],
+                    ]);
+                }
+
+                $preparedItems[] = [
+                    'data' => $item,
+                    'batches' => $batches,
+                ];
+            }
+
+            $expense = ExpenseHistory::create([
+                'expen_number' => $number,
+                'date' => $validated['date'],
+                // 'incident_reports_id' => $validated['incident_reports_id'],
+                'incident_reports_id' => 1, //sementara
+                // 'user_id' => auth()->id(),
+                'user_id' => 4, //sementara
+                'recipient' => $validated['recipient'],
+                'desc' => $validated['desc'] ?? null,
+            ]);
+
+            foreach ($preparedItems as $prepared) {
+
+                $item = $prepared['data'];
+                $batches = $prepared['batches'];
+
+                $detail = ExpenseHistoryDetail::create([
+                    'expense_id' => $expense->id,
+                    'item_id' => $item['item_id'],
+                    'package_id' => null,
+                    'qty' => $item['qty'],
+                    'unit_id' => $item['unit_id'] ?? null,
+                ]);
+
+                $remainingQty = $item['qty'];
+
+                foreach ($batches as $batch) {
+
+                    if ($remainingQty <= 0) {
+                        break;
+                    }
+
+                    $usedQty = min(
+                        $remainingQty,
+                        $batch->qty_avb
+                    );
+
+                    ExpenseHistoryDetailBatch::create([
+                        'expense_detail_id' => $detail->id,
+                        'batch_id' => $batch->id,
+                        'qty' => $usedQty,
+                    ]);
+
+                    $batch->decrement('qty_avb', $usedQty);
+
+                    $remainingQty -= $usedQty;
+                }
+            }
+
+            return $expense;
+        });
+
+        $expense->load([
+            'incidentReport',
+            'user',
+            'details.item',
+            'details.unit',
+            'details.batches.batch',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang keluar berhasil disimpan dan stok berhasil diperbarui.',
+            'data' => $expense,
+        ], 201);
+    }
 
 
     public function indexStok() {}
