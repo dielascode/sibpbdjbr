@@ -10,6 +10,7 @@ use App\Models\ExpenseHistory;
 use App\Models\ExpenseHistoryDetail;
 use App\Models\ExpenseHistoryDetailBatch;
 use Illuminate\Http\Request;
+use App\Models\Item;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -449,7 +450,96 @@ class LogisticController extends Controller
     }
 
 
-    public function indexStok() {}
+    public function indexStok()
+    {
+        // abort_unless(
+        //     in_array(Auth::user()->role, [
+        //         'admin_logistik',
+        //         'kepala_logistik',
+        //         'super_admin',
+        //     ], true),
+        //     403,
+        //     'Anda tidak memiliki akses.'
+        // );
 
-    public function detailStok($id) {}
+        $data = Item::query()
+            ->leftJoin('category_items', 'items.category_id', '=', 'category_items.id')
+            ->leftJoin('units', 'items.unit_id', '=', 'units.id')
+            ->leftJoin('batch_stocks', 'items.id', '=', 'batch_stocks.item_id')
+            ->select(
+                'items.id',
+                'items.item_code',
+                'items.name',
+                'items.is_active',
+                'category_items.name as category_name',
+                'units.name as unit_name',
+                DB::raw('COALESCE(SUM(batch_stocks.qty_in), 0) as total_qty_in'),
+                DB::raw('COALESCE(SUM(batch_stocks.qty_avb), 0) as total_qty_available'),
+                DB::raw('COUNT(batch_stocks.id) as total_batches')
+            )
+            ->where('items.is_active', true)
+            ->groupBy(
+                'items.id',
+                'items.item_code',
+                'items.name',
+                'items.is_active',
+                'category_items.name',
+                'units.name'
+            )
+            ->orderBy('items.name')
+            ->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data stok berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    public function detailStok($id)
+    {
+        // abort_unless(
+        //     in_array(Auth::user()->role, [
+        //         'admin_logistik',
+        //         'kepala_logistik',
+        //         'super_admin',
+        //     ], true),
+        //     403,
+        //     'Anda tidak memiliki akses.'
+        // );
+
+        $item = Item::with([
+            'category',
+            'unit',
+        ])->findOrFail($id);
+
+        $batches = BatchStock::with([
+            'receiptDetail.receipt.storage',
+            'packageDetail',
+        ])
+            ->where('item_id', $item->id)
+            ->orderByRaw('CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('date_exp', 'asc')
+            ->orderBy('date_in', 'asc')
+            ->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail stok berhasil diambil.',
+            'data' => [
+                'item' => [
+                    'id' => $item->id,
+                    'item_code' => $item->item_code,
+                    'name' => $item->name,
+                    'category' => $item->category?->name,
+                    'unit' => $item->unit?->name,
+                ],
+                'total_qty_in' => BatchStock::where('item_id', $item->id)
+                    ->sum('qty_in'),
+                'total_qty_available' => BatchStock::where('item_id', $item->id)
+                    ->sum('qty_avb'),
+                'batches' => $batches,
+            ],
+        ]);
+    }
 }

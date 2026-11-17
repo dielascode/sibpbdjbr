@@ -26,5 +26,8 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('/barang-keluar', [LogisticController::class, 'indexBarangKeluar']);
         Route::get('/barang-keluar/{id}', [LogisticController::class, 'detailBarangKeluar']);
         Route::post('/barang-keluar', [LogisticController::class, 'storeBarangKeluar']);
+
+        Route::get('/stok', [LogisticController::class, 'indexStok']);
+        Route::get('/stok/{id}', [LogisticController::class, 'detailStok']);
     });
 });
