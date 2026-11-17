@@ -18,25 +18,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
       
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'gudadmin@gmail.com',
-            'password' => 'gudangadmin123',
-            'role' => 'admin_logistik',
-        ]);
-
-         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'pusdaladmin@gmail.com',
-            'password' => 'pusdaladmin123',
-            'role' => 'admin_pusdalop',
-        ]);
+        
 
         $this->call([
             SubDistrictSeeder::class,
             VillageSeeder::class,
             InfrastructureSeeder::class,
-            // DisasterSeeder::class,
+            DisasterSeeder::class,
+            RoleUserSeeder::class,
+            LogCategoriesTableSeeder::class,
+            StoragesTableSeeder::class,
         ]);
     }
 }
