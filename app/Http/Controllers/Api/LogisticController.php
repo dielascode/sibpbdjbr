@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Controller;
 use App\Models\BatchStock;
 use App\Models\ReceiptHistory;
@@ -17,17 +18,118 @@ use Illuminate\Validation\ValidationException;
 
 class LogisticController extends Controller
 {
+    public function indexSumber()
+    {
+        $data = DB::table('sources')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data sumber barang berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    public function indexGudang()
+    {
+        $data = DB::table('storages')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data gudang berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    public function indexSatuan()
+    {
+        $data = DB::table('units')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data satuan berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    public function indexLaporanInsiden()
+    {
+        $columns = Schema::getColumnListing('incident_reports');
+
+        // Ambil hanya kolom yang mungkin diperlukan untuk pilihan dropdown.
+        $possibleLabelColumns = [
+            'report_number',
+            'incident_number',
+            'number',
+            'title',
+            'name',
+            'date',
+            'incident_date',
+            'address',
+            'location',
+            'status',
+        ];
+
+        $selectedColumns = ['id'];
+
+        foreach ($possibleLabelColumns as $column) {
+            if (in_array($column, $columns, true)) {
+                $selectedColumns[] = $column;
+            }
+        }
+
+        $reports = DB::table('incident_reports')
+            ->select($selectedColumns)
+            ->orderByDesc('id')
+            ->get()
+            ->map(function ($report) {
+                $labelFields = [
+                    'report_number',
+                    'incident_number',
+                    'number',
+                    'title',
+                    'name',
+                ];
+
+                $label = null;
+
+                foreach ($labelFields as $field) {
+                    if (!empty($report->{$field})) {
+                        $label = $report->{$field};
+                        break;
+                    }
+                }
+
+                $report->label = $label ?: 'Laporan Insiden #' . $report->id;
+
+                return $report;
+            });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data laporan insiden berhasil diambil.',
+            'data' => $reports,
+        ]);
+    }
     public function indexBarangMasuk()
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'kepala_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Anda tidak memiliki akses.'
-        // );
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'kepala_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Anda tidak memiliki akses.'
+        );
 
         $data = ReceiptHistory::with([
             'source:id,name',
@@ -47,15 +149,15 @@ class LogisticController extends Controller
 
     public function detailBarangMasuk($id)
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'kepala_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Anda tidak memiliki akses.'
-        // );
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'kepala_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Anda tidak memiliki akses.'
+        );
 
         $receipt = ReceiptHistory::with([
             'source:id,name',
@@ -74,14 +176,15 @@ class LogisticController extends Controller
 
     public function storeBarangMasuk(Request $request)
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Hanya admin logistik yang dapat membuat barang masuk.'
-        // );
+        $userId = $request->user()->id;
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Hanya admin logistik yang dapat membuat barang masuk.'
+        );
 
         $validated = $request->validate([
             'date' => [
@@ -171,7 +274,7 @@ class LogisticController extends Controller
             ]);
         }
 
-        $receipt = DB::transaction(function () use ($validated) {
+        $receipt = DB::transaction(function () use ($validated, $userId) {
 
             do {
                 $digits = str_pad(
@@ -194,20 +297,31 @@ class LogisticController extends Controller
                 'date' => $validated['date'],
                 'source_id' => $validated['source_id'],
                 'storage_id' => $validated['storage_id'],
-                'user_id' => 4, //nanti digaanti sama id user yang login
+                'user_id' => $userId,
                 'desc' => $validated['desc'] ?? null,
-
                 'status' => 'pending',
                 'submitted_at' => now(),
             ]);
 
             foreach ($validated['items'] as $item) {
-                $receipt->details()->create([
+
+                $detail = $receipt->details()->create([
                     'item_id' => $item['item_id'],
                     'qty' => $item['qty'],
                     'unit_id' => $item['unit_id'],
                     'batch_number' => $item['batch_number'],
                     'expired_date' => $item['expired_date'] ?? null,
+                ]);
+
+                BatchStock::create([
+                    'item_id' => $item['item_id'],
+                    'receipt_detail_id' => $detail->id,
+                    'package_detail_id' => null,
+                    'batch_number' => $item['batch_number'],
+                    'date_in' => $validated['date'],
+                    'date_exp' => $item['expired_date'] ?? null,
+                    'qty_in' => $item['qty'],
+                    'qty_avb' => $item['qty'],
                 ]);
             }
 
@@ -230,15 +344,15 @@ class LogisticController extends Controller
 
     public function indexBarangKeluar()
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'kepala_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Anda tidak memiliki akses.'
-        // );
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'kepala_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Anda tidak memiliki akses.'
+        );
 
         $data = ExpenseHistory::with([
             'incidentReport',
@@ -260,15 +374,15 @@ class LogisticController extends Controller
 
     public function detailBarangKeluar($id)
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'kepala_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Anda tidak memiliki akses.'
-        // );
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'kepala_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Anda tidak memiliki akses.'
+        );
 
         $expense = ExpenseHistory::with([
             'incidentReport',
@@ -285,17 +399,23 @@ class LogisticController extends Controller
             'data' => $expense,
         ]);
     }
+
     public function storeBarangKeluar(Request $request)
     {
-        // abort_unless(
-        //     in_array(Auth::user()->role, [
-        //         'admin_logistik',
-        //         'super_admin',
-        //     ], true),
-        //     403,
-        //     'Hanya admin logistik yang dapat membuat barang keluar.'
-        // );
+        // Ambil ID user yang sedang login melalui Sanctum
+        $userId = $request->user()->id;
 
+        // Validasi hak akses
+        abort_unless(
+            in_array($request->user()->role, [
+                'admin_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Hanya admin logistik yang dapat membuat barang keluar.'
+        );
+
+        // Validasi input
         $validated = $request->validate([
             'date' => [
                 'required',
@@ -304,7 +424,8 @@ class LogisticController extends Controller
             ],
             'incident_reports_id' => [
                 'required',
-                // 'exists:incident_reports,id', mati sementara
+                'integer',
+                'exists:incident_reports,id',
             ],
             'recipient' => [
                 'required',
@@ -322,7 +443,9 @@ class LogisticController extends Controller
             ],
             'items.*.item_id' => [
                 'required',
+                'integer',
                 'exists:items,id',
+                'distinct',
             ],
             'items.*.qty' => [
                 'required',
@@ -331,32 +454,54 @@ class LogisticController extends Controller
             ],
             'items.*.unit_id' => [
                 'nullable',
+                'integer',
                 'exists:units,id',
             ],
         ]);
 
-        $expense = DB::transaction(function () use ($validated) {
+        // Semua proses penyimpanan dan pengurangan stok
+        // dilakukan dalam satu database transaction.
+        $expense = DB::transaction(function () use ($validated, $userId) {
 
+            // Generate nomor pengeluaran otomatis
             do {
                 $number = 'EXP-'
-                    . str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT)
+                    . str_pad(
+                        (string) random_int(0, 999),
+                        3,
+                        '0',
+                        STR_PAD_LEFT
+                    )
                     . '-'
-                    . str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT);
+                    . str_pad(
+                        (string) random_int(0, 999),
+                        3,
+                        '0',
+                        STR_PAD_LEFT
+                    );
             } while (
                 ExpenseHistory::where('expen_number', $number)->exists()
             );
 
             $preparedItems = [];
 
+            // Periksa ketersediaan stok semua barang terlebih dahulu
             foreach ($validated['items'] as $index => $item) {
 
                 $batches = BatchStock::where('item_id', $item['item_id'])
                     ->where('qty_avb', '>', 0)
                     ->where(function ($query) use ($validated) {
                         $query->whereNull('date_exp')
-                            ->orWhereDate('date_exp', '>=', $validated['date']);
+                            ->orWhereDate(
+                                'date_exp',
+                                '>=',
+                                $validated['date']
+                            );
                     })
-                    ->orderByRaw('CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END')
+                    // FEFO: batch dengan kedaluwarsa terdekat digunakan dahulu
+                    ->orderByRaw(
+                        'CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END'
+                    )
                     ->orderBy('date_exp', 'asc')
                     ->orderBy('date_in', 'asc')
                     ->orderBy('id', 'asc')
@@ -364,7 +509,7 @@ class LogisticController extends Controller
                     ->get();
 
                 $availableQty = $batches->sum('qty_avb');
-                $requiredQty = $item['qty'];
+                $requiredQty = (int) $item['qty'];
 
                 if ($availableQty < $requiredQty) {
                     throw ValidationException::withMessages([
@@ -382,17 +527,17 @@ class LogisticController extends Controller
                 ];
             }
 
+            // Simpan header pengeluaran
             $expense = ExpenseHistory::create([
                 'expen_number' => $number,
                 'date' => $validated['date'],
-                // 'incident_reports_id' => $validated['incident_reports_id'],
-                'incident_reports_id' => 1, //sementara
-                // 'user_id' => auth()->id(),
-                'user_id' => 4, //sementara
+                'incident_reports_id' => $validated['incident_reports_id'],
+                'user_id' => $userId,
                 'recipient' => $validated['recipient'],
                 'desc' => $validated['desc'] ?? null,
             ]);
 
+            // Simpan detail dan distribusi pengurangan stok per batch
             foreach ($preparedItems as $prepared) {
 
                 $item = $prepared['data'];
@@ -406,7 +551,7 @@ class LogisticController extends Controller
                     'unit_id' => $item['unit_id'] ?? null,
                 ]);
 
-                $remainingQty = $item['qty'];
+                $remainingQty = (int) $item['qty'];
 
                 foreach ($batches as $batch) {
 
@@ -416,24 +561,36 @@ class LogisticController extends Controller
 
                     $usedQty = min(
                         $remainingQty,
-                        $batch->qty_avb
+                        (int) $batch->qty_avb
                     );
 
+                    // Catat batch yang digunakan untuk pengeluaran
                     ExpenseHistoryDetailBatch::create([
                         'expense_detail_id' => $detail->id,
                         'batch_id' => $batch->id,
                         'qty' => $usedQty,
                     ]);
 
+                    // Kurangi stok tersedia pada batch
                     $batch->decrement('qty_avb', $usedQty);
 
                     $remainingQty -= $usedQty;
+                }
+
+                // Pengaman jika stok berubah atau tidak cukup
+                if ($remainingQty > 0) {
+                    throw ValidationException::withMessages([
+                        'items' => [
+                            'Stok tidak mencukupi saat proses pengeluaran.',
+                        ],
+                    ]);
                 }
             }
 
             return $expense;
         });
 
+        // Ambil relasi untuk response API
         $expense->load([
             'incidentReport',
             'user',
@@ -448,6 +605,7 @@ class LogisticController extends Controller
             'data' => $expense,
         ], 201);
     }
+
 
 
     public function indexStok()
