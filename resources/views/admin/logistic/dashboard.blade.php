@@ -352,6 +352,13 @@
                 'color' => 'violet',
             ],
         ];
+        // Sembunyikan akses Master Data dari Kepala Divisi Logistik
+            if (auth()->user()?->role === 'kepala_logistik') {
+                $quickLinks = array_values(array_filter(
+                    $quickLinks,
+                    fn (array $link): bool => $link['title'] !== 'Master Data'
+                ));
+            }
     @endphp
 
     <section class="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
