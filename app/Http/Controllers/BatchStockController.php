@@ -120,7 +120,7 @@ class BatchStockController extends Controller
             'printedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->vstream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
+        return $pdf->stream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function show($itemId)
