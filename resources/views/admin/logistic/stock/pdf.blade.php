@@ -35,20 +35,24 @@
         <tr>
             <td width="110">Tanggal Cetak</td>
             <td>: {{ $printedAt->format('d-m-Y H:i') }}</td>
-            <td width="110">Filter Status</td>
-            <td>: {{ $filters['status'] }}</td>
+            <td width="110">Periode</td>
+            <td>: {{ $filters['period'] ?? 'Semua Periode' }}</td>
         </tr>
         <tr>
             <td>Dicetak Oleh</td>
             <td>: {{ $printedBy }}</td>
-            <td>Filter Gudang</td>
-            <td>: {{ $filters['storage'] ?? 'Semua Gudang' }}</td>
+            <td>Filter Status</td>
+            <td>: {{ $filters['status'] ?? 'Semua Status' }}</td>
         </tr>
         <tr>
             <td>Total Barang</td>
             <td>: {{ $stocks->count() }}</td>
+            <td>Filter Gudang</td>
+            <td>: {{ $filters['storage'] ?? 'Semua Gudang' }}</td>
+        </tr>
+        <tr>
             <td>Pencarian</td>
-            <td>: {{ $filters['search'] ?: '-' }}</td>
+            <td colspan="3">: {{ $filters['search'] ?: '-' }}</td>
         </tr>
     </table>
 
@@ -69,10 +73,10 @@
         <tbody>
             @forelse ($stocks as $i => $stock)
                 @php
-                    if ($stock->total_stock <= 0)        { $label = 'Habis';          $cls = 'b-gray'; }
-                    elseif ($stock->expired_batch > 0)   { $label = 'Expired';        $cls = 'b-red'; }
-                    elseif ($stock->near_batch > 0)      { $label = 'Hampir Expired'; $cls = 'b-orange'; }
-                    else                                 { $label = 'Tersedia';       $cls = 'b-green'; }
+                    if ($stock->total_stock <= 0)        { [$label, $cls] = ['Habis', 'b-gray']; }
+                    elseif ($stock->expired_batch > 0)   { [$label, $cls] = ['Expired', 'b-red']; }
+                    elseif ($stock->near_batch > 0)      { [$label, $cls] = ['Hampir Expired', 'b-orange']; }
+                    else                                 { [$label, $cls] = ['Tersedia', 'b-green']; }
                 @endphp
                 <tr>
                     <td class="center">{{ $i + 1 }}</td>
