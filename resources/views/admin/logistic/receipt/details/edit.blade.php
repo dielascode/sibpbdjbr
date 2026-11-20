@@ -78,11 +78,11 @@
 
             <div>
                 <label for="batch_number" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Nomor Batch
+                    Nomor Batch <span class="text-xs font-normal text-gray-500">(Otomatis)</span>
                 </label>
                 <input type="text" name="batch_number" id="batch_number"
-                    value="{{ old('batch_number', $detail->batch_number ?? $detail->batchStock?->batch_number) }}" maxlength="50" required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+                    value="{{ $detail->batch_number ?? $detail->batchStock?->batch_number }}" readonly
+                    class="h-11 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
                 @error('batch_number')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                 @enderror
@@ -94,7 +94,7 @@
                 </label>
                 <input type="date" name="date_exp" id="date_exp"
                     value="{{ old('date_exp', $detail->expired_date ?? $detail->batchStock?->date_exp) }}"
-                    min="{{ $receipt->date->format('Y-m-d') }}"
+                    min="{{ $receipt->date->format('Y-m-d') }}" max="9999-12-31"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                 @error('date_exp')
                     <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
