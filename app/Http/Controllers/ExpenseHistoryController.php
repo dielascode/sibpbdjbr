@@ -179,8 +179,9 @@ public function update(Request $request, ExpenseHistory $expense)
 
     $expense->update($validated);
 
-    return redirect()->route('...show', $expense->id)
-        ->with('success', 'Data pengeluaran berhasil diperbarui.');
+   return redirect()
+    ->route('expenses.show', $expense->id)
+    ->with('success', 'Data pengeluaran berhasil diperbarui.');
 }
     public function show($id)
     {
@@ -200,4 +201,54 @@ public function update(Request $request, ExpenseHistory $expense)
             compact('expense')
         );
     }
+
+
+public function approve(Request $request, ExpenseHistory $expense)
+{
+    abort_unless(
+        $request->user()->role === 'kepala_logistik',
+        403
+    );
+
+    if ($expense->status !== 'pending') {
+        return back()->with('error', 'Pengeluaran ini sudah diproses.');
+    }
+
+    $expense->status = 'approved';
+    $expense->approved_by = $request->user()->id;
+    $expense->approved_at = now();
+    $expense->rejection_reason = null;
+    $expense->save();
+
+    return redirect()
+        ->route('expenses.show', $expense->id)
+        ->with('success', 'Pengeluaran berhasil diterima.');
+}
+
+    public function reject(Request $request, ExpenseHistory $expense)
+    {
+        abort_unless(
+            $request->user()->role === 'kepala_logistik',
+            403
+        );
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        if ($expense->status !== 'pending') {
+            return back()->with('error', 'Pengeluaran ini sudah diproses.');
+        }
+
+        $expense->status = 'rejected';
+        $expense->approved_by = $request->user()->id;
+        $expense->approved_at = now();
+        $expense->rejection_reason = $validated['rejection_reason'];
+        $expense->save();
+
+        return redirect()
+            ->route('expenses.show', $expense->id)
+            ->with('success', 'Pengeluaran berhasil ditolak.');
+    }
+
 }

@@ -203,13 +203,13 @@ class ReceiptHistoryDetailController extends Controller
         });
     }
 
-    private function ensureReceiptEditable(ReceiptHistory $receipt): void
+  private function ensureReceiptEditable(ReceiptHistory $receipt): void
     {
         abort_unless(
-            Auth::user()?->role === 'admin_logistik'
-                && in_array($receipt->status, ['draft', 'rejected'], true),
+            in_array(Auth::user()?->role, ['admin_logistik', 'super_admin'], true)
+                && in_array($receipt->status, ['pending', 'rejected'], true),
             403,
-            'Detail hanya dapat diubah admin logistik saat penerimaan masih berupa draf atau ditolak.',
+            'Detail hanya dapat diubah Admin Logistik atau Super Admin selama penerimaan belum disetujui.',
         );
     }
 }

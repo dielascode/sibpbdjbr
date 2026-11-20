@@ -26,7 +26,12 @@ class CheckRole
             $routeName = $request->route()?->getName() ?? '';
             $isExempt = str_starts_with($routeName, 'user.')
                 || str_starts_with($routeName, 'tools.')
-                || in_array($routeName, ['receipts.approve', 'receipts.reject'], true);
+                || in_array($routeName, [
+                    'receipts.approve',
+                    'receipts.reject',
+                    'expenses.approve',
+                    'expenses.reject',
+                ], true);
 
             $isWrite = ! $request->isMethodSafe();
             $isForm = str_ends_with($routeName, '.create')
@@ -64,12 +69,26 @@ class CheckRole
                     'receipts.reject',
                 ], true);
 
+            $isExpenseReview = $user->role === 'kepala_logistik'
+                && in_array($routeName, [
+                    'expenses.approve',
+                    'expenses.reject',
+                ], true);
+
             $isWrite = ! $request->isMethodSafe();
 
             $isForm = str_ends_with($routeName, '.create')
                 || str_ends_with($routeName, '.edit');
 
-            if ($isForm || ($isWrite && ! $isUserActivation && ! $isReceiptReview)) {
+            if (
+                $isForm ||
+                (
+                    $isWrite
+                    && ! $isUserActivation
+                    && ! $isReceiptReview
+                    && ! $isExpenseReview
+                )
+            ) {
                 abort(403, 'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.');
             }
         }

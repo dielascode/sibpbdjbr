@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+
     <x-common.page-breadcrumb pageTitle="Detail Penerimaan Barang" />
 
     @php
@@ -11,8 +12,14 @@
             'rejected' => ['Ditolak', 'bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-400'],
         ];
         [$statusLabel, $statusClass] = $statusLabels[$receipt->status] ?? [$receipt->status, 'bg-gray-100 text-gray-700'];
-        $isAdminLogistik = auth()->user()?->role === 'admin_logistik';
-        $canEditReceipt = $isAdminLogistik && in_array($receipt->status, ['draft', 'rejected'], true);
+       $isAdminLogistik = in_array(
+        auth()->user()?->role,
+        ['admin_logistik', 'super_admin'],
+        true
+    );
+
+    $canEditReceipt = $isAdminLogistik
+        && in_array($receipt->status, ['pending', 'rejected'], true);
     @endphp
 
     <div class="space-y-5">
@@ -145,59 +152,77 @@
 
         </div>
 
+       
+        {{-- Informasi hasil validasi --}}
         @if ($receipt->status === 'rejected' && $receipt->rejection_reason)
             <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 <p class="font-semibold">Alasan penolakan</p>
                 <p class="mt-1">{{ $receipt->rejection_reason }}</p>
+
                 @if ($receipt->reviewer)
-                    <p class="mt-2 text-xs">Ditinjau oleh {{ $receipt->reviewer->name }} pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.</p>
+                    <p class="mt-2 text-xs">
+                        Ditinjau oleh {{ $receipt->reviewer->name }}
+                        pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.
+                    </p>
                 @endif
             </div>
         @elseif ($receipt->status === 'approved' && $receipt->reviewer)
             <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300">
-                Disetujui oleh {{ $receipt->reviewer->name }} pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.
+                Disetujui oleh {{ $receipt->reviewer->name }}
+                pada {{ $receipt->reviewed_at?->format('d/m/Y H:i') }}.
             </div>
         @endif
 
-        @if ($canEditReceipt && $receipt->details->isNotEmpty())
-            <div class="flex justify-end">
-                <form action="{{ route('receipts.submit', $receipt) }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
-                        onclick="return confirm('Ajukan penerimaan ini untuk divalidasi Kepala Logistik?')">
-                        Ajukan Validasi
-                    </button>
-                </form>
-            </div>
-        @elseif (auth()->user()?->role === 'kepala_logistik' && $receipt->status === 'pending')
+        
+        {{-- Validasi Kepala Logistik dan Super Admin --}}
+        @if (
+            in_array(auth()->user()?->role, ['kepala_logistik', 'super_admin'], true)
+            && $receipt->status === 'pending'
+        )
             <div class="grid gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/30 dark:bg-amber-500/5 md:grid-cols-2">
-                <form action="{{ route('receipts.approve', $receipt) }}" method="POST" class="flex items-end">
-                    @csrf
-                    <button type="submit"
-                        class="w-full rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700"
-                        onclick="return confirm('Setujui penerimaan ini dan catat stok barang?')">
-                        Setujui dan Catat Stok
-                    </button>
-                </form>
 
+                {{-- Tombol Setujui hanya jika detail barang tersedia --}}
+                @if ($receipt->details->isNotEmpty())
+                    <form action="{{ route('receipts.approve', $receipt) }}" method="POST" class="flex items-end">
+                        @csrf
+
+                        <button type="submit"
+                            class="w-full rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700"
+                            onclick="return confirm('Setujui penerimaan ini dan catat stok barang?')">
+                            Setujui dan Catat Stok
+                        </button>
+                    </form>
+                @else
+                    <div class="rounded-lg border border-amber-300 bg-white p-3 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-gray-900 dark:text-amber-400">
+                        Belum ada detail barang. Penerimaan belum dapat disetujui.
+                    </div>
+                @endif
+
+                {{-- Tombol Tolak tetap tersedia --}}
                 <form action="{{ route('receipts.reject', $receipt) }}" method="POST" class="space-y-2">
                     @csrf
-                    <label for="rejection_reason" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+
+                    <label for="rejection_reason"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Alasan penolakan
                     </label>
-                    <textarea id="rejection_reason" name="rejection_reason" rows="2" required maxlength="2000"
+
+                    <textarea id="rejection_reason" name="rejection_reason" rows="2"
+                        required maxlength="2000"
                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-                        placeholder="Jelaskan bagian yang harus diperbaiki">{{ old('rejection_reason') }}</textarea>
+                        placeholder="Jelaskan alasan penolakan">{{ old('rejection_reason') }}</textarea>
+
                     @error('rejection_reason')
                         <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
+
                     <button type="submit"
                         class="w-full rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700"
                         onclick="return confirm('Tolak penerimaan ini?')">
                         Tolak Penerimaan
                     </button>
                 </form>
+
             </div>
         @endif
 

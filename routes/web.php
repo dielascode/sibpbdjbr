@@ -588,10 +588,10 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             ->middleware('role:admin_logistik')
             ->name('receipts.submit');
         Route::post('/receipts/{receipt}/approve', [ReceiptHistoryController::class, 'approve'])
-            ->middleware('role:super_admin,kepala_logistik')
+            ->middleware('role:kepala_logistik')
             ->name('receipts.approve');
         Route::post('/receipts/{receipt}/reject', [ReceiptHistoryController::class, 'reject'])
-            ->middleware('role:super_admin,kepala_logistik')
+            ->middleware('role:kepala_logistik')
             ->name('receipts.reject');
         // Daftar dan detail penerimaan barang
         Route::middleware('role:super_admin,admin_logistik,kepala_logistik')->group(function () {
@@ -611,6 +611,13 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
+        Route::post('expenses/{expense}/approve', [ExpenseHistoryController::class, 'approve'])
+            ->middleware('role:super_admin,kepala_logistik')
+            ->name('expenses.approve');
+
+        Route::post('expenses/{expense}/reject', [ExpenseHistoryController::class, 'reject'])
+            ->middleware('role:super_admin,kepala_logistik')
+            ->name('expenses.reject');
         // ===== LOGISTIK =====
 
         // Dashboard Logistik beserta statistik dari database
