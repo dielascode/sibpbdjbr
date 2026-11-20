@@ -36,13 +36,6 @@ class MenuHelper
                 ));
             }
 
-            if (in_array($role, ['super_admin', 'kepala_logistik'], true)) {
-                array_unshift($logisticSubItems, [
-                    'name' => 'Validasi Barang Masuk',
-                    'path' => route('receipts.index', ['status' => 'pending']),
-                ]);
-            }
-
         $items = [
             [
                 'icon' => 'dashboard',
