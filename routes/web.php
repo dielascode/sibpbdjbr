@@ -17,6 +17,7 @@ use App\Http\Controllers\IncidentStatusController;
 use App\Http\Controllers\InfrastructureController;
 use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\IncidentValidationController;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
@@ -533,22 +534,27 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
         Route::resource('statuses', IncidentStatusController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
-        Route::resource('incident_reports', IncidentReportController::class);
+    
         Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
             ->name('pusdalops.incident_reports.export.index');
         Route::post('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'process'])
             ->name('pusdalops.incident_reports.export.process');
-        Route::resource('incident_docs', IncidentDocsController::class)
-            ->only(['edit', 'update'])
-            ->parameters(['incident_docs' => 'incidentDoc']);
         Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
         Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
         Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
         Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
         Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])->name('edukasi.categories.update');
         Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])->name('edukasi.categories.destroy');
+    
+    });
 
-        Route::prefix('incident_reports/{incidentReport}')->group(function () {
+    Route::middleware('role:admin_pusdalop')->group(function () {
+        Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
+        Route::resource('incident_docs', IncidentDocsController::class)
+        ->only(['edit', 'update'])
+        ->parameters(['incident_docs' => 'incidentDoc']);
+
+        Route::prefix('incident_reports/{incidentReport}')->middleware('incident.approved')->group(function () {
             Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
             Route::post('/incident_docs', [IncidentDocsController::class, 'store'])->name('incident_docs.store');
             Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
@@ -565,12 +571,32 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             Route::put('/house_impacts/{id}', [HouseImpactController::class, 'update'])->name('house_impacts.update');
             Route::get('/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
             Route::post('/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
+            Route::get('/population-impact/{id}/edit', [PopulationImpactController::class, 'edit'])->name('population_impacts.edit');
+            Route::put('/population-impact/{id}', [PopulationImpactController::class, 'update'])->name('population_impacts.update');
             Route::get('/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
             Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
             Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
             Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
         });
 
+    });
+
+    // ===== KEJADIAN: baca saja =====
+    Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
+        Route::resource('incident_reports', IncidentReportController::class)->only(['index', 'show']);
+    });
+
+    // ===== VALIDASI LAPORAN =====
+    Route::middleware('role:super_admin,kepala_pusdalop')->group(function () {
+        Route::get('/validasi-laporan', [IncidentValidationController::class, 'index'])
+            ->name('validations.index');
+    });
+
+    Route::middleware('role:kepala_pusdalop')->group(function () {
+        Route::post('/validasi-laporan/{incidentReport}/approve', [IncidentValidationController::class, 'approve'])
+            ->name('validations.approve');
+        Route::post('/validasi-laporan/{incidentReport}/reject', [IncidentValidationController::class, 'reject'])
+            ->name('validations.reject');
     });
 
     // ===== LOGISTIK =====

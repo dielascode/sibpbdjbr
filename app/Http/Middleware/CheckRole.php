@@ -68,6 +68,13 @@ class CheckRole
                     'receipts.approve',
                     'receipts.reject',
                 ], true);
+            
+            // Kepala Pusdalop boleh menyetujui/menolak laporan kejadian
+            $isValidationReview = $user->role === 'kepala_pusdalop'
+                && in_array($routeName, [
+                    'validations.approve',
+                    'validations.reject',
+                ], true);
 
             $isExpenseReview = $user->role === 'kepala_logistik'
                 && in_array($routeName, [
@@ -79,7 +86,6 @@ class CheckRole
 
             $isForm = str_ends_with($routeName, '.create')
                 || str_ends_with($routeName, '.edit');
-
             if (
                 $isForm ||
                 (
@@ -89,10 +95,12 @@ class CheckRole
                     && ! $isExpenseReview
                 )
             ) {
+            if ($isForm || ($isWrite && ! $isUserActivation && ! $isReceiptReview && ! $isValidationReview)) {
                 abort(403, 'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.');
             }
         }
 
         return $next($request);
     }
+}
 }

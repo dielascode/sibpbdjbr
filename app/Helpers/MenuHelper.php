@@ -54,6 +54,13 @@ class MenuHelper
                 ],
             ],
             [
+                'icon'  => 'box',
+                'name'  => 'Validasi Laporan',
+                'path'  => route('validations.index', [], false),
+                'roles' => ['kepala_pusdalop'],
+                'badge' => 'pending_validation',
+            ],
+            [
                 'icon' => 'alert',
                 'name' => 'Pusdalops',
                 'subItems' => [
@@ -124,8 +131,8 @@ class MenuHelper
 
             'kepala_pusdalop' => [
                 'Dashboard',
+                'Validasi Laporan',
                 'Pusdalops',
-                'Others',
                 'Kelola Admin',
             ],
 
