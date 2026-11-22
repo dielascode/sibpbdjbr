@@ -1,37 +1,140 @@
 {{-- Notification Dropdown Component --}}
-<div class="relative" x-data="{
-    dropdownOpen: false,
-    notifying: true,
-    toggleDropdown() {
-        this.dropdownOpen = !this.dropdownOpen;
-        this.notifying = false;
-    },
-    closeDropdown() {
-        this.dropdownOpen = false;
-    },
-    handleItemClick() {
-        console.log('Notification item clicked');
-        this.closeDropdown();
-    },
-    handleViewAllClick() {
-        console.log('View All Notifications clicked');
-        this.closeDropdown();
+@php
+    use App\Models\ReceiptHistory;
+    use Carbon\Carbon;
+
+    $authUser = Auth::user();
+    $role = $authUser?->role;
+    $notificationItems = collect();
+
+    if ($authUser) {
+        if ($role === 'kepala_logistik') {
+            $notificationItems = ReceiptHistory::with(['user', 'storage'])
+                ->where('status', 'pending')
+                ->has('details')
+                ->orderByDesc('submitted_at')
+                ->latest()
+                ->take(15)
+                ->get();
+        } elseif ($role === 'admin_logistik') {
+            $notificationItems = ReceiptHistory::with(['reviewer', 'storage'])
+                ->where('user_id', $authUser->id)
+                ->whereIn('status', ['approved', 'rejected'])
+                ->orderByDesc('reviewed_at')
+                ->latest()
+                ->take(15)
+                ->get();
+        } elseif ($role === 'super_admin') {
+            $notificationItems = ReceiptHistory::with(['user', 'reviewer', 'storage'])
+                ->where(function ($query) {
+                    $query->where(function ($q) {
+                        $q->where('status', 'pending')->has('details');
+                    })->orWhereIn('status', ['approved', 'rejected']);
+                })
+                ->orderByDesc('updated_at')
+                ->take(15)
+                ->get();
+        }
     }
-}" @click.away="closeDropdown()">
+
+    $mappedNotifications = $notificationItems->map(function (ReceiptHistory $item) use ($role) {
+        $isPending = $item->status === 'pending';
+        $isApproved = $item->status === 'approved';
+        $rawTimestamp = $isPending
+            ? ($item->submitted_at ?? $item->created_at)
+            : ($item->reviewed_at ?? $item->updated_at);
+
+        $timeLabel = $rawTimestamp
+            ? Carbon::parse($rawTimestamp)->diffForHumans()
+            : '-';
+
+        if ($isPending) {
+            $title = 'Menunggu Persetujuan';
+            $actorName = $item->user?->name ?? 'Admin Logistik';
+            $message = "{$actorName} mengajukan barang masuk {$item->rec_number} untuk divalidasi.";
+        } elseif ($isApproved) {
+            $title = 'Penerimaan Disetujui';
+            $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
+            $message = "Penerimaan {$item->rec_number} disetujui oleh {$reviewerName} dan stok telah masuk.";
+        } else {
+            $title = 'Penerimaan Ditolak';
+            $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
+            $reason = $item->rejection_reason ? " Alasan: {$item->rejection_reason}" : '';
+            $message = "Penerimaan {$item->rec_number} ditolak oleh {$reviewerName}.{$reason}";
+        }
+
+        return [
+            'key' => "{$item->id}:{$item->status}:{$rawTimestamp}",
+            'id' => $item->id,
+            'rec_number' => $item->rec_number,
+            'status' => $item->status,
+            'title' => $title,
+            'message' => $message,
+            'storage' => $item->storage?->name,
+            'time' => $timeLabel,
+            'url' => route('receipts.show', $item->id),
+        ];
+    })->values();
+
+    $allKeys = $mappedNotifications->pluck('key')->values();
+    $storageKey = 'sibpbd_read_notifications_' . ($authUser?->id ?? 'guest');
+@endphp
+
+<div
+    class="relative"
+    x-data="{
+        dropdownOpen: false,
+        storageKey: @js($storageKey),
+        allKeys: @js($allKeys),
+        readKeys: [],
+        init() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(this.storageKey) || '[]');
+                this.readKeys = Array.isArray(saved) ? saved : [];
+            } catch (e) {
+                this.readKeys = [];
+            }
+        },
+        isUnread(key) {
+            return !this.readKeys.includes(key);
+        },
+        get unreadCount() {
+            return this.allKeys.filter(key => !this.readKeys.includes(key)).length;
+        },
+        markAsRead(key) {
+            if (!this.readKeys.includes(key)) {
+                this.readKeys.push(key);
+                localStorage.setItem(this.storageKey, JSON.stringify(this.readKeys));
+            }
+        },
+        markAllAsRead() {
+            this.readKeys = Array.from(new Set([...this.readKeys, ...this.allKeys]));
+            localStorage.setItem(this.storageKey, JSON.stringify(this.readKeys));
+        },
+        toggleDropdown() {
+            this.dropdownOpen = !this.dropdownOpen;
+        },
+        closeDropdown() {
+            this.dropdownOpen = false;
+        }
+    }"
+    @click.away="closeDropdown()"
+>
     <!-- Notification Button -->
     <button
         class="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
         @click="toggleDropdown()"
         type="button"
+        aria-label="Notifikasi"
     >
-        <!-- Notification Badge -->
+        <!-- Unread Badge -->
         <span
-            x-show="notifying"
-            class="absolute right-0 top-0.5 z-1 h-2 w-2 rounded-full bg-orange-400"
+            x-show="unreadCount > 0"
+            x-cloak
+            class="absolute -right-0.5 -top-0.5 z-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[11px] font-semibold text-white"
         >
-            <span
-                class="absolute inline-flex w-full h-full bg-orange-400 rounded-full opacity-75 -z-1 animate-ping"
-            ></span>
+            <span x-text="unreadCount > 99 ? '99+' : unreadCount"></span>
+            <span class="absolute inline-flex w-full h-full bg-orange-400 rounded-full opacity-75 -z-1 animate-ping"></span>
         </span>
 
         <!-- Bell Icon -->
@@ -61,161 +164,132 @@
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="transform opacity-100 scale-100"
         x-transition:leave-end="transform opacity-0 scale-95"
-        class="absolute -right-[240px] mt-[17px] flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark sm:w-[361px] lg:right-0"
+        class="absolute -right-[240px] mt-[17px] flex max-h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark sm:w-[380px] lg:right-0"
         style="display: none;"
     >
         <!-- Dropdown Header -->
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-800">
-            <h5 class="text-lg font-semibold text-gray-800 dark:text-white/90">Notification</h5>
-
-            <button @click="closeDropdown()" class="text-gray-500 dark:text-gray-400" type="button">
-                <svg
-                    class="fill-current"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
+            <div class="flex items-center gap-2">
+                <h5 class="text-lg font-semibold text-gray-800 dark:text-white/90">Notifikasi</h5>
+                <span
+                    x-show="unreadCount > 0"
+                    x-cloak
+                    class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-500/20 dark:text-orange-300"
                 >
-                    <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M6.21967 7.28131C5.92678 6.98841 5.92678 6.51354 6.21967 6.22065C6.51256 5.92775 6.98744 5.92775 7.28033 6.22065L11.999 10.9393L16.7176 6.22078C17.0105 5.92789 17.4854 5.92788 17.7782 6.22078C18.0711 6.51367 18.0711 6.98855 17.7782 7.28144L13.0597 12L17.7782 16.7186C18.0711 17.0115 18.0711 17.4863 17.7782 17.7792C17.4854 18.0721 17.0105 18.0721 16.7176 17.7792L11.999 13.0607L7.28033 17.7794C6.98744 18.0722 6.51256 18.0722 6.21967 17.7794C5.92678 17.4865 5.92678 17.0116 6.21967 16.7187L10.9384 12L6.21967 7.28131Z"
-                        fill=""
-                    />
-                </svg>
-            </button>
+                    <span x-text="unreadCount"></span> baru
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button
+                    x-show="unreadCount > 0"
+                    x-cloak
+                    @click="markAllAsRead()"
+                    type="button"
+                    class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                >
+                    Tandai dibaca
+                </button>
+
+                <button @click="closeDropdown()" class="text-gray-500 dark:text-gray-400" type="button">
+                    <svg
+                        class="fill-current"
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                            d="M6.21967 7.28131C5.92678 6.98841 5.92678 6.51354 6.21967 6.22065C6.51256 5.92775 6.98744 5.92775 7.28033 6.22065L11.999 10.9393L16.7176 6.22078C17.0105 5.92789 17.4854 5.92788 17.7782 6.22078C18.0711 6.51367 18.0711 6.98855 17.7782 7.28144L13.0597 12L17.7782 16.7186C18.0711 17.0115 18.0711 17.4863 17.7782 17.7792C17.4854 18.0721 17.0105 18.0721 16.7176 17.7792L11.999 13.0607L7.28033 17.7794C6.98744 18.0722 6.51256 18.0722 6.21967 17.7794C5.92678 17.4865 5.92678 17.0116 6.21967 16.7187L10.9384 12L6.21967 7.28131Z"
+                            fill=""
+                        />
+                    </svg>
+                </button>
+            </div>
         </div>
 
         <!-- Notification List -->
-        <ul class="flex flex-col h-auto overflow-y-auto custom-scrollbar">
-            @php
-                $notifications = [
-                    [
-                        'id' => 1,
-                        'userName' => 'Terry Franci',
-                        'userImage' => '/images/user/user-02.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Nganter App',
-                        'type' => 'Project',
-                        'time' => '5 min ago',
-                        'status' => 'online',
-                    ],
-                    [
-                        'id' => 2,
-                        'userName' => 'Alex Johnson',
-                        'userImage' => '/images/user/user-03.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Nganter App',
-                        'type' => 'Project',
-                        'time' => '10 min ago',
-                        'status' => 'offline',
-                    ],
-                    [
-                        'id' => 3,
-                        'userName' => 'Sarah Williams',
-                        'userImage' => '/images/user/user-04.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Dashboard UI',
-                        'type' => 'Project',
-                        'time' => '15 min ago',
-                        'status' => 'online',
-                    ],
-                    [
-                        'id' => 4,
-                        'userName' => 'Mike Brown',
-                        'userImage' => '/images/user/user-05.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - E-commerce',
-                        'type' => 'Project',
-                        'time' => '20 min ago',
-                        'status' => 'online',
-                    ],
-                    [
-                        'id' => 5,
-                        'userName' => 'Emma Davis',
-                        'userImage' => '/images/user/user-06.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Mobile App',
-                        'type' => 'Project',
-                        'time' => '25 min ago',
-                        'status' => 'offline',
-                    ],
-                    [
-                        'id' => 6,
-                        'userName' => 'John Smith',
-                        'userImage' => '/images/user/user-07.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Landing Page',
-                        'type' => 'Project',
-                        'time' => '30 min ago',
-                        'status' => 'online',
-                    ],
-                    [
-                        'id' => 7,
-                        'userName' => 'Lisa Anderson',
-                        'userImage' => '/images/user/user-08.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - Blog System',
-                        'type' => 'Project',
-                        'time' => '35 min ago',
-                        'status' => 'online',
-                    ],
-                    [
-                        'id' => 8,
-                        'userName' => 'David Wilson',
-                        'userImage' => '/images/user/user-09.jpg',
-                        'action' => 'requests permission to change',
-                        'project' => 'Project - CRM Dashboard',
-                        'type' => 'Project',
-                        'time' => '40 min ago',
-                        'status' => 'online',
-                    ],
-                ];
-            @endphp
+        <ul class="flex flex-col h-auto overflow-y-auto custom-scrollbar divide-y divide-gray-100 dark:divide-gray-800">
+            @forelse ($mappedNotifications as $notification)
+                @php
+                    $iconClasses = match ($notification['status']) {
+                        'approved' => 'bg-success-100 text-success-600 dark:bg-success-500/20 dark:text-success-400',
+                        'rejected' => 'bg-error-100 text-error-600 dark:bg-error-500/20 dark:text-error-400',
+                        default => 'bg-warning-100 text-warning-600 dark:bg-warning-500/20 dark:text-warning-400',
+                    };
+                @endphp
 
-            @foreach ($notifications as $notification)
-                <li @click="handleItemClick()">
+                <li>
                     <a
-                        class="flex gap-3 rounded-lg border-b border-gray-100 p-3 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5"
-                        href="#"
+                        href="{{ $notification['url'] }}"
+                        @click="markAsRead(@js($notification['key']))"
+                        :class="isUnread(@js($notification['key'])) ? 'bg-brand-50/60 dark:bg-brand-500/10' : ''"
+                        class="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-gray-100 dark:hover:bg-white/5"
                     >
-                        <span class="relative block w-full h-10 rounded-full z-1 max-w-10">
-                            <img src="{{ $notification['userImage'] }}" alt="User" class="overflow-hidden rounded-full" />
-                            <span
-                                class="absolute bottom-0 right-0 z-10 h-2.5 w-full max-w-2.5 rounded-full border-[1.5px] border-white dark:border-gray-900 {{ $notification['status'] === 'online' ? 'bg-success-500' : 'bg-error-500' }}"
-                            ></span>
+                        <!-- Status Icon -->
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $iconClasses }}">
+                            @if ($notification['status'] === 'approved')
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            @elseif ($notification['status'] === 'rejected')
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            @else
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                </svg>
+                            @endif
                         </span>
 
-                        <span class="block">
-                            <span class="mb-1.5 block text-theme-sm text-gray-500 dark:text-gray-400">
-                                <span class="font-medium text-gray-800 dark:text-white/90">
-                                    {{ $notification['userName'] }}
+                        <!-- Notification Content -->
+                        <span class="block flex-1 min-w-0">
+                            <span class="flex items-center justify-between gap-2 mb-0.5">
+                                <span class="text-xs font-semibold text-gray-900 dark:text-white truncate">
+                                    {{ $notification['title'] }}
                                 </span>
-                                {{ $notification['action'] }}
-                                <span class="font-medium text-gray-800 dark:text-white/90">
-                                    {{ $notification['project'] }}
-                                </span>
+                                <span
+                                    x-show="isUnread(@js($notification['key']))"
+                                    x-cloak
+                                    class="h-2 w-2 shrink-0 rounded-full bg-brand-500"
+                                ></span>
                             </span>
 
-                            <span class="flex items-center gap-2 text-gray-500 text-theme-xs dark:text-gray-400">
-                                <span>{{ $notification['type'] }}</span>
+                            <span class="mb-1.5 block text-theme-sm text-gray-600 dark:text-gray-300 leading-snug">
+                                {{ $notification['message'] }}
+                            </span>
+
+                            <span class="flex flex-wrap items-center gap-1.5 text-gray-500 text-theme-xs dark:text-gray-400">
+                                <span class="font-medium text-gray-700 dark:text-gray-300">
+                                    {{ $notification['rec_number'] }}
+                                </span>
+                                @if (!empty($notification['storage']))
+                                    <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                                    <span>{{ $notification['storage'] }}</span>
+                                @endif
                                 <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
                                 <span>{{ $notification['time'] }}</span>
                             </span>
                         </span>
                     </a>
                 </li>
-            @endforeach
+            @empty
+                <li class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                    Belum ada notifikasi penerimaan barang.
+                </li>
+            @endforelse
         </ul>
 
         <!-- View All Button -->
         <a
-            href="#"
-            class="mt-3 flex justify-center rounded-lg border border-gray-300 bg-white p-3 text-theme-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
-            @click.prevent="handleViewAllClick()"
+            href="{{ route('receipts.index') }}"
+            class="mt-3 flex justify-center rounded-lg border border-gray-300 bg-white p-2.5 text-theme-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.03] dark:hover:text-white"
         >
-            View All Notification
+            Lihat Semua Penerimaan Barang
         </a>
     </div>
     <!-- Dropdown End -->
