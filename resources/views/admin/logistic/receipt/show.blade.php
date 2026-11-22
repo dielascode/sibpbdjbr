@@ -2,6 +2,7 @@
 
 @section('content')
 
+
     <x-common.page-breadcrumb pageTitle="Detail Penerimaan Barang" />
 
     @php
@@ -174,57 +175,6 @@
         @endif
 
         
-        {{-- Validasi Kepala Logistik dan Super Admin --}}
-        @if (
-            in_array(auth()->user()?->role, ['kepala_logistik', 'super_admin'], true)
-            && $receipt->status === 'pending'
-        )
-            <div class="grid gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/30 dark:bg-amber-500/5 md:grid-cols-2">
-
-                {{-- Tombol Setujui hanya jika detail barang tersedia --}}
-                @if ($receipt->details->isNotEmpty())
-                    <form action="{{ route('receipts.approve', $receipt) }}" method="POST" class="flex items-end">
-                        @csrf
-
-                        <button type="submit"
-                            class="w-full rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700"
-                            onclick="return confirm('Setujui penerimaan ini dan catat stok barang?')">
-                            Setujui dan Catat Stok
-                        </button>
-                    </form>
-                @else
-                    <div class="rounded-lg border border-amber-300 bg-white p-3 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-gray-900 dark:text-amber-400">
-                        Belum ada detail barang. Penerimaan belum dapat disetujui.
-                    </div>
-                @endif
-
-                {{-- Tombol Tolak tetap tersedia --}}
-                <form action="{{ route('receipts.reject', $receipt) }}" method="POST" class="space-y-2">
-                    @csrf
-
-                    <label for="rejection_reason"
-                        class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Alasan penolakan
-                    </label>
-
-                    <textarea id="rejection_reason" name="rejection_reason" rows="2"
-                        required maxlength="2000"
-                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-                        placeholder="Jelaskan alasan penolakan">{{ old('rejection_reason') }}</textarea>
-
-                    @error('rejection_reason')
-                        <p class="text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-
-                    <button type="submit"
-                        class="w-full rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700"
-                        onclick="return confirm('Tolak penerimaan ini?')">
-                        Tolak Penerimaan
-                    </button>
-                </form>
-
-            </div>
-        @endif
 
         <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
             <h3 class="text-lg font-semibold text-gray-800">Lampiran</h3>

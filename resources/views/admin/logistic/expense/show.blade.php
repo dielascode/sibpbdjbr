@@ -2,6 +2,8 @@
 
 @section('content')
 
+
+
     <x-common.page-breadcrumb pageTitle="Detail Pengeluaran Barang" />
 
     <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
@@ -144,109 +146,6 @@
             @endcanedit
 
         </div>
-
-
-        {{-- Persetujuan Kepala Divisi Logistik --}}
-        @if (auth()->user()->role === 'kepala_logistik')
-
-            <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
-
-                <h3 class="text-lg font-semibold text-gray-800">
-                    Persetujuan Pengeluaran
-                </h3>
-
-                <div class="mt-3">
-                    <span class="text-sm font-medium">Status: </span>
-
-                    @if ($expense->status === 'pending')
-                        <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm text-yellow-700">
-                            Menunggu Persetujuan
-                        </span>
-                    @elseif ($expense->status === 'approved')
-                        <span class="rounded-full bg-green-100 px-3 py-1 text-sm text-green-700">
-                            Diterima
-                        </span>
-                    @elseif ($expense->status === 'rejected')
-                        <span class="rounded-full bg-red-100 px-3 py-1 text-sm text-red-700">
-                            Ditolak
-                        </span>
-                    @endif
-                </div>
-
-                @if ($expense->status === 'pending')
-
-                    <div class="mt-5 flex flex-wrap gap-3">
-
-                        {{-- Tombol Terima --}}
-                        <form action="{{ route('expenses.approve', $expense->id) }}"
-                            method="POST"
-                            onsubmit="return confirm('Apakah kamu yakin ingin menerima pengeluaran ini?')">
-                            @csrf
-
-                            <button type="submit"
-                                class="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700">
-                                Terima
-                            </button>
-                        </form>
-
-                        {{-- Tombol Tolak --}}
-                        <button type="button"
-                            onclick="document.getElementById('rejectExpenseForm').classList.toggle('hidden')"
-                            class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">
-                            Tolak
-                        </button>
-
-                    </div>
-
-                    {{-- Form alasan penolakan --}}
-                    <form id="rejectExpenseForm"
-                        action="{{ route('expenses.reject', $expense->id) }}"
-                        method="POST"
-                        class="mt-4 hidden">
-
-                        @csrf
-
-                        <label class="mb-2 block text-sm font-medium text-gray-700">
-                            Alasan Penolakan
-                        </label>
-
-                        <textarea name="rejection_reason"
-                            rows="3"
-                            required
-                            maxlength="1000"
-                            class="w-full rounded-lg border border-gray-300 p-3 text-sm"
-                            placeholder="Masukkan alasan penolakan...">{{ old('rejection_reason') }}</textarea>
-
-                        @error('rejection_reason')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-
-                        <button type="submit"
-                            onclick="return confirm('Apakah kamu yakin ingin menolak pengeluaran ini?')"
-                            class="mt-3 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">
-                            Konfirmasi Tolak
-                        </button>
-
-                    </form>
-
-                @elseif ($expense->status === 'rejected')
-
-                    <div class="mt-4 rounded-lg bg-red-50 p-3">
-                        <p class="text-sm font-medium text-red-700">
-                            Alasan Penolakan:
-                        </p>
-                        <p class="mt-1 text-sm text-red-600">
-                            {{ $expense->rejection_reason }}
-                        </p>
-                    </div>
-
-                @endif
-
-            </div>
-
-        @endif
-
-
 
         <div class="overflow-x-auto">
 

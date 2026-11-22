@@ -203,27 +203,43 @@ public function update(Request $request, ExpenseHistory $expense)
     }
 
 
-public function approve(Request $request, ExpenseHistory $expense)
-{
-    abort_unless(
-        $request->user()->role === 'kepala_logistik',
-        403
-    );
 
-    if ($expense->status !== 'pending') {
-        return back()->with('error', 'Pengeluaran ini sudah diproses.');
+    public function approve(Request $request, ExpenseHistory $expense)
+    {
+        // Hanya Kepala Divisi Logistik yang boleh menyetujui.
+        abort_unless(
+            $request->user()->role === 'kepala_logistik',
+            403
+        );
+
+        // Periksa apakah pengeluaran sudah diproses.
+        if ($expense->status !== 'pending') {
+            return back()->with(
+                'error',
+                'Pengeluaran ini sudah diproses.'
+            );
+        }
+
+        // Periksa apakah sudah ada barang yang dikeluarkan.
+        if (!$expense->details()->exists()) {
+            return back()->with(
+                'error',
+                'Pengeluaran belum dapat disetujui karena belum ada barang yang dikeluarkan.'
+            );
+        }
+
+        // Jika semua validasi terpenuhi, setujui pengeluaran.
+        $expense->status = 'approved';
+        $expense->approved_by = $request->user()->id;
+        $expense->approved_at = now();
+        $expense->rejection_reason = null;
+        $expense->save();
+
+        return redirect()
+            ->route('expenses.show', $expense->id)
+            ->with('success', 'Pengeluaran berhasil diterima.');
     }
 
-    $expense->status = 'approved';
-    $expense->approved_by = $request->user()->id;
-    $expense->approved_at = now();
-    $expense->rejection_reason = null;
-    $expense->save();
-
-    return redirect()
-        ->route('expenses.show', $expense->id)
-        ->with('success', 'Pengeluaran berhasil diterima.');
-}
 
     public function reject(Request $request, ExpenseHistory $expense)
     {
