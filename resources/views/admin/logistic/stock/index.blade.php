@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Stok Barang" />
 
     @php
         $activePeriod = $periodInfo['period'] ?? 'all';
