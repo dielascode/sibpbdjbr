@@ -4,6 +4,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LogisticController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\PusdalopController;
 
 Route::prefix('v1')->name('api.')->group(function () {
 
@@ -19,7 +20,19 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
 
+        Route::prefix('pusdalop')->name('pusdalop.')
+            ->controller(PusdalopController::class)
+            ->group(function () {
+                Route::get('/master-data', 'masterData');
 
+                Route::get('/laporan', 'index');
+                Route::post('/laporan', 'store');
+                Route::get('/laporan/{id}', 'show');
+
+                Route::post('/laporan/{id}/dokumentasi', 'storeDokumentasi');
+
+                Route::post('/laporan/{id}/penanganan', 'storePenanganan');
+            });
         Route::prefix('logistik')->name('logistik.')->group(function () {
             Route::get('/sumber', [LogisticController::class, 'indexSumber']);
             Route::get('/gudang', [LogisticController::class, 'indexGudang']);
