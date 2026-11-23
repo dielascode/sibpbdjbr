@@ -380,12 +380,28 @@
 
                                     @endif
 
-                                    {{-- Tombol Edit khusus Admin Logistik --}}
-                                    @if (auth()->user()?->role === 'admin_logistik')
+                                   
+                                    {{-- Tombol Edit dan Hapus khusus Admin Logistik --}}
+                                    @if (
+                                        auth()->user()?->role === 'admin_logistik'
+                                        && $expense->status !== 'approved'
+                                    )
                                         <a href="{{ route('expenses.edit', $expense->id) }}"
                                             class="rounded-lg bg-yellow-500 px-3 py-2 text-xs font-medium text-white hover:bg-yellow-600">
                                             Edit
                                         </a>
+
+                                        <form action="{{ route('expenses.destroy', $expense->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus permintaan pengeluaran ini?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                class="rounded-lg bg-red-500 px-3 py-2 text-xs font-medium text-white hover:bg-red-600">
+                                                Hapus Permintaan
+                                            </button>
+                                        </form>
                                     @endif
 
                                 </div>

@@ -7,6 +7,7 @@ use App\Models\IncidentReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class ExpenseHistoryController extends Controller
 {
@@ -121,8 +122,7 @@ class ExpenseHistoryController extends Controller
             'expen_number' => $number,
             'date' => $validated['date'],
             'incident_reports_id' => $validated['incident_reports_id'],
-            'user_id' => 2,
-            // 'user_id' => Auth::user(),
+            'user_id' => Auth::id(),
             'recipient' => $validated['recipient'],
             'desc' => $validated['desc'] ?? null,
             'photo'               => $photoPath,        
@@ -201,6 +201,62 @@ public function update(Request $request, ExpenseHistory $expense)
             compact('expense')
         );
     }
+
+    public function destroy(int $id)
+    {
+        // Hanya Admin Logistik dan Super Admin yang boleh menghapus.
+        abort_unless(
+            in_array(Auth::user()?->role, ['admin_logistik', 'super_admin'], true),
+            403
+        );
+
+        $filesToDelete = [];
+
+        $result = DB::transaction(function () use ($id, &$filesToDelete) {
+            $expense = ExpenseHistory::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Hanya permintaan yang belum disetujui yang boleh dihapus.
+            if (!in_array($expense->status, ['pending', 'rejected'], true)) {
+                return redirect()
+                    ->route('expenses.index')
+                    ->with('error', 'Pengeluaran tidak dapat dihapus karena statusnya tidak memungkinkan.');
+            }
+
+            // Catat lampiran untuk dihapus setelah transaksi database berhasil.
+            if ($expense->photo) {
+                $filesToDelete[] = $expense->photo;
+            }
+
+            if ($expense->document) {
+                $filesToDelete[] = $expense->document;
+            }
+
+            // Hapus detail barang yang berkaitan dengan pengeluaran.
+            $expense->details()->delete();
+
+            // Hapus data utama pengeluaran.
+            $expense->delete();
+
+            return null;
+        });
+
+        // Hapus file setelah transaksi database berhasil.
+        foreach ($filesToDelete as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        if ($result instanceof \Illuminate\Http\RedirectResponse) {
+            return $result;
+        }
+
+        return redirect()
+            ->route('expenses.index')
+            ->with('success', 'Data pengeluaran berhasil dihapus.');
+    }
+
 
 
 

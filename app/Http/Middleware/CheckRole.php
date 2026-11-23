@@ -12,18 +12,31 @@ class CheckRole
     {
         $user = $request->user();
 
+        // Jika belum login, arahkan ke halaman login
         if ($user === null) {
             return redirect()->guest(route('login'));
         }
 
-        if (! in_array($user->role, $roles, true)) {
+        // Periksa apakah role pengguna diizinkan mengakses route
+        if (!in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
-        $routeName = $request->route()?->getName() ?? '';
 
-        // Super admin = view only
+        $routeName = $request->route()?->getName() ?? '';
+        $isWrite = !$request->isMethodSafe();
+
+        $isForm = str_ends_with($routeName, '.create')
+            || str_ends_with($routeName, '.edit');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Aturan Super Admin
+        |--------------------------------------------------------------------------
+        | Super Admin hanya dapat melihat data.
+        | Pengecualian untuk tindakan tertentu.
+        */
+
         if ($user->role === 'super_admin') {
-            $routeName = $request->route()?->getName() ?? '';
             $isExempt = str_starts_with($routeName, 'user.')
                 || str_starts_with($routeName, 'tools.')
                 || in_array($routeName, [
@@ -33,21 +46,19 @@ class CheckRole
                     'expenses.reject',
                 ], true);
 
-            $isWrite = ! $request->isMethodSafe();
-            $isForm = str_ends_with($routeName, '.create')
-                || str_ends_with($routeName, '.edit');
-
-            if (! $isExempt && ($isWrite || $isForm)) {
+            if (!$isExempt && ($isWrite || $isForm)) {
                 abort(403, 'Super admin hanya dapat melihat data.');
             }
         }
+
         /*
         |--------------------------------------------------------------------------
         | Aturan Kepala Divisi
         |--------------------------------------------------------------------------
-        | Kepala Divisi hanya dapat melihat data.
-        | Pengecualian hanya untuk tindakan khusus yang diizinkan.
+        | Kepala Divisi hanya dapat melihat data dan melakukan tindakan
+        | sesuai kewenangannya.
         */
+
         $isHead = in_array($user->role, [
             'kepala_prabencana',
             'kepala_pusdalop',
@@ -68,7 +79,7 @@ class CheckRole
                     'receipts.approve',
                     'receipts.reject',
                 ], true);
-            
+
             // Kepala Pusdalop boleh menyetujui/menolak laporan kejadian
             $isValidationReview = $user->role === 'kepala_pusdalop'
                 && in_array($routeName, [
@@ -76,30 +87,30 @@ class CheckRole
                     'validations.reject',
                 ], true);
 
+            // Kepala Logistik boleh menyetujui/menolak pengeluaran
             $isExpenseReview = $user->role === 'kepala_logistik'
                 && in_array($routeName, [
                     'expenses.approve',
                     'expenses.reject',
                 ], true);
 
-            $isWrite = ! $request->isMethodSafe();
-
-            $isForm = str_ends_with($routeName, '.create')
-                || str_ends_with($routeName, '.edit');
             if (
                 $isForm ||
                 (
                     $isWrite
-                    && ! $isUserActivation
-                    && ! $isReceiptReview
-                    && ! $isExpenseReview
+                    && !$isUserActivation
+                    && !$isReceiptReview
+                    && !$isValidationReview
+                    && !$isExpenseReview
                 )
             ) {
-            if ($isForm || ($isWrite && ! $isUserActivation && ! $isReceiptReview && ! $isValidationReview)) {
-                abort(403, 'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.');
+                abort(
+                    403,
+                    'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.'
+                );
             }
-        }
-}
- return $next($request);
+ }
+
+        return $next($request);
     }
 }

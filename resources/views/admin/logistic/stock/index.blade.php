@@ -58,7 +58,7 @@
                         Data Stok Barang
                     </h3>
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                        Periode: <span class="font-medium text-gray-700 dark:text-gray-200">{{ $periodInfo['label'] ?? 'Semua Periode' }}</span>
+                        <span class="font-medium text-gray-700 dark:text-gray-200">{{ $periodInfo['label'] ?? 'Semua Periode' }}</span>
                     </p>
                 </div>
 

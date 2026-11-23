@@ -635,6 +635,9 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/stocks/export-pdf', [BatchStockController::class, 'exportPdf'])->name('stocks.export-pdf');
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
+        Route::delete('expenses/{expense}', [ExpenseHistoryController::class, 'destroy'])
+            ->middleware('role:admin_logistik')
+            ->name('expenses.destroy');
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
         Route::post('expenses/{expense}/approve', [ExpenseHistoryController::class, 'approve'])
             ->middleware('role:super_admin,kepala_logistik')
@@ -645,18 +648,84 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             ->name('expenses.reject');
         // ===== LOGISTIK =====
 
-        // Dashboard Logistik beserta statistik dari database
+       
+        // Dashboard Logistik beserta statistik dan aktivitas terbaru
         Route::get('/logistic-dashboard', function () {
+
+            // Label status transaksi
+            $statusLabels = [
+                'draft' => 'Draf',
+                'pending' => 'Menunggu Validasi',
+                'approved' => 'Disetujui',
+                'rejected' => 'Ditolak',
+            ];
+
+            // Ambil aktivitas penerimaan barang
+            $receiptActivities = ReceiptHistory::with([
+                'user',
+                'source',
+                'storage',
+            ])
+                ->latest('created_at')
+                ->get()
+                ->map(function ($receipt) use ($statusLabels) {
+
+                    return [
+                        'activity' => 'Penerimaan Barang - ' . $receipt->rec_number,
+                        'date' => $receipt->date
+                            ? $receipt->date->format('d-m-Y')
+                            : '-',
+                        'officer' => $receipt->user?->name ?? '-',
+                        'status' => $statusLabels[$receipt->status ?? ''] ?? 'Tercatat',
+                        'sort_date' => $receipt->created_at?->timestamp ?? 0,
+                    ];
+                });
+
+            // Ambil aktivitas pengeluaran barang
+            $expenseActivities = ExpenseHistory::with([
+                'user',
+                'incidentReport',
+            ])
+                ->latest('created_at')
+                ->get()
+                ->map(function ($expense) use ($statusLabels) {
+
+                    return [
+                        'activity' => 'Pengeluaran Barang - ' . $expense->expen_number,
+                        'date' => $expense->date
+                            ? $expense->date->format('d-m-Y')
+                            : '-',
+                        'officer' => $expense->user?->name ?? '-',
+                        'status' => $statusLabels[$expense->status ?? ''] ?? 'Tercatat',
+                        'sort_date' => $expense->created_at?->timestamp ?? 0,
+                    ];
+                });
+
+            // Gabungkan penerimaan dan pengeluaran,
+            // kemudian urutkan berdasarkan aktivitas terbaru
+            $recentActivities = $receiptActivities
+                ->merge($expenseActivities)
+                ->sortByDesc('sort_date')
+                ->take(10)
+                ->values();
+
             return view('admin.logistic.dashboard', [
                 'title' => 'Dashboard Logistik',
+
+                // Statistik dashboard
                 'totalItems' => Item::count(),
                 'totalReceipts' => ReceiptHistory::count(),
                 'totalExpenses' => ExpenseHistory::count(),
                 'totalStorages' => Storage::count(),
+
+                // Data untuk tabel aktivitas terbaru
+                'recentActivities' => $recentActivities,
             ]);
+
         })
             ->middleware('role:super_admin,admin_logistik,kepala_logistik')
             ->name('logistic.dashboard');
+
     });
 });
 
