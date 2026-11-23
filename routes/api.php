@@ -29,6 +29,42 @@ Route::prefix('v1')->name('api.')->group(function () {
                 Route::post('/laporan', 'store');
                 Route::get('/laporan/{id}', 'show');
 
+                Route::put('/laporan/{id}/dampak-rumah', 'saveDampakRumah');
+
+                Route::put('/laporan/{id}/dampak-penduduk', 'saveDampakPenduduk');
+
+                Route::put('/laporan/{id}/korban', 'saveKorban');
+
+                Route::post(
+                    '/laporan/{id}/dampak-infrastruktur',
+                    'storeDampakInfrastruktur'
+                );
+
+                Route::put(
+                    '/laporan/{id}/dampak-infrastruktur/{impactId}',
+                    'updateDampakInfrastruktur'
+                );
+
+                Route::delete(
+                    '/laporan/{id}/dampak-infrastruktur/{impactId}',
+                    'deleteDampakInfrastruktur'
+                );
+
+                Route::post(
+                    '/laporan/{id}/dampak-lainnya',
+                    'storeDampakLainnya'
+                );
+
+                Route::put(
+                    '/laporan/{id}/dampak-lainnya/{impactId}',
+                    'updateDampakLainnya'
+                );
+
+                Route::delete(
+                    '/laporan/{id}/dampak-lainnya/{impactId}',
+                    'deleteDampakLainnya'
+                );
+
                 Route::post('/laporan/{id}/dokumentasi', 'storeDokumentasi');
 
                 Route::post('/laporan/{id}/penanganan', 'storePenanganan');
