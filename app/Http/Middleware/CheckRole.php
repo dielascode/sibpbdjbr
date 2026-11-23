@@ -99,8 +99,7 @@ class CheckRole
                 abort(403, 'Kepala Divisi hanya dapat melihat data dan melakukan tindakan sesuai kewenangannya.');
             }
         }
-
-        return $next($request);
-    }
 }
+ return $next($request);
+    }
 }

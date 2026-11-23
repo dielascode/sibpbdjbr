@@ -201,22 +201,7 @@
                                     </div>
                                 </td>
                                 <td class="px-5 py-4">
-                                    @php
-                                        $status = strtolower($item->status->name ?? '');
-                                    @endphp
-                                    @if ($status === 'selesai')
-                                        <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
-                                            {{ $item->status->name }}
-                                        </span>
-                                    @elseif ($status === 'proses')
-                                        <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400">
-                                            {{ $item->status->name }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-500/10 dark:text-gray-400">
-                                            {{ $item->status->name ?? '-' }}
-                                        </span>
-                                    @endif
+                                    <x-validation-badge :status="$item->validation_status" />
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex items-center justify-center gap-2">

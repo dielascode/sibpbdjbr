@@ -226,26 +226,6 @@
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div>
-                        <label for="status_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                            Status Kejadian
-                        </label>
-
-                        <select name="status_id" id="status_id" required
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                            <option value="">-- Pilih Status --</option>
-
-                            @foreach ($statuses as $status)
-                                <option value="{{ $status->id }}"
-                                    {{ old('status_id', $incidentReport->status_id ?? null) == $status->id ? 'selected' : '' }}>
-                                    {{ $status->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('status_id')
-                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
                 </div>
             </div>
             <div class="flex justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-700">

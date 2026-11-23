@@ -31,7 +31,6 @@ class IncidentReport extends Model
         'latitude',
         'longitude',
         'desc',
-        'status_id',
         'validation_status',
         'validation_note',
         'validated_by',
@@ -92,11 +91,6 @@ class IncidentReport extends Model
     public function village()
     {
         return $this->belongsTo(Village::class, 'village_id');
-    }
-
-    public function status()
-    {
-        return $this->belongsTo(IncidentStatus::class, 'status_id');
     }
 
     public function houseImpact()

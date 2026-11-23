@@ -532,7 +532,6 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
-        Route::resource('statuses', IncidentStatusController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
     
         Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])

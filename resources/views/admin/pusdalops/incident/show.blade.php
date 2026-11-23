@@ -60,21 +60,6 @@
             </div>
             <div>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Status
-                </p>
-                <div class="mt-1">
-                    @if ($incident->status?->name)
-                        <span
-                            class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
-                            {{ $incident->status->name }}
-                        </span>
-                    @else
-                        <span class="text-gray-400">-</span>
-                    @endif
-                </div>
-            </div>
-            <div>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
                     Dicatat Oleh
                 </p>
                 <p class="mt-1 font-medium text-gray-800 dark:text-white">
@@ -95,7 +80,7 @@
     </div>
 
 @if ($incident->validation_status === 'pending' && auth()->user()->role === 'admin_pusdalop')
-    <div class="mb-4 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-700">
+    <div class="mb-4 rounded-lg bg-yellow-50 px-4 py-3 text-base text-yellow-700">
         Laporan menunggu validasi kepala bidang. Detail kejadian bisa diisi setelah laporan disetujui.
     </div>
 @endif

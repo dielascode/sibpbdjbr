@@ -9,7 +9,7 @@
     @endif
 
     <div class="mb-4 flex flex-wrap gap-2 text-sm">
-        @foreach(['pending' => 'Menunggu', 'approved' => 'Tervalidasi', 'rejected' => 'Ditolak', 'all' => 'Semua'] as $key => $label)
+        @foreach(['pending' => 'Belum Tervalidasi', 'approved' => 'Tervalidasi', 'rejected' => 'Ditolak', 'all' => 'Semua'] as $key => $label)
             <a href="{{ route('validations.index', ['status' => $key]) }}"
                class="rounded-lg px-3 py-1.5 {{ $status === $key ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700' }}">
                 {{ $label }}
@@ -38,7 +38,7 @@
                     <td><x-validation-badge :status="$r->validation_status" /></td>
                     <td>
                         <a href="{{ route('incident_reports.show', $r->id) }}"
-                           class="text-blue-600 hover:underline">
+                        class="text-blue-600 hover:underline">
                             {{ $r->validation_status === 'pending' ? 'Periksa' : 'Lihat' }}
                         </a>
                     </td>

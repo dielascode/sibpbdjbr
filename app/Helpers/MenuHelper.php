@@ -29,7 +29,7 @@ class MenuHelper
         ];
 
         // Master Data tidak ditampilkan untuk Kepala Divisi Logistik
-            if ($role === 'kepala_logistik') {
+            if ($role === 'kepala_logistik' || $role === 'super_admin') {
                 $logisticSubItems = array_values(array_filter(
                     $logisticSubItems,
                     fn (array $item): bool => $item['name'] !== 'Master Data'
@@ -75,7 +75,6 @@ class MenuHelper
                             ['name' => 'Jenis Peristiwa', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
                             ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
-                            ['name' => 'Status Kejadian', 'path' => route('statuses.index')],
                         ],
                     ],
                 ],
