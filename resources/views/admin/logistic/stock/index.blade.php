@@ -112,8 +112,8 @@
                     @endif
 
                     <a href="{{ route('stocks.export-pdf', request()->query()) }}"
-                        class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400">
-                        Export PDF
+                        class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-600">
+                        Ekspor PDF
                     </a>
                 </form>
             </div>
@@ -196,8 +196,8 @@
 
                             <td class="px-5 py-4">
                                 <a href="{{ route('stocks.show', $stock->item_id) }}"
-                                    class="text-sm font-medium text-blue-600 hover:text-blue-800">
-                                    Detail
+                                    class="rounded-lg bg-blue-500 px-3 py-2 text-xs font-medium text-white hover:bg-blue-600">
+                                        Detail
                                 </a>
                             </td>
                         </tr>

@@ -112,7 +112,7 @@
                 </select>
 
                 <button type="submit"
-                    class="rounded-lg bg-gray-800 px-5 text-sm font-medium text-white hover:bg-gray-900">
+                    class="rounded-lg bg-blue-500 px-5 text-sm font-medium text-white hover:bg-blue-600">
                     Cari
                 </button>
 
