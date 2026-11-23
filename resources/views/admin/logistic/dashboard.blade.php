@@ -209,7 +209,7 @@
                 <span class="inline-flex rounded-full bg-white/15
                              px-3 py-1 text-xs font-semibold tracking-wide
                              text-white">
-                    PANEL ADMIN LOGISTIK BPBD JEMBER
+                    LOGISTIK BPBD JEMBER
                 </span>
 
                 <h1 class="mt-3 text-2xl font-bold tracking-tight
