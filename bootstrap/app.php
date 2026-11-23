@@ -16,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => CheckRole::class,
+        'role' => \App\Http\Middleware\CheckRole::class,
+        'incident.approved' => \App\Http\Middleware\EnsureIncidentApproved::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

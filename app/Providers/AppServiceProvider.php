@@ -22,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
    
 public function boot(): void
 {
+    Blade::if('candetail', function ($report) {
+    return auth()->check()
+        && auth()->user()->role === 'admin_pusdalop'
+        && $report->isApproved();
+});
+
     Blade::if('canedit', function () {
         return auth()->check()
             && in_array(auth()->user()->role, [

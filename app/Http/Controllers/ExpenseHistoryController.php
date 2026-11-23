@@ -7,6 +7,7 @@ use App\Models\IncidentReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class ExpenseHistoryController extends Controller
 {
@@ -121,8 +122,7 @@ class ExpenseHistoryController extends Controller
             'expen_number' => $number,
             'date' => $validated['date'],
             'incident_reports_id' => $validated['incident_reports_id'],
-            'user_id' => 2,
-            // 'user_id' => Auth::user(),
+            'user_id' => Auth::id(),
             'recipient' => $validated['recipient'],
             'desc' => $validated['desc'] ?? null,
             'photo'               => $photoPath,        
@@ -179,8 +179,9 @@ public function update(Request $request, ExpenseHistory $expense)
 
     $expense->update($validated);
 
-    return redirect()->route('...show', $expense->id)
-        ->with('success', 'Data pengeluaran berhasil diperbarui.');
+   return redirect()
+    ->route('expenses.show', $expense->id)
+    ->with('success', 'Data pengeluaran berhasil diperbarui.');
 }
     public function show($id)
     {
@@ -200,4 +201,126 @@ public function update(Request $request, ExpenseHistory $expense)
             compact('expense')
         );
     }
+
+    public function destroy(int $id)
+    {
+        // Hanya Admin Logistik dan Super Admin yang boleh menghapus.
+        abort_unless(
+            in_array(Auth::user()?->role, ['admin_logistik', 'super_admin'], true),
+            403
+        );
+
+        $filesToDelete = [];
+
+        $result = DB::transaction(function () use ($id, &$filesToDelete) {
+            $expense = ExpenseHistory::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Hanya permintaan yang belum disetujui yang boleh dihapus.
+            if (!in_array($expense->status, ['pending', 'rejected'], true)) {
+                return redirect()
+                    ->route('expenses.index')
+                    ->with('error', 'Pengeluaran tidak dapat dihapus karena statusnya tidak memungkinkan.');
+            }
+
+            // Catat lampiran untuk dihapus setelah transaksi database berhasil.
+            if ($expense->photo) {
+                $filesToDelete[] = $expense->photo;
+            }
+
+            if ($expense->document) {
+                $filesToDelete[] = $expense->document;
+            }
+
+            // Hapus detail barang yang berkaitan dengan pengeluaran.
+            $expense->details()->delete();
+
+            // Hapus data utama pengeluaran.
+            $expense->delete();
+
+            return null;
+        });
+
+        // Hapus file setelah transaksi database berhasil.
+        foreach ($filesToDelete as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        if ($result instanceof \Illuminate\Http\RedirectResponse) {
+            return $result;
+        }
+
+        return redirect()
+            ->route('expenses.index')
+            ->with('success', 'Data pengeluaran berhasil dihapus.');
+    }
+
+
+
+
+    public function approve(Request $request, ExpenseHistory $expense)
+    {
+        // Hanya Kepala Divisi Logistik yang boleh menyetujui.
+        abort_unless(
+            $request->user()->role === 'kepala_logistik',
+            403
+        );
+
+        // Periksa apakah pengeluaran sudah diproses.
+        if ($expense->status !== 'pending') {
+            return back()->with(
+                'error',
+                'Pengeluaran ini sudah diproses.'
+            );
+        }
+
+        // Periksa apakah sudah ada barang yang dikeluarkan.
+        if (!$expense->details()->exists()) {
+            return back()->with(
+                'error',
+                'Pengeluaran belum dapat disetujui karena belum ada barang yang dikeluarkan.'
+            );
+        }
+
+        // Jika semua validasi terpenuhi, setujui pengeluaran.
+        $expense->status = 'approved';
+        $expense->approved_by = $request->user()->id;
+        $expense->approved_at = now();
+        $expense->rejection_reason = null;
+        $expense->save();
+
+        return redirect()
+            ->route('expenses.show', $expense->id)
+            ->with('success', 'Pengeluaran berhasil diterima.');
+    }
+
+
+    public function reject(Request $request, ExpenseHistory $expense)
+    {
+        abort_unless(
+            $request->user()->role === 'kepala_logistik',
+            403
+        );
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        if ($expense->status !== 'pending') {
+            return back()->with('error', 'Pengeluaran ini sudah diproses.');
+        }
+
+        $expense->status = 'rejected';
+        $expense->approved_by = $request->user()->id;
+        $expense->approved_at = now();
+        $expense->rejection_reason = $validated['rejection_reason'];
+        $expense->save();
+
+        return redirect()
+            ->route('expenses.show', $expense->id)
+            ->with('success', 'Pengeluaran berhasil ditolak.');
+    }
+
 }

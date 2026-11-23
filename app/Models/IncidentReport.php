@@ -4,26 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
-use App\Models\TypeOfEvent;
-use App\Models\TypeOfIncident;
-use App\Models\TypeOfSpot;
-use App\Models\SubDistrict;
-use App\Models\Village;
-use App\Models\IncidentStatus;
-use App\Models\HouseImpact;
-use App\Models\PopulationImpact;
-use App\Models\Victim;
-use App\Models\InfrastructureImpact;
-use App\Models\OtherImpact;
-use App\Models\IncidentDoc;
-use App\Models\HandlingHistory;
-
 
 class IncidentReport extends Model
 {
     use HasFactory;
+
+    const VALIDATED_FIELDS = [
+        'date', 'event_id', 'incident_id', 'spot_id', 'subdistrict_id',
+        'village_id', 'hamlet', 'street', 'rt', 'rw', 'latitude', 'longitude', 'desc',
+    ];
+
     protected $table = 'incident_reports';
+
     protected $fillable = [
         'user_id',
         'date',
@@ -39,12 +31,41 @@ class IncidentReport extends Model
         'latitude',
         'longitude',
         'desc',
-        'status_id',
+        'validation_status',
+        'validation_note',
+        'validated_by',
+        'validated_at',
     ];
+
+    protected $casts = ['validated_at' => 'datetime'];
+
+    protected static function booted(): void
+    {
+        static::creating(function ($report) {
+            $report->validation_status ??= 'pending';
+        });
+
+        static::updating(function ($report) {
+            // data utama diubah (bukan proses validasi) -> kembali menunggu validasi
+            if ($report->isDirty(self::VALIDATED_FIELDS) && ! $report->isDirty('validation_status')) {
+                $report->validation_status = 'pending';
+                $report->validation_note   = null;
+                $report->validated_by      = null;
+                $report->validated_at      = null;
+            }
+        });
+    }
+
+    // ===== Relasi =====
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function validator()
+    {
+        return $this->belongsTo(User::class, 'validated_by');
     }
 
     public function event()
@@ -71,35 +92,6 @@ class IncidentReport extends Model
     {
         return $this->belongsTo(Village::class, 'village_id');
     }
-
-    public function status()
-    {
-        return $this->belongsTo(IncidentStatus::class, 'status_id');
-    }
-
-    public function getFullAddressAttribute(): string
-{
-    $rtRw = ($this->rt || $this->rw)
-        ? 'RT ' . ($this->rt ?: '-') . '/RW ' . ($this->rw ?: '-')
-        : null;
-
-    return collect([
-        $this->hamlet ? 'Dsn. ' . $this->hamlet : null,
-        $this->street,
-        $rtRw,
-        $this->village?->name ? 'Desa ' . $this->village->name : null,
-        $this->subdistrict?->name ? 'Kec. ' . $this->subdistrict->name : null,
-    ])->filter()->implode(', ');
-}
-
-public function getLabelAttribute(): string
-{
-    return collect([
-        \Carbon\Carbon::parse($this->date)->format('d-m-Y'),
-        $this->incident?->name,
-        $this->village?->name,
-    ])->filter()->implode(' - ');
-}
 
     public function houseImpact()
     {
@@ -134,5 +126,36 @@ public function getLabelAttribute(): string
     public function handlingHistories()
     {
         return $this->hasMany(HandlingHistory::class, 'incident_reports_id');
+    }
+
+    // ===== Accessor & Helper =====
+
+    public function getFullAddressAttribute(): string
+    {
+        $rtRw = ($this->rt || $this->rw)
+            ? 'RT ' . ($this->rt ?: '-') . '/RW ' . ($this->rw ?: '-')
+            : null;
+
+        return collect([
+            $this->hamlet ? 'Dsn. ' . $this->hamlet : null,
+            $this->street,
+            $rtRw,
+            $this->village?->name ? 'Desa ' . $this->village->name : null,
+            $this->subdistrict?->name ? 'Kec. ' . $this->subdistrict->name : null,
+        ])->filter()->implode(', ');
+    }
+
+    public function getLabelAttribute(): string
+    {
+        return collect([
+            \Carbon\Carbon::parse($this->date)->format('d-m-Y'),
+            $this->incident?->name,
+            $this->village?->name,
+        ])->filter()->implode(' - ');
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->validation_status === 'approved';
     }
 }

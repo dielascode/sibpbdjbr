@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\HouseImpact;
 use App\Models\IncidentReport;
-use App\Models\IncidentStatus;
 use App\Models\PopulationImpact;
 use App\Models\SubDistrict;
 use App\Models\TypeOfEvent;
@@ -35,7 +34,6 @@ class IncidentReportController extends Controller
             'spot',
             'subdistrict',
             'village',
-            'status',
         ]);
 
         if ($request->filled('search')) {
@@ -78,7 +76,6 @@ class IncidentReportController extends Controller
 
         $spots = TypeOfSpots::orderBy('name')->get();
 
-        $statuses = IncidentStatus::orderBy('name')->get();
 
         $subdistricts = SubDistrict::orderBy('name')->get();
 
@@ -90,7 +87,6 @@ class IncidentReportController extends Controller
                 'events',
                 'incidents',
                 'spots',
-                'statuses',
                 'subdistricts',
                 'villages'
             )
@@ -103,13 +99,12 @@ class IncidentReportController extends Controller
         $events = TypeOfEvent::orderBy('name')->get();
         $incidents = TypeOfIncident::orderBy('name')->get();
         $spots = TypeOfSpots::orderBy('name')->get();
-        $statuses = IncidentStatus::orderBy('name')->get();
         $subdistricts = SubDistrict::orderBy('name')->get();
         $villages = Village::orderBy('name')->get();
 
         return view(
             'admin.pusdalops.incident.create',
-            compact('incidentReport', 'events', 'incidents', 'spots', 'statuses', 'subdistricts', 'villages')
+            compact('incidentReport', 'events', 'incidents', 'spots', 'subdistricts', 'villages')
         );
     }
 
@@ -189,10 +184,7 @@ class IncidentReportController extends Controller
                 'string',
             ],
 
-            'status_id' => [
-                'required',
-                'exists:incident_statuses,id',
-            ],
+
         ], [
             'date.required' => 'Tanggal kejadian wajib diisi.',
             'date.date' => 'Format tanggal kejadian tidak valid.',
@@ -227,9 +219,6 @@ class IncidentReportController extends Controller
 
             'longitude.numeric' => 'Longitude harus berupa angka.',
             'longitude.between' => 'Longitude harus berada antara -180 sampai 180.',
-
-            'status_id.required' => 'Status kejadian wajib dipilih.',
-            'status_id.exists' => 'Status kejadian tidak valid.',
         ]);
 
         // $validated['user_id'] = Auth::user();
@@ -264,7 +253,6 @@ class IncidentReportController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'desc' => ['nullable', 'string'],
-            'status_id' => ['required', 'exists:incident_statuses,id'],
         ]);
 
         $incidentReport->update($validated);
@@ -283,7 +271,6 @@ class IncidentReportController extends Controller
             'spot',
             'subdistrict',
             'village',
-            'status',
             'houseImpact',
             'populationImpact',
             'victim',

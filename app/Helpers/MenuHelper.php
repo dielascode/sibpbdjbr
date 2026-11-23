@@ -28,11 +28,12 @@ class MenuHelper
             ],
         ];
 
-            if (in_array($role, ['super_admin', 'kepala_logistik'], true)) {
-                array_unshift($logisticSubItems, [
-                    'name' => 'Validasi Barang Masuk',
-                    'path' => route('receipts.index', ['status' => 'pending']),
-                ]);
+        // Master Data tidak ditampilkan untuk Kepala Divisi Logistik
+            if ($role === 'kepala_logistik' || $role === 'super_admin') {
+                $logisticSubItems = array_values(array_filter(
+                    $logisticSubItems,
+                    fn (array $item): bool => $item['name'] !== 'Master Data'
+                ));
             }
 
         $items = [
@@ -53,6 +54,13 @@ class MenuHelper
                 ],
             ],
             [
+                'icon'  => 'box',
+                'name'  => 'Validasi Laporan',
+                'path'  => route('validations.index', [], false),
+                'roles' => ['kepala_pusdalop'],
+                'badge' => 'pending_validation',
+            ],
+            [
                 'icon' => 'alert',
                 'name' => 'Pusdalops',
                 'subItems' => [
@@ -67,7 +75,6 @@ class MenuHelper
                             ['name' => 'Jenis Peristiwa', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
                             ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
-                            ['name' => 'Status Kejadian', 'path' => route('statuses.index')],
                         ],
                     ],
                 ],
@@ -123,8 +130,8 @@ class MenuHelper
 
             'kepala_pusdalop' => [
                 'Dashboard',
+                'Validasi Laporan',
                 'Pusdalops',
-                'Others',
                 'Kelola Admin',
             ],
 

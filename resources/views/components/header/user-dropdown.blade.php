@@ -18,17 +18,17 @@
         </svg>
     </button>
 
-    <!-- Dropdown -->
+    <!-- Dropdown Card -->
     <div x-show="isOpen" x-transition:enter="transition ease-out duration-100"
         x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100"
         x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100"
         x-transition:leave-end="transform opacity-0 scale-95"
-        class="absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark z-50"
-        style="display: none;">
+        class="absolute right-0 top-full z-50 mt-3 flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+        style="display: none; top: calc(100% + 12px);">
 
         <!-- User Info -->
         <div class="px-1">
-            <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
+            <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-300">
                 {{ Auth::user()->name }}
             </span>
 
@@ -36,20 +36,19 @@
                 {{ Auth::user()->email }}
             </span>
 
-            <span class="mt-1 inline-block rounded-full bg-brand-50 px-2 py-1 text-xs font-medium text-brand-500">
+            <span class="mt-1.5 inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-500">
                 {{ Auth::user()->role }}
             </span>
         </div>
 
         <!-- Menu -->
-        <ul class="flex flex-col gap-1 pt-4 pb-3 mt-3 border-t border-b border-gray-200 dark:border-gray-800">
-
+        <ul class="flex flex-col gap-1 pt-3 pb-3 mt-3 border-t border-b border-gray-200 dark:border-gray-800">
             <!-- Profil -->
             <li>
                 <a href="/profile" @click="isOpen = false"
                     class="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">
                     <span class="text-gray-500">
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path fill-rule="evenodd" clip-rule="evenodd"
                                 d="M12 3.5C7.30558 3.5 3.5 7.30558 3.5 12C3.5 14.1526 4.3002 16.1184 5.61936 17.616C6.17279 15.3096 8.24852 13.5955 10.7246 13.5955H13.2746C15.7509 13.5955 17.8268 15.31 18.38 17.6167C19.6996 16.119 20.5 14.153 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5Z"
                                 fill="currentColor" />
@@ -62,7 +61,6 @@
                     Profil Saya
                 </a>
             </li>
-
         </ul>
 
         <!-- Logout -->
@@ -70,18 +68,16 @@
             @csrf
 
             <button type="submit" @click="isOpen = false"
-                class="flex items-center w-full gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">
-                <span class="text-gray-500">
+                class="flex items-center w-full gap-3 px-3 py-2 mt-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-red-600 light:text-white-900 dark:hover:bg-white/5">
+                <span class="text-white-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
                 </span>
-
                 Keluar
             </button>
         </form>
-
     </div>
 </div>
 @else

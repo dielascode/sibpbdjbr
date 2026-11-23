@@ -17,6 +17,7 @@ use App\Http\Controllers\IncidentStatusController;
 use App\Http\Controllers\InfrastructureController;
 use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\IncidentValidationController;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
@@ -531,24 +532,28 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
-        Route::resource('statuses', IncidentStatusController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
-        Route::resource('incident_reports', IncidentReportController::class);
+    
         Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
             ->name('pusdalops.incident_reports.export.index');
         Route::post('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'process'])
             ->name('pusdalops.incident_reports.export.process');
-        Route::resource('incident_docs', IncidentDocsController::class)
-            ->only(['edit', 'update'])
-            ->parameters(['incident_docs' => 'incidentDoc']);
         Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
         Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
         Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
         Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
         Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])->name('edukasi.categories.update');
         Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])->name('edukasi.categories.destroy');
+    
+    });
 
-        Route::prefix('incident_reports/{incidentReport}')->group(function () {
+    Route::middleware('role:admin_pusdalop')->group(function () {
+        Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
+        Route::resource('incident_docs', IncidentDocsController::class)
+        ->only(['edit', 'update'])
+        ->parameters(['incident_docs' => 'incidentDoc']);
+
+        Route::prefix('incident_reports/{incidentReport}')->middleware('incident.approved')->group(function () {
             Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
             Route::post('/incident_docs', [IncidentDocsController::class, 'store'])->name('incident_docs.store');
             Route::get('/infrastructure_impacts/create', [InfrastructureImpactController::class, 'create'])->name('incident_reports.infrastructure_impacts.create');
@@ -565,12 +570,32 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             Route::put('/house_impacts/{id}', [HouseImpactController::class, 'update'])->name('house_impacts.update');
             Route::get('/population-impact/create', [PopulationImpactController::class, 'create'])->name('population_impacts.create');
             Route::post('/population-impact', [PopulationImpactController::class, 'store'])->name('population_impacts.store');
+            Route::get('/population-impact/{id}/edit', [PopulationImpactController::class, 'edit'])->name('population_impacts.edit');
+            Route::put('/population-impact/{id}', [PopulationImpactController::class, 'update'])->name('population_impacts.update');
             Route::get('/other-impact/create', [OtherImpactController::class, 'create'])->name('other_impacts.create');
             Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
             Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
             Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
         });
 
+    });
+
+    // ===== KEJADIAN: baca saja =====
+    Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
+        Route::resource('incident_reports', IncidentReportController::class)->only(['index', 'show']);
+    });
+
+    // ===== VALIDASI LAPORAN =====
+    Route::middleware('role:super_admin,kepala_pusdalop')->group(function () {
+        Route::get('/validasi-laporan', [IncidentValidationController::class, 'index'])
+            ->name('validations.index');
+    });
+
+    Route::middleware('role:kepala_pusdalop')->group(function () {
+        Route::post('/validasi-laporan/{incidentReport}/approve', [IncidentValidationController::class, 'approve'])
+            ->name('validations.approve');
+        Route::post('/validasi-laporan/{incidentReport}/reject', [IncidentValidationController::class, 'reject'])
+            ->name('validations.reject');
     });
 
     // ===== LOGISTIK =====
@@ -588,10 +613,10 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             ->middleware('role:admin_logistik')
             ->name('receipts.submit');
         Route::post('/receipts/{receipt}/approve', [ReceiptHistoryController::class, 'approve'])
-            ->middleware('role:super_admin,kepala_logistik')
+            ->middleware('role:kepala_logistik')
             ->name('receipts.approve');
         Route::post('/receipts/{receipt}/reject', [ReceiptHistoryController::class, 'reject'])
-            ->middleware('role:super_admin,kepala_logistik')
+            ->middleware('role:kepala_logistik')
             ->name('receipts.reject');
         // Daftar dan detail penerimaan barang
         Route::middleware('role:super_admin,admin_logistik,kepala_logistik')->group(function () {
@@ -610,21 +635,97 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/stocks/export-pdf', [BatchStockController::class, 'exportPdf'])->name('stocks.export-pdf');
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
+        Route::delete('expenses/{expense}', [ExpenseHistoryController::class, 'destroy'])
+            ->middleware('role:admin_logistik')
+            ->name('expenses.destroy');
         Route::resource('expenses.details', ExpenseHistoryDetailController::class)->only(['create', 'store']);
+        Route::post('expenses/{expense}/approve', [ExpenseHistoryController::class, 'approve'])
+            ->middleware('role:super_admin,kepala_logistik')
+            ->name('expenses.approve');
+
+        Route::post('expenses/{expense}/reject', [ExpenseHistoryController::class, 'reject'])
+            ->middleware('role:super_admin,kepala_logistik')
+            ->name('expenses.reject');
         // ===== LOGISTIK =====
 
-        // Dashboard Logistik beserta statistik dari database
+       
+        // Dashboard Logistik beserta statistik dan aktivitas terbaru
         Route::get('/logistic-dashboard', function () {
+
+            // Label status transaksi
+            $statusLabels = [
+                'draft' => 'Draf',
+                'pending' => 'Menunggu Validasi',
+                'approved' => 'Disetujui',
+                'rejected' => 'Ditolak',
+            ];
+
+            // Ambil aktivitas penerimaan barang
+            $receiptActivities = ReceiptHistory::with([
+                'user',
+                'source',
+                'storage',
+            ])
+                ->latest('created_at')
+                ->get()
+                ->map(function ($receipt) use ($statusLabels) {
+
+                    return [
+                        'activity' => 'Penerimaan Barang - ' . $receipt->rec_number,
+                        'date' => $receipt->date
+                            ? $receipt->date->format('d-m-Y')
+                            : '-',
+                        'officer' => $receipt->user?->name ?? '-',
+                        'status' => $statusLabels[$receipt->status ?? ''] ?? 'Tercatat',
+                        'sort_date' => $receipt->created_at?->timestamp ?? 0,
+                    ];
+                });
+
+            // Ambil aktivitas pengeluaran barang
+            $expenseActivities = ExpenseHistory::with([
+                'user',
+                'incidentReport',
+            ])
+                ->latest('created_at')
+                ->get()
+                ->map(function ($expense) use ($statusLabels) {
+
+                    return [
+                        'activity' => 'Pengeluaran Barang - ' . $expense->expen_number,
+                        'date' => $expense->date
+                            ? $expense->date->format('d-m-Y')
+                            : '-',
+                        'officer' => $expense->user?->name ?? '-',
+                        'status' => $statusLabels[$expense->status ?? ''] ?? 'Tercatat',
+                        'sort_date' => $expense->created_at?->timestamp ?? 0,
+                    ];
+                });
+
+            // Gabungkan penerimaan dan pengeluaran,
+            // kemudian urutkan berdasarkan aktivitas terbaru
+            $recentActivities = $receiptActivities
+                ->merge($expenseActivities)
+                ->sortByDesc('sort_date')
+                ->take(10)
+                ->values();
+
             return view('admin.logistic.dashboard', [
                 'title' => 'Dashboard Logistik',
+
+                // Statistik dashboard
                 'totalItems' => Item::count(),
                 'totalReceipts' => ReceiptHistory::count(),
                 'totalExpenses' => ExpenseHistory::count(),
                 'totalStorages' => Storage::count(),
+
+                // Data untuk tabel aktivitas terbaru
+                'recentActivities' => $recentActivities,
             ]);
+
         })
             ->middleware('role:super_admin,admin_logistik,kepala_logistik')
             ->name('logistic.dashboard');
+
     });
 });
 

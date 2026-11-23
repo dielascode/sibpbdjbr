@@ -48,10 +48,22 @@ class ReceiptHistoryController extends Controller
             ->withQueryString();
 
         $status = $validated['status'] ?? '';
+        $totalReceipts = ReceiptHistory::count();
+        $receiptsToday = ReceiptHistory::whereDate('date', today())->count();
+        $totalSources = ReceiptHistory::whereNotNull('source_id')
+            ->distinct()
+            ->count('source_id');
 
         return view(
             'admin.logistic.receipt.index',
-            compact('data', 'search', 'status')
+            compact(
+                'data',
+                'search',
+                'status',
+                'totalReceipts',
+                'receiptsToday',
+                'totalSources'
+            )
         );
     }
 
@@ -133,7 +145,8 @@ class ReceiptHistoryController extends Controller
         $validated['rec_number'] = $recNumber;
 
         $validated['user_id'] = Auth::id();
-        $validated['status'] = 'draft';
+        $validated['status'] = 'pending';
+        $validated['submitted_at'] = now();
 
         $receipt = ReceiptHistory::create($validated);
 
@@ -163,6 +176,7 @@ class ReceiptHistoryController extends Controller
     public function edit(int $id): View
     {
         $receipt = ReceiptHistory::findOrFail($id);
+
         $this->ensureEditable($receipt);
 
         $sources = Source::orderBy('name')->get();
@@ -265,9 +279,9 @@ class ReceiptHistoryController extends Controller
     public function submit(ReceiptHistory $receipt): RedirectResponse
     {
         abort_unless(
-        in_array(Auth::user()?->role, ['super_admin','admin_logistik'], true),
-        403
-    );
+            in_array(Auth::user()?->role, ['super_admin', 'admin_logistik'], true),
+            403
+        );
 
         DB::transaction(function () use ($receipt): void {
             $lockedReceipt = ReceiptHistory::query()
@@ -291,9 +305,9 @@ class ReceiptHistoryController extends Controller
     public function approve(ReceiptHistory $receipt): RedirectResponse
     {
         abort_unless(
-        in_array(Auth::user()?->role, ['super_admin', 'kepala_logistik'], true),
-        403
-    );
+            Auth::user()?->role === 'kepala_logistik',
+            403
+        );
 
         DB::transaction(function () use ($receipt): void {
             $lockedReceipt = ReceiptHistory::query()
@@ -338,9 +352,9 @@ class ReceiptHistoryController extends Controller
     public function reject(Request $request, ReceiptHistory $receipt): RedirectResponse
     {
         abort_unless(
-        in_array(Auth::user()?->role, ['super_admin', 'kepala_logistik'], true),
-        403
-    );
+            Auth::user()?->role === 'kepala_logistik',
+            403
+        );
 
         $validated = $request->validate([
             'rejection_reason' => ['required', 'string', 'max:2000'],
@@ -412,10 +426,10 @@ class ReceiptHistoryController extends Controller
     private function ensureEditable(ReceiptHistory $receipt): void
     {
         abort_unless(
-            in_array(Auth::user()?->role, ['admin_logistik'], true)
-                && in_array($receipt->status, ['draft', 'rejected'], true),
+            in_array(Auth::user()?->role, ['admin_logistik', 'super_admin'], true)
+                && in_array($receipt->status, ['pending', 'rejected'], true),
             403,
-            'Penerimaan hanya dapat diubah admin logistik saat masih berupa draf atau ditolak.',
+            'Penerimaan hanya dapat diubah Admin Logistik atau Super Admin selama belum disetujui.',
         );
     }
 

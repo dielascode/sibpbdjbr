@@ -2,20 +2,68 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\BatchStock;
 use App\Models\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class BatchStockController extends Controller
 {
+    /**
+     * Tentukan rentang tanggal berdasarkan filter periode (Semua, Mingguan, Bulanan).
+     */
+    private function resolvePeriod(Request $request): array
+    {
+        $period = in_array($request->period, ['weekly', 'monthly'], true)
+            ? $request->period
+            : 'all';
+
+        $defaultWeek = now()->format('o-\WW');
+        $defaultMonth = now()->format('Y-m');
+
+        $weekInput = $request->filled('week') && preg_match('/^(\d{4})-W(\d{2})$/', $request->week)
+            ? $request->week
+            : $defaultWeek;
+
+        $monthInput = $request->filled('month') && preg_match('/^(\d{4})-(\d{2})$/', $request->month)
+            ? $request->month
+            : $defaultMonth;
+
+        $start = null;
+        $end = null;
+        $label = 'Semua Periode';
+
+        if ($period === 'weekly' && preg_match('/^(\d{4})-W(\d{2})$/', $weekInput, $matches)) {
+            $start = Carbon::now()
+                ->setISODate((int) $matches[1], (int) $matches[2])
+                ->startOfWeek(Carbon::MONDAY);
+            $end = $start->copy()->endOfWeek(Carbon::SUNDAY);
+            $label = 'Mingguan (' . $start->format('d/m/Y') . ' - ' . $end->format('d/m/Y') . ')';
+        } elseif ($period === 'monthly' && preg_match('/^(\d{4})-(\d{2})$/', $monthInput, $matches)) {
+            $start = Carbon::createFromDate((int) $matches[1], (int) $matches[2], 1)->startOfMonth();
+            $end = $start->copy()->endOfMonth();
+            $label = 'Bulanan (' . $start->translatedFormat('F Y') . ')';
+        }
+
+        return [
+            'period' => $period,
+            'week'   => $weekInput,
+            'month'  => $monthInput,
+            'start'  => $start,
+            'end'    => $end,
+            'label'  => $label,
+        ];
+    }
+
     private function baseQuery(Request $request)
     {
         $today = now()->toDateString();
         $limit = now()->addDays(30)->toDateString();
+        $periodInfo = $this->resolvePeriod($request);
 
         $base = BatchStock::query()
-            ->with('item')
+            ->with('item.unit')
             ->selectRaw('
                 item_id,
                 SUM(qty_avb) as total_stock,
@@ -26,6 +74,11 @@ class BatchStockController extends Controller
                 SUM(CASE WHEN qty_avb > 0 AND date_exp >= ? AND date_exp <= ? THEN 1 ELSE 0 END) as near_batch
             ', [$today, $today, $limit])
             ->groupBy('item_id');
+
+        if ($periodInfo['start'] && $periodInfo['end']) {
+            $base->whereDate('date_in', '>=', $periodInfo['start']->toDateString())
+                ->whereDate('date_in', '<=', $periodInfo['end']->toDateString());
+        }
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -71,9 +124,10 @@ class BatchStockController extends Controller
 
     public function index(Request $request)
     {
+        $periodInfo = $this->resolvePeriod($request);
         $base = $this->baseQuery($request);
 
-        // Kartu ringkasan: dari semua barang (sebelum filter status)
+        // Kartu ringkasan: dari semua barang pada periode terpilih (sebelum filter status)
         $all = (clone $base)->setEagerLoads([])->get();
 
         $summary = [
@@ -89,11 +143,13 @@ class BatchStockController extends Controller
 
         $storages = Storage::orderBy('name')->get();
 
-        return view('admin.logistic.stock.index', compact('stocks', 'storages', 'summary'));
+        return view('admin.logistic.stock.index', compact('stocks', 'storages', 'summary', 'periodInfo'));
     }
 
     public function exportPdf(Request $request)
     {
+        $periodInfo = $this->resolvePeriod($request);
+
         $stocks = $this->orderByExpiry(
             $this->applyStatus($this->baseQuery($request), $request->status)
         )->get();
@@ -106,6 +162,7 @@ class BatchStockController extends Controller
         ];
 
         $filters = [
+            'period'  => $periodInfo['label'],
             'search'  => $request->search,
             'status'  => $statusLabels[$request->status] ?? 'Semua Status',
             'storage' => $request->filled('storage_id')
@@ -120,7 +177,7 @@ class BatchStockController extends Controller
             'printedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->vstream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
+        return $pdf->stream('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function show($itemId)

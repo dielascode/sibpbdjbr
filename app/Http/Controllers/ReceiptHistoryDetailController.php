@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -24,10 +23,11 @@ class ReceiptHistoryDetailController extends Controller
 
         $items = Item::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
+        $autoBatchNumber = ReceiptHistoryDetail::generateBatchNumber();
 
         return view(
             'admin.logistic.receipt.details.create',
-            compact('receipt', 'items', 'units')
+            compact('receipt', 'items', 'units', 'autoBatchNumber')
         );
     }
 
@@ -35,9 +35,6 @@ class ReceiptHistoryDetailController extends Controller
     {
         $receipt = ReceiptHistory::findOrFail($receipt);
         $this->ensureReceiptEditable($receipt);
-
-        $uniqueBatchNumber = Rule::unique('batch_stocks', 'batch_number');
-        $uniqueDetailBatchNumber = Rule::unique('receipt_history_details', 'batch_number');
 
         $validated = $request->validate([
             'item_id' => [
@@ -56,18 +53,11 @@ class ReceiptHistoryDetailController extends Controller
                 'exists:units,id',
             ],
 
-            'batch_number' => [
-                'required',
-                'string',
-                'max:50',
-                $uniqueBatchNumber,
-                $uniqueDetailBatchNumber,
-            ],
-
             'date_exp' => [
                 'nullable',
                 'date',
-                'after_or_equal:'.$receipt->date,
+                'date_format:Y-m-d',
+                'after_or_equal:'.$receipt->date->format('Y-m-d'),
             ],
         ], [
             'item_id.required' => 'Barang wajib dipilih.',
@@ -80,12 +70,7 @@ class ReceiptHistoryDetailController extends Controller
             'unit_id.required' => 'Satuan wajib dipilih.',
             'unit_id.exists' => 'Satuan tidak ditemukan.',
 
-            'batch_number.required' => 'Nomor batch wajib diisi.',
-            'batch_number.string' => 'Nomor batch harus berupa teks.',
-            'batch_number.max' => 'Nomor batch maksimal 50 karakter.',
-            'batch_number.unique' => 'Nomor batch tersebut sudah digunakan.',
-
-            'date_exp.date' => 'Tanggal kedaluwarsa tidak valid.',
+            'date_exp.date_format' => 'Tanggal kedaluwarsa tidak valid (pastikan tahun 4 digit).',
             'date_exp.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal penerimaan.',
         ]);
 
@@ -96,12 +81,14 @@ class ReceiptHistoryDetailController extends Controller
                 ->firstOrFail();
             $this->ensureReceiptEditable($lockedReceipt);
 
+            $batchNumber = ReceiptHistoryDetail::generateBatchNumber();
+
             ReceiptHistoryDetail::create([
                 'receipt_id' => $receipt->id,
                 'item_id' => $validated['item_id'],
                 'qty' => $validated['qty'],
                 'unit_id' => $validated['unit_id'],
-                'batch_number' => $validated['batch_number'],
+                'batch_number' => $batchNumber,
                 'expired_date' => $validated['date_exp'] ?? null,
             ]);
         });
@@ -134,24 +121,14 @@ class ReceiptHistoryDetailController extends Controller
         $detail = $receipt->details()
             ->with('batchStock')
             ->findOrFail($detailId);
-        $uniqueBatchNumber = Rule::unique('batch_stocks', 'batch_number');
-        $uniqueDetailBatchNumber = Rule::unique('receipt_history_details', 'batch_number')
-            ->ignore($detail->id);
 
         $validated = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
             'qty' => ['required', 'integer', 'min:1'],
             'unit_id' => ['required', 'exists:units,id'],
-            'batch_number' => [
-                'required',
-                'string',
-                'max:50',
-                $uniqueBatchNumber,
-                $uniqueDetailBatchNumber,
-            ],
             'date_exp' => [
                 'nullable',
-                'date',
+                'date_format:Y-m-d',
                 'after_or_equal:'.$receipt->date->format('Y-m-d'),
             ],
         ], [
@@ -162,10 +139,7 @@ class ReceiptHistoryDetailController extends Controller
             'qty.min' => 'Jumlah minimal 1.',
             'unit_id.required' => 'Satuan wajib dipilih.',
             'unit_id.exists' => 'Satuan tidak ditemukan.',
-            'batch_number.required' => 'Nomor batch wajib diisi.',
-            'batch_number.max' => 'Nomor batch maksimal 50 karakter.',
-            'batch_number.unique' => 'Nomor batch tersebut sudah digunakan.',
-            'date_exp.date' => 'Tanggal kedaluwarsa tidak valid.',
+            'date_exp.date_format' => 'Tanggal kedaluwarsa tidak valid (pastikan tahun 4 digit).',
             'date_exp.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal penerimaan.',
         ]);
 
@@ -189,7 +163,6 @@ class ReceiptHistoryDetailController extends Controller
                 'item_id' => $validated['item_id'],
                 'qty' => $validated['qty'],
                 'unit_id' => $validated['unit_id'],
-                'batch_number' => $validated['batch_number'],
                 'expired_date' => $validated['date_exp'] ?? null,
             ]);
         });
@@ -230,13 +203,13 @@ class ReceiptHistoryDetailController extends Controller
         });
     }
 
-    private function ensureReceiptEditable(ReceiptHistory $receipt): void
+  private function ensureReceiptEditable(ReceiptHistory $receipt): void
     {
         abort_unless(
-            Auth::user()?->role === 'admin_logistik'
-                && in_array($receipt->status, ['draft', 'rejected'], true),
+            in_array(Auth::user()?->role, ['admin_logistik', 'super_admin'], true)
+                && in_array($receipt->status, ['pending', 'rejected'], true),
             403,
-            'Detail hanya dapat diubah admin logistik saat penerimaan masih berupa draf atau ditolak.',
+            'Detail hanya dapat diubah Admin Logistik atau Super Admin selama penerimaan belum disetujui.',
         );
     }
 }
