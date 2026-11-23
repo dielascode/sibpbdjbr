@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LogisticController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PusdalopController;
+use App\Http\Controllers\Api\PrabencanaController;
 
 Route::prefix('v1')->name('api.')->group(function () {
 
@@ -69,6 +70,7 @@ Route::prefix('v1')->name('api.')->group(function () {
 
                 Route::post('/laporan/{id}/penanganan', 'storePenanganan');
             });
+
         Route::prefix('logistik')->name('logistik.')->group(function () {
             Route::get('/sumber', [LogisticController::class, 'indexSumber']);
             Route::get('/gudang', [LogisticController::class, 'indexGudang']);
@@ -118,6 +120,36 @@ Route::prefix('v1')->name('api.')->group(function () {
                 '/stok/{id}',
                 [LogisticController::class, 'detailStok']
             );
+        });
+
+        Route::prefix('prabencana')->controller(PrabencanaController::class)->group(function () {
+            Route::get('/master-data', 'masterData');
+
+            Route::get('/spab', 'spabIndex');
+            Route::post('/spab', 'spabStore');
+            Route::get('/spab/{id}', 'spabShow');
+            Route::put('/spab/{id}', 'spabUpdate');
+            Route::post('/spab/{id}', 'spabUpdate'); // untuk multipart/form-data dari Postman/mobile
+            Route::delete('/spab/{id}', 'spabDestroy');
+
+            Route::get('/kencana', 'kencanaIndex');
+            Route::post('/kencana', 'kencanaStore');
+            Route::get('/kencana/{id}', 'kencanaShow');
+            Route::put('/kencana/{id}', 'kencanaUpdate');
+            Route::delete('/kencana/{id}', 'kencanaDestroy');
+
+            Route::get('/destana', 'destanaIndex');
+            Route::post('/destana', 'destanaStore');
+            Route::get('/destana/{id}', 'destanaShow');
+            Route::put('/destana/{id}', 'destanaUpdate');
+            Route::post('/destana/{id}', 'destanaUpdate'); // multipart/form-data
+            Route::delete('/destana/{id}', 'destanaDestroy');
+
+            Route::get('/pestana', 'pestanaIndex');
+            Route::post('/pestana', 'pestanaStore');
+            Route::get('/pestana/{id}', 'pestanaShow');
+            Route::put('/pestana/{id}', 'pestanaUpdate');
+            Route::delete('/pestana/{id}', 'pestanaDestroy');
         });
     });
 });
