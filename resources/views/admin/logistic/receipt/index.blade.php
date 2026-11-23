@@ -37,7 +37,36 @@
         </div>
     @endif
 
-<x-common.page-breadcrumb pageTitle="" />
+<x-common.page-breadcrumb pageTitle="" :showHome="false" />
+
+<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Total Penerimaan
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+            {{ $totalReceipts }}
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Penerimaan Hari Ini
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-blue-600">
+            {{ $receiptsToday }}
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Data Sumber
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+            {{ $totalSources }}
+        </p>
+    </div>
+</div>
 
 <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
 
