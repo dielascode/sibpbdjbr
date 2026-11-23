@@ -189,8 +189,6 @@
     }
 </style>
 
-<x-common.page-breadcrumb pageTitle="Dashboard Logistik" />
-
 <div class="space-y-5 text-slate-900 dark:text-slate-100">
 
     {{-- Banner utama --}}
