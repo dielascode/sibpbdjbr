@@ -17,8 +17,10 @@
                     </label>
 
                     {{-- Input hidden ini yang akan dikirim ke Controller saat form disubmit --}}
-                    <input type="hidden" name="subdistrict_id" id="hidden_subdistrict_id"
-                        value="{{ old('subdistrict_id') }}">
+                    <input type="hidden"
+                        name="subdistrict_id"
+                        id="hidden_subdistrict_id"
+                        value="{{ old('subdistrict_id', $kencana->subdistrict_id) }}">
 
                     {{-- Input text untuk interaksi user (mengetik/mencari) --}}
                     <input type="text" id="search_subdistrict" autocomplete="off"
@@ -101,7 +103,7 @@
                 </a>
 
                 <button type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition">
+                    class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600 transition">
                     Simpan Perubahan
                 </button>
             </div>
