@@ -35,7 +35,6 @@
         @endif
 
     @if (isset($spab))
-        <x-common.page-breadcrumb pageTitle="Detail SPAB" />
 
         @php
             $institutionName = match ($spab->institution) {
@@ -149,7 +148,6 @@
             </div>
         </div>
     @else
-    <x-common.page-breadcrumb pageTitle="Data SPAB" />
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
