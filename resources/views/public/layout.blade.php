@@ -16,7 +16,7 @@
 
     @stack('head')
 </head>
-<body class="public-site">
+<body class="public-site" data-back-home-url="{{ route('public.nyobak') }}">
 
     @include('public.navigation.navbar')
 

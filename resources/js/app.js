@@ -10,6 +10,7 @@ import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 // FullCalendar
 import { Calendar } from 'fullcalendar';
+import { redirectBrowserBackHome } from './components/redirect-browser-back-home';
 
 
 window.L = L;
@@ -18,6 +19,8 @@ window.createPopper = createPopper;
 window.ApexCharts = ApexCharts;
 window.flatpickr = flatpickr;
 window.FullCalendar = Calendar;
+
+redirectBrowserBackHome(document.body.dataset.backHomeUrl);
 
 Alpine.start();
 

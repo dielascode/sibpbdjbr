@@ -1,9 +1,13 @@
+import { redirectBrowserBackHome } from './components/redirect-browser-back-home.js';
+
 (function () {
   'use strict';
 
   // Guard: only initialise when the public site wrapper is present
   var root = document.querySelector('.public-site');
   if (!root) return;
+
+  redirectBrowserBackHome(document.body.dataset.backHomeUrl);
 
   /* ─────────────────────────────────────────────
      1. NAVBAR: transparent → solid on scroll
