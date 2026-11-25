@@ -12,22 +12,22 @@ class DisasterSeeder extends Seeder
      * Run the database seeds.
      */
     public function run(): void
-{
-    $disasters = [
-        'Gempa Bumi',
-        'Banjir',
-        'Tanah Longsor',
-        'Tsunami',
-        'Puting Beliung',
-        'Erupsi',
-        'Cuaca Ekstrem',
-        'Kekeringan',
-    ];
+    {
+        // $disasters = [
+        //     'Gempa Bumi',
+        //     'Banjir',
+        //     'Tanah Longsor',
+        //     'Tsunami',
+        //     'Puting Beliung',
+        //     'Erupsi',
+        //     'Cuaca Ekstrem',
+        //     'Kekeringan',
+        // ];
 
-    foreach ($disasters as $disaster) {
-        DB::table('disasters')->insert([
-            'name' => $disaster,
-        ]);
+        // foreach ($disasters as $disaster) {
+        //     DB::table('type_of_events')->insert([
+        //         'name' => $disaster,
+        //     ]);
+        // }
     }
-}
 }
