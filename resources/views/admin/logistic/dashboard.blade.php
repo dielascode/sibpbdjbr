@@ -189,8 +189,6 @@
     }
 </style>
 
-<x-common.page-breadcrumb pageTitle="Dashboard Logistik" />
-
 <div class="space-y-5 text-slate-900 dark:text-slate-100">
 
     {{-- Banner utama --}}
@@ -211,7 +209,7 @@
                 <span class="inline-flex rounded-full bg-white/15
                              px-3 py-1 text-xs font-semibold tracking-wide
                              text-white">
-                    PANEL ADMIN LOGISTIK BPBD JEMBER
+                    LOGISTIK BPBD JEMBER
                 </span>
 
                 <h1 class="mt-3 text-2xl font-bold tracking-tight

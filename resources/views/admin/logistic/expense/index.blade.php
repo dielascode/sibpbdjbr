@@ -35,7 +35,6 @@
         </div>
     @endif
 
-    <x-common.page-breadcrumb pageTitle="Pengeluaran Barang" />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
 
@@ -43,7 +42,7 @@
             class="rounded-2xl border border-gray-200 bg-white p-5
                     dark:border-gray-800 dark:bg-white/[0.03]">
 
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-bold-500 dark:text-bold-400">
                 Total Pengeluaran
             </p>
 

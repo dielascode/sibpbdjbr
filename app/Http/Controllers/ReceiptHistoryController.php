@@ -48,10 +48,22 @@ class ReceiptHistoryController extends Controller
             ->withQueryString();
 
         $status = $validated['status'] ?? '';
+        $totalReceipts = ReceiptHistory::count();
+        $receiptsToday = ReceiptHistory::whereDate('date', today())->count();
+        $totalSources = ReceiptHistory::whereNotNull('source_id')
+            ->distinct()
+            ->count('source_id');
 
         return view(
             'admin.logistic.receipt.index',
-            compact('data', 'search', 'status')
+            compact(
+                'data',
+                'search',
+                'status',
+                'totalReceipts',
+                'receiptsToday',
+                'totalSources'
+            )
         );
     }
 
@@ -267,9 +279,9 @@ class ReceiptHistoryController extends Controller
     public function submit(ReceiptHistory $receipt): RedirectResponse
     {
         abort_unless(
-        in_array(Auth::user()?->role, ['super_admin','admin_logistik'], true),
-        403
-    );
+            in_array(Auth::user()?->role, ['super_admin', 'admin_logistik'], true),
+            403
+        );
 
         DB::transaction(function () use ($receipt): void {
             $lockedReceipt = ReceiptHistory::query()
