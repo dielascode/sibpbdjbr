@@ -14,10 +14,10 @@ use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\IncidentDocsController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\IncidentStatusController;
+use App\Http\Controllers\IncidentValidationController;
 use App\Http\Controllers\InfrastructureController;
 use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\IncidentValidationController;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
@@ -495,7 +495,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('user', UserController::class)->except(['show']);
         Route::resource('tools', ToolsController::class)->except(['show']);
     });
-    //Kepala Divisi (Kepala Prabencana, Kepala Pusdalop, Kepala Logistik) hanya bisa mengelola akun admin yang sesuai dengan divisinya.
+    // Kepala Divisi (Kepala Prabencana, Kepala Pusdalop, Kepala Logistik) hanya bisa mengelola akun admin yang sesuai dengan divisinya.
     Route::middleware('role:kepala_prabencana,kepala_pusdalop,kepala_logistik')->group(function () {
         Route::get('/users', [UserController::class, 'index'])
             ->name('head.users.index');
@@ -533,7 +533,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
-    
+
         Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
             ->name('pusdalops.incident_reports.export.index');
         Route::post('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'process'])
@@ -544,14 +544,14 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
         Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])->name('edukasi.categories.update');
         Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])->name('edukasi.categories.destroy');
-    
+
     });
 
     Route::middleware('role:admin_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
         Route::resource('incident_docs', IncidentDocsController::class)
-        ->only(['edit', 'update'])
-        ->parameters(['incident_docs' => 'incidentDoc']);
+            ->only(['edit', 'update'])
+            ->parameters(['incident_docs' => 'incidentDoc']);
 
         Route::prefix('incident_reports/{incidentReport}')->middleware('incident.approved')->group(function () {
             Route::get('/incident_docs/create', [IncidentDocsController::class, 'create'])->name('incident_docs.create');
@@ -648,7 +648,6 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             ->name('expenses.reject');
         // ===== LOGISTIK =====
 
-       
         // Dashboard Logistik beserta statistik dan aktivitas terbaru
         Route::get('/logistic-dashboard', function () {
 
@@ -671,7 +670,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
                 ->map(function ($receipt) use ($statusLabels) {
 
                     return [
-                        'activity' => 'Penerimaan Barang - ' . $receipt->rec_number,
+                        'activity' => 'Penerimaan Barang - '.$receipt->rec_number,
                         'date' => $receipt->date
                             ? $receipt->date->format('d-m-Y')
                             : '-',
@@ -691,7 +690,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
                 ->map(function ($expense) use ($statusLabels) {
 
                     return [
-                        'activity' => 'Pengeluaran Barang - ' . $expense->expen_number,
+                        'activity' => 'Pengeluaran Barang - '.$expense->expen_number,
                         'date' => $expense->date
                             ? $expense->date->format('d-m-Y')
                             : '-',
@@ -816,6 +815,10 @@ Route::get('/nyobak', function () {
 Route::get('/profil', function () {
     return view('public.profil');
 })->name('public.profil');
+
+Route::get('/informasi/{slug?}', function (?string $slug = null) {
+    return view('public.information', ['slug' => $slug]);
+})->name('public.informasi');
 
 Route::get('/berita', function () {
     return view('public.news sections.index');

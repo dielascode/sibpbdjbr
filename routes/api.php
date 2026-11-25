@@ -19,7 +19,6 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
 
-
         Route::prefix('logistik')->name('logistik.')->group(function () {
             Route::get('/sumber', [LogisticController::class, 'indexSumber']);
             Route::get('/gudang', [LogisticController::class, 'indexGudang']);
@@ -41,7 +40,6 @@ Route::prefix('v1')->name('api.')->group(function () {
                 [LogisticController::class, 'storeBarangMasuk']
             );
 
-
             // BARANG KELUAR
             Route::get(
                 '/barang-keluar',
@@ -57,7 +55,6 @@ Route::prefix('v1')->name('api.')->group(function () {
                 '/barang-keluar',
                 [LogisticController::class, 'storeBarangKeluar']
             );
-
 
             // STOK
             Route::get(
