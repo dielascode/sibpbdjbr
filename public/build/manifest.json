@@ -120,11 +120,7 @@
     ]
   },
   "resources/js/public.js": {
-<<<<<<< HEAD
     "file": "assets/public-yNDsfTtD.js",
-=======
-    "file": "assets/public-7SGQ9GCx.js",
->>>>>>> 5b845bb22f77d2b7bd7b60933eff0c666948fa63
     "name": "public",
     "src": "resources/js/public.js",
     "isEntry": true,
