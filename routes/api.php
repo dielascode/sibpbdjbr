@@ -20,6 +20,56 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
 
+        Route::prefix('pusdalop')->name('pusdalop.')
+            ->controller(PusdalopController::class)
+            ->group(function () {
+                Route::get('/master-data', 'masterData');
+
+                Route::get('/laporan', 'index');
+                Route::post('/laporan', 'store');
+                Route::get('/laporan/{id}', 'show');
+
+                Route::put('/laporan/{id}/dampak-rumah', 'saveDampakRumah');
+
+                Route::put('/laporan/{id}/dampak-penduduk', 'saveDampakPenduduk');
+
+                Route::put('/laporan/{id}/korban', 'saveKorban');
+
+                Route::post(
+                    '/laporan/{id}/dampak-infrastruktur',
+                    'storeDampakInfrastruktur'
+                );
+
+                Route::put(
+                    '/laporan/{id}/dampak-infrastruktur/{impactId}',
+                    'updateDampakInfrastruktur'
+                );
+
+                Route::delete(
+                    '/laporan/{id}/dampak-infrastruktur/{impactId}',
+                    'deleteDampakInfrastruktur'
+                );
+
+                Route::post(
+                    '/laporan/{id}/dampak-lainnya',
+                    'storeDampakLainnya'
+                );
+
+                Route::put(
+                    '/laporan/{id}/dampak-lainnya/{impactId}',
+                    'updateDampakLainnya'
+                );
+
+                Route::delete(
+                    '/laporan/{id}/dampak-lainnya/{impactId}',
+                    'deleteDampakLainnya'
+                );
+
+                Route::post('/laporan/{id}/dokumentasi', 'storeDokumentasi');
+
+                Route::post('/laporan/{id}/penanganan', 'storePenanganan');
+            });
+
         Route::prefix('logistik')->name('logistik.')->group(function () {
             Route::get('/sumber', [LogisticController::class, 'indexSumber']);
             Route::get('/gudang', [LogisticController::class, 'indexGudang']);
@@ -41,6 +91,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 [LogisticController::class, 'storeBarangMasuk']
             );
 
+
             // BARANG KELUAR
             Route::get(
                 '/barang-keluar',
@@ -56,6 +107,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 '/barang-keluar',
                 [LogisticController::class, 'storeBarangKeluar']
             );
+
 
             // STOK
             Route::get(
