@@ -13,9 +13,4 @@ class HandlingHistory extends Model
     {
         return $this->belongsTo(User::class, 'users_id');
     }
-
-    public function status()
-    {
-        return $this->belongsTo(IncidentStatus::class, 'status_id');
-    }
 }
