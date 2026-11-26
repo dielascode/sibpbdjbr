@@ -1,4 +1,8 @@
 {
+  "_redirect-browser-back-home-N72ANzJp.js": {
+    "file": "assets/redirect-browser-back-home-N72ANzJp.js",
+    "name": "redirect-browser-back-home"
+  },
   "node_modules/leaflet/dist/images/layers-2x.png": {
     "file": "assets/layers-2x-Bpkbi35X.png",
     "src": "node_modules/leaflet/dist/images/layers-2x.png"
@@ -12,7 +16,8 @@
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-zW4pABPy.css",
+    "file": "assets/app-Bjh_WHA9.css",
+    "file": "assets/app-SGuuFQF-.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -21,7 +26,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-C83cHUtr.css",
+    "file": "assets/public-C7yqLxg2.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -30,10 +35,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-dt4010jF.js",
+    "file": "assets/app-B2rsPJHj.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
+    "imports": [
+      "_redirect-browser-back-home-N72ANzJp.js"
+    ],
     "dynamicImports": [
       "resources/js/components/map.js",
       "resources/js/components/chart/chart-1.js",
@@ -54,12 +62,13 @@
     ]
   },
   "resources/js/components/calendar-init.js": {
-    "file": "assets/calendar-init-DmSGfbpJ.js",
+    "file": "assets/calendar-init-DCLM_aJ8.js",
     "name": "calendar-init",
     "src": "resources/js/components/calendar-init.js",
     "isDynamicEntry": true,
     "imports": [
-      "resources/js/app.js"
+      "resources/js/app.js",
+      "_redirect-browser-back-home-N72ANzJp.js"
     ],
     "css": [
       "assets/calendar-init-DtDsp7zp.css"
@@ -111,9 +120,12 @@
     ]
   },
   "resources/js/public.js": {
-    "file": "assets/public-HtQgx_j2.js",
+    "file": "assets/public-yNDsfTtD.js",
     "name": "public",
     "src": "resources/js/public.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_redirect-browser-back-home-N72ANzJp.js"
+    ]
   }
 }

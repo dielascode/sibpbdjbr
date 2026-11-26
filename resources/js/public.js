@@ -1,9 +1,13 @@
+import { redirectBrowserBackHome } from './components/redirect-browser-back-home.js';
+
 (function () {
   'use strict';
 
   // Guard: only initialise when the public site wrapper is present
   var root = document.querySelector('.public-site');
   if (!root) return;
+
+  redirectBrowserBackHome(document.body.dataset.backHomeUrl);
 
   /* ─────────────────────────────────────────────
      1. NAVBAR: transparent → solid on scroll
@@ -324,4 +328,69 @@
     }
   })();
 
+})();
+
+/* Interaksi halaman Informasi: tab tahapan, drawer mobile, lightbox poster. Vanilla JS. */
+(function () {
+  var root = document.querySelector('[data-inf]');
+  if (!root) return;
+
+  // Tabs
+  root.querySelectorAll('[data-inf-tabs]').forEach(function (wrap) {
+    var tabs = [].slice.call(wrap.querySelectorAll('[role="tab"]'));
+    var panels = [].slice.call(wrap.querySelectorAll('[role="tabpanel"]'));
+    function select(n, focus) {
+      tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === n ? 'true' : 'false'); t.tabIndex = i === n ? 0 : -1; });
+      panels.forEach(function (p, i) { p.hidden = i !== n; });
+      if (focus) tabs[n].focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(i); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') select((i + 1) % tabs.length, true);
+        if (e.key === 'ArrowLeft') select((i - 1 + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+
+  // Drawer
+  var drawer = document.getElementById('inf-drawer');
+  function setDrawer(open) {
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  root.querySelectorAll('[data-inf-open]').forEach(function (b) { b.addEventListener('click', function () { setDrawer(true); }); });
+  root.querySelectorAll('[data-inf-close]').forEach(function (b) { b.addEventListener('click', function () { setDrawer(false); }); });
+
+  // Lightbox
+  var lb = document.getElementById('inf-lb');
+  var img = lb.querySelector('[data-lb-img]');
+  function openLb(src, title) {
+    img.src = src; img.alt = title;
+    lb.querySelector('[data-lb-title]').textContent = title;
+    var dl = lb.querySelector('[data-lb-dl]'); dl.href = src; dl.setAttribute('download', src.split('/').pop());
+    lb.hidden = false; document.body.style.overflow = 'hidden';
+    lb.querySelector('button').focus();
+  }
+  function closeLb() { lb.hidden = true; document.body.style.overflow = ''; }
+  root.querySelectorAll('[data-lb-src]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); openLb(el.dataset.lbSrc, el.dataset.lbTitle); });
+  });
+  lb.querySelectorAll('[data-lb-close]').forEach(function (el) {
+    el.addEventListener('click', function (e) { if (e.target === el) closeLb(); });
+  });
+  img.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!lb.hidden) closeLb(); else setDrawer(false);
+  });
+
+  // Dari Beranda: langsung ke konten jenis bencana terpilih
+  if (location.pathname.replace(/\/+$/, '') !== '/informasi') {
+    var main = document.getElementById('inf-main');
+    if (main) window.scrollTo({ top: main.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+  }
+  var cta = root.querySelector('.inf-cta');
+  if (cta) cta.addEventListener('click', function (e) { e.preventDefault(); document.getElementById('inf-main').scrollIntoView({ behavior: 'smooth' }); });
 })();
