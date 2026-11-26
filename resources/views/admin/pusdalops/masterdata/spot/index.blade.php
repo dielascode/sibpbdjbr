@@ -56,8 +56,8 @@
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                 Nama Jenis Lokasi
                             </th>
-                            <th class="relative px-4 py-3">
-                                <span class="sr-only">Actions</span>
+                            <th class="px-4 py-3 text-center font-normal text-gray-500 text-theme-sm dark:text-gray-400 w-24">
+                                Aksi
                             </th>
                         </tr>
                     </thead>
@@ -79,7 +79,7 @@
                                         {{ $item->name }}
                                     </div>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-medium text-right whitespace-nowrap">
+                                <td class="px-4 py-4 text-sm font-medium text-center whitespace-nowrap w-24">
                                     <div class="flex justify-center relative">
                                         <x-common.table-dropdown>
                                             <x-slot name="button">
@@ -105,7 +105,7 @@
                                                     @method('DELETE')
                                                     <button type="submit"
                                                         onclick="return confirm('Yakin ingin menghapus jenis lokasi ini?')"
-                                                        class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                        class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300">
                                                         Hapus
                                                     </button>
                                                     @endcanedit

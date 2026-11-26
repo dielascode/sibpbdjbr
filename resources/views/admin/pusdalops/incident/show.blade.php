@@ -17,7 +17,7 @@
         </a>
         @canedit
             <a href="{{ route('incident_reports.edit', $incident->id) }}"
-                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
+                class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
                 Edit
             </a>
         @endcanedit
@@ -212,7 +212,7 @@
                             'incidentReport' => $incident->id,
                             'id' => $incident->houseImpact->id,
                         ]) }}"
-                            class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                            class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
                             Edit
                         </a>
                     @else
