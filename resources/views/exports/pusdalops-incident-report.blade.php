@@ -133,7 +133,16 @@
                 <p>
                     {{ $item->event?->name ?? '-' }} |
                     {{ $item->date ? \Carbon\Carbon::parse($item->date)->format('d/m/Y') : '-' }} |
-                    Status: {{ $item->status?->name ?? '-' }}
+                    @php
+                        $validationStatusLabels = [
+                            'pending' => 'Menunggu Verifikasi',
+                            'approved' => 'Disetujui',
+                            'rejected' => 'Ditolak',
+                        ];
+                    @endphp
+
+                    Status Validasi:
+                    {{ $validationStatusLabels[$item->validation_status] ?? '-' }}
                 </p>
             </div>
 
@@ -340,7 +349,7 @@
                         @foreach ($item->handlingHistories as $history)
                             <tr>
                                 <td>{{ $history->date ? \Carbon\Carbon::parse($history->date)->format('d/m/Y') : '-' }}</td>
-                                <td>{{ $history->status?->name ?? '-' }}</td>
+                                <td>-</td>
                                 <td>{{ $history->action ?: '-' }}</td>
                                 <td>{{ $history->desc ?: '-' }}</td>
                             </tr>

@@ -205,20 +205,28 @@
                             @enderror
                         </div>
 
+                        
                         <div>
-                            <label for="status_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Status kejadian
+                            <label for="validation_status"
+                                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                Status Validasi
                             </label>
-                            <select name="status_id" id="status_id"
+
+                            <select name="validation_status" id="validation_status"
                                 class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+
                                 <option value="">Semua status</option>
-                                @foreach ($statuses as $status)
-                                    <option value="{{ $status->id }}" @selected(old('status_id') == $status->id)>
-                                        {{ $status->name }}
+
+                                @foreach ($statuses as $value => $label)
+                                    <option value="{{ $value }}"
+                                        @selected(old('validation_status') === $value)>
+                                        {{ $label }}
                                     </option>
                                 @endforeach
+
                             </select>
-                            @error('status_id')
+
+                            @error('validation_status')
                                 <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                             @enderror
                         </div>
