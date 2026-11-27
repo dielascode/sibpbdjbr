@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Kejadian" />
     
     <div class="space-y-6">
         <!-- Header Section -->
@@ -41,7 +40,7 @@
                     <span class="text-sm font-medium text-white/90">BPBD Kabupaten Jember</span>
                 </div>
 
-                <h2 class="mb-3 text-3xl font-bold text-white sm:text-4xl">Pusdalop PB Jember</h2>
+                <h2 class="mb-3 text-3xl font-bold text-white sm:text-4xl">Pusdalops BPBD Jember</h2>
                 <p class="mb-0 max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
                     Pusat komando komunikasi, pemantauan wilayah tanggap darurat bencana 24/7 di Kabupaten Jember.
                 </p>
