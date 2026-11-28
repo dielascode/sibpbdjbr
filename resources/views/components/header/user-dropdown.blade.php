@@ -2,8 +2,8 @@
 <div class="relative flex shrink-0 items-center" x-data="{ isOpen: false }" @click.outside="isOpen = false">
     <!-- User Trigger -->
     <button type="button" @click="isOpen = !isOpen" class="flex items-center text-gray-700 dark:text-gray-400">
-        <span class="mr-3 overflow-hidden rounded-full h-11 w-11">
-            <img src="/images/user/owner.png" alt="User" class="h-full w-full object-cover" />
+        <span class="mr-3 overflow-hidden rounded-full h-11 w-11 border border-gray-200 dark:border-gray-700">
+            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="h-full w-full object-cover" />
         </span>
 
         <span class="mr-1 block max-w-[160px] truncate font-medium text-theme-sm">
@@ -36,16 +36,15 @@
                 {{ Auth::user()->email }}
             </span>
 
-            <span class="mt-1.5 inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-500">
-                {{ Auth::user()->role }}
+            <span class="mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium {{ Auth::user()->roleBadgeClass() }}">
+                {{ Auth::user()->roleLabel() }}
             </span>
         </div>
 
         <!-- Menu -->
         <ul class="flex flex-col gap-1 pt-3 pb-3 mt-3 border-t border-b border-gray-200 dark:border-gray-800">
-            <!-- Profil -->
             <li>
-                <a href="/profile" @click="isOpen = false"
+                <a href="{{ route('profile') }}" @click="isOpen = false"
                     class="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">
                     <span class="text-gray-500">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -57,7 +56,6 @@
                                 stroke="currentColor" stroke-width="1.5" />
                         </svg>
                     </span>
-
                     Profil Saya
                 </a>
             </li>
@@ -68,13 +66,11 @@
             @csrf
 
             <button type="submit" @click="isOpen = false"
-                class="flex items-center w-full gap-3 px-3 py-2 mt-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-red-600 light:text-white-900 dark:hover:bg-white/5">
-                <span class="text-white-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                </span>
+                class="flex items-center w-full gap-3 px-3 py-2 mt-2 font-medium text-red-600 rounded-lg group text-theme-sm hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
                 Keluar
             </button>
         </form>
