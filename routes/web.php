@@ -47,6 +47,8 @@ use App\Models\ReceiptHistory;
 use App\Models\Storage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MitigationController;
+use App\Http\Controllers\PublicInformationController;
 
 Route::get('/', function () {
     return view('admin.login');
@@ -526,6 +528,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     // ===== PUSDALOP =====
     Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
+        Route::resource('mitigations', MitigationController::class)->except(['show']);
         Route::resource('edukasi', EducationController::class)->except(['show']);
         Route::resource('call_centers', CallCenterController::class)->except(['show']);
         Route::resource('events', TypeOfEventController::class)->except(['show']);
@@ -816,9 +819,8 @@ Route::get('/profil', function () {
     return view('public.profil');
 })->name('public.profil');
 
-Route::get('/informasi/{slug?}', function (?string $slug = null) {
-    return view('public.information', ['slug' => $slug]);
-})->name('public.informasi');
+Route::get('/informasi/{slug?}', [PublicInformationController::class, 'show'])
+    ->name('public.informasi');
 
 Route::get('/berita', function () {
     return view('public.news sections.index');
