@@ -4,7 +4,7 @@
 <div class="container mx-auto px-4 py-6">
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-800">Type Of Event Management</h1>
+            <h1 class="text-2xl font-semibold text-gray-800">Jenis Peristiwa</h1>
             <p class="text-sm text-gray-500">Kelola kategori kejadian di sistem SIBPBD.</p>
         </div>
         @canedit
