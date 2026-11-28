@@ -536,11 +536,12 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
-
-        Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
-            ->name('pusdalops.incident_reports.export.index');
-        Route::post('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'process'])
-            ->name('pusdalops.incident_reports.export.process');
+// Ekspor Laporan Kejadian Pusdalops
+Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
+    ->name('pusdalops.incident_reports.export.index');
+Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportController::class, 'process'])
+    ->name('pusdalops.incident_reports.export.process');
+    
         Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
         Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
         Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
