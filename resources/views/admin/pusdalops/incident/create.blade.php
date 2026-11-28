@@ -101,6 +101,8 @@
                             class="absolute z-50 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
                             @foreach ($subdistricts as $subdistrict)
                                 <li data-id="{{ $subdistrict->id }}" data-name="{{ $subdistrict->name }}"
+                                    data-lat="{{ $subdistrict->center_latitude }}"
+                                    data-lng="{{ $subdistrict->center_longitude }}"
                                     class="cursor-pointer px-4 py-2.5 text-sm text-gray-800 transition-colors hover:bg-gray-100 dark:text-white/90 dark:hover:bg-gray-800">
                                     {{ $subdistrict->name }}
                                 </li>
@@ -182,7 +184,8 @@
                     Titik Lokasi Kejadian
                 </h2>
                 <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
-                    Klik pada peta untuk menentukan lokasi kejadian.
+                    Pilih kecamatan terlebih dahulu, peta akan otomatis diarahkan ke kecamatan tersebut.
+                    Lalu klik pada peta untuk menentukan lokasi kejadian.
                 </p>
                 <div id="map" class="h-[450px] w-full rounded-lg border border-gray-300 dark:border-gray-700"></div>
                 <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -245,13 +248,21 @@
     @endpush
     @push('scripts')
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+        {{-- ===================== SCRIPT 1: PETA ===================== --}}
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const defaultLatitude = -8.172357;
                 const defaultLongitude = 113.700936;
+                const defaultZoom = 10;
+                const subdistrictZoom = 12;
+
+                const latInput = document.getElementById('latitude');
+                const lngInput = document.getElementById('longitude');
+
                 const map = L.map('map').setView(
                     [defaultLatitude, defaultLongitude],
-                    10
+                    defaultZoom
                 );
                 L.tileLayer(
                     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -259,11 +270,12 @@
                         attribution: '&copy; OpenStreetMap contributors'
                     }
                 ).addTo(map);
+
                 let marker = null;
-                const oldLatitude =
-                    document.getElementById('latitude').value;
-                const oldLongitude =
-                    document.getElementById('longitude').value;
+
+                // Titik lama (mode edit / old input setelah gagal validasi)
+                const oldLatitude = latInput.value;
+                const oldLongitude = lngInput.value;
                 if (oldLatitude && oldLongitude) {
                     marker = L.marker([
                         parseFloat(oldLatitude),
@@ -274,13 +286,12 @@
                         parseFloat(oldLongitude)
                     ], 15);
                 }
+
                 map.on('click', function(e) {
                     const latitude = e.latlng.lat;
                     const longitude = e.latlng.lng;
-                    document.getElementById('latitude').value =
-                        latitude.toFixed(7);
-                    document.getElementById('longitude').value =
-                        longitude.toFixed(7);
+                    latInput.value = latitude.toFixed(7);
+                    lngInput.value = longitude.toFixed(7);
                     if (marker !== null) {
                         map.removeLayer(marker);
                     }
@@ -295,10 +306,43 @@
                         'Longitude: ' + longitude.toFixed(7)
                     ).openPopup();
                 });
+
+                // API sederhana agar script dropdown bisa mengendalikan peta
+                window.incidentMap = {
+                    // Hapus pin dan kosongkan input koordinat kejadian
+                    clearPin: function() {
+                        if (marker !== null) {
+                            map.removeLayer(marker);
+                            marker = null;
+                        }
+                        map.closePopup();
+                        latInput.value = '';
+                        lngInput.value = '';
+                    },
+                    // Arahkan peta ke pusat kecamatan; fallback ke tampilan default
+                    focusSubdistrict: function(lat, lng) {
+                        const latitude = parseFloat(lat);
+                        const longitude = parseFloat(lng);
+
+                        if (!isNaN(latitude) && !isNaN(longitude)) {
+                            map.flyTo([latitude, longitude], subdistrictZoom, {
+                                duration: 1.2
+                            });
+                        } else {
+                            map.flyTo([defaultLatitude, defaultLongitude], defaultZoom, {
+                                duration: 1
+                            });
+                        }
+                    },
+                    hasPin: function() {
+                        return latInput.value !== '' && lngInput.value !== '';
+                    }
+                };
             });
         </script>
     @endpush
     @push('scripts')
+        {{-- ===================== SCRIPT 2: DROPDOWN KECAMATAN & DESA ===================== --}}
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 const subdistrictWrapper = document.getElementById('kecamatan-wrapper');
@@ -351,6 +395,12 @@
 
                     if (hasChanged) {
                         resetVillageSelection();
+
+                        // Kecamatan berubah: buang pin lama, arahkan peta ke kecamatan baru
+                        if (window.incidentMap) {
+                            window.incidentMap.clearPin();
+                            window.incidentMap.focusSubdistrict(item.dataset.lat, item.dataset.lng);
+                        }
                     }
 
                     searchVillage.disabled = false;
@@ -433,6 +483,7 @@
                     }
                 });
 
+                // ===== Inisialisasi saat halaman dibuka (mode edit / old input) =====
                 const selectedSubdistrict = subdistrictItems.find(function (item) {
                     return item.dataset.id === hiddenSubdistrict.value;
                 });
@@ -454,6 +505,15 @@
                         searchVillage.setCustomValidity('');
                     } else {
                         hiddenVillage.value = '';
+                    }
+
+                    // Jika belum ada pin (misal gagal validasi tanpa koordinat),
+                    // arahkan peta ke kecamatan terpilih. Jika sudah ada pin, biarkan.
+                    if (window.incidentMap && !window.incidentMap.hasPin()) {
+                        window.incidentMap.focusSubdistrict(
+                            selectedSubdistrict.dataset.lat,
+                            selectedSubdistrict.dataset.lng
+                        );
                     }
                 } else {
                     hiddenSubdistrict.value = '';
