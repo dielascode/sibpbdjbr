@@ -2,28 +2,28 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
-
-#[Fillable(['name', 'email', 'password', 'phone_number', 'role', 'position'])]
+#[Fillable(['name', 'nip', 'email', 'password', 'phone_number', 'role', 'position', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable, HasApiTokens;
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'super_admin';
     }
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * Get the attributes that should be cast.
@@ -37,13 +37,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    
+
     public function user()
     {
         return $this->hasMany(CallCenter::class, 'user_id');
     }
 
-    // app/Models/User.php
+    public function callCenters()
+    {
+        return $this->hasMany(CallCenter::class, 'user_id');
+    }
+
     public function dashboardRoute(): string
     {
         return match ($this->role) {
@@ -62,5 +66,49 @@ class User extends Authenticatable
 
             default => 'login',
         };
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'super_admin' => 'Super Admin',
+            'admin_pusdalop' => 'Admin Pusdalops',
+            'admin_praben' => 'Admin Prabencana',
+            'admin_logistik' => 'Admin Logistik',
+            'kepala_pusdalop' => 'Kepala Divisi Pusdalops',
+            'kepala_prabencana' => 'Kepala Divisi Prabencana',
+            'kepala_logistik' => 'Kepala Divisi Logistik',
+            default => ucwords(str_replace('_', ' ', (string) $this->role)),
+        };
+    }
+
+    public function divisionLabel(): string
+    {
+        return match ($this->role) {
+            'super_admin' => 'Manajemen Sistem & TI BPBD',
+            'admin_pusdalop', 'kepala_pusdalop' => 'Pusat Pengendalian Operasi (Pusdalops)',
+            'admin_praben', 'kepala_prabencana' => 'Bidang Pencegahan & Kesiapsiagaan (Prabencana)',
+            'admin_logistik', 'kepala_logistik' => 'Bidang Kedaruratan & Logistik',
+            default => 'BPBD Kabupaten Jember',
+        };
+    }
+
+    public function roleBadgeClass(): string
+    {
+        return match ($this->role) {
+            'super_admin' => 'bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400',
+            'kepala_pusdalop', 'kepala_prabencana', 'kepala_logistik' => 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+            'admin_pusdalop', 'admin_praben', 'admin_logistik' => 'bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400',
+            default => 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+        };
+    }
+
+    public function getAvatarUrlAttribute(): string
+    {
+        if (!empty($this->avatar) && Storage::disk('public')->exists($this->avatar)) {
+            return Storage::url($this->avatar);
+        }
+
+        return asset('images/user/owner.png');
     }
 }
