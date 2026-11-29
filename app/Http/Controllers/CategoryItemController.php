@@ -3,17 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\CategoryItem;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class CategoryItemController extends Controller
 {
     /**
-     * Tampilkan daftar kategori barang.
+     * Tampilkan daftar kategori barang beserta jumlah pemakaiannya di master barang.
      */
     public function index(Request $request)
     {
-        $categoryItems = CategoryItem::when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->search . '%');
+        $categoryItems = CategoryItem::query()
+            ->withCount('items')
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'like', '%' . trim($request->search) . '%');
             })
             ->latest()
             ->paginate(10)
@@ -67,15 +70,41 @@ class CategoryItemController extends Controller
     }
 
     /**
-     * Hapus kategori barang.
+     * Hapus kategori barang dengan proteksi relasi tabel items.
      */
     public function destroy(CategoryItem $categoryItem)
     {
-        $categoryItem->delete();
+        $categoryItem->loadCount('items');
 
-        return redirect()
-            ->route('category_items.index')
-            ->with('success', 'Kategori barang berhasil dihapus.');
+        // Lapisan 1: Cek apakah kategori sudah dipakai oleh master data barang
+        if ($categoryItem->items_count > 0) {
+            return redirect()
+                ->route('category_items.index')
+                ->with('locked_delete', [
+                    'name' => $categoryItem->name,
+                    'count' => $categoryItem->items_count,
+                ]);
+        }
+
+        // Lapisan 2: Penanganan aman jika terjadi foreign key constraint violation (MySQL 1451)
+        try {
+            $categoryItem->delete();
+
+            return redirect()
+                ->route('category_items.index')
+                ->with('success', 'Kategori barang berhasil dihapus.');
+        } catch (QueryException $e) {
+            if (($e->errorInfo[1] ?? null) === 1451) {
+                return redirect()
+                    ->route('category_items.index')
+                    ->with('locked_delete', [
+                        'name' => $categoryItem->name,
+                        'count' => 1,
+                    ]);
+            }
+
+            throw $e;
+        }
     }
 
     /**
@@ -84,7 +113,13 @@ class CategoryItemController extends Controller
     private function validateCategoryItem(Request $request, $categoryItemId = null)
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:100', 'regex:/^[\pL\pN\s]+$/u', 'unique:category_items,name,' . $categoryItemId],
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                'regex:/^[\pL\pN\s]+$/u',
+                'unique:category_items,name,' . $categoryItemId,
+            ],
         ], [
             'name.regex' => 'Nama kategori hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
         ]);

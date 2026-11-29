@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CategoryItem extends Model
 {
@@ -16,9 +17,9 @@ class CategoryItem extends Model
     ];
 
     /**
-     * Relasi ke barang (tabel items) yang memakai kategori ini.
+     * Relasi ke data barang (tabel items) yang menggunakan kategori ini.
      */
-    public function items()
+    public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'category_id');
     }
