@@ -75,6 +75,7 @@ class MenuHelper
                             ['name' => 'Jenis Peristiwa', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
                             ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
+                            ['name' => 'Infrastruktur', 'path' => route('infrastructures.index')],
                         ],
                     ],
                 ],
