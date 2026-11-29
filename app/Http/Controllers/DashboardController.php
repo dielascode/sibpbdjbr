@@ -5,16 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\BatchStock;
 use App\Models\Destana;
 use App\Models\IncidentReport;
+use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
 {
-    
     public function index()
     {
         $user = auth()->user();
 
         if ($user->role !== 'super_admin') {
-            return redirect()->route($user->dashboardRoute());
+            $targetRoute = $user->dashboardRoute();
+
+            if ($targetRoute !== 'admin.dashboard' && Route::has($targetRoute)) {
+                return redirect()->route($targetRoute);
+            }
+
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin membuka halaman Super Admin.');
         }
 
         $totalKejadian = IncidentReport::count();

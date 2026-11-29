@@ -54,7 +54,7 @@ class User extends Authenticatable implements FilamentUser
             // Admin
             'admin_praben' => 'prabencana.index',
             'admin_logistik' => 'logistic.dashboard',
-            'admin_pusdalop' => 'pusdalop.dashboard',
+            'admin_pusdalop' => 'incident_reports.index',
 
             // Kepala Divisi
             'kepala_prabencana' => 'prabencana.index',
