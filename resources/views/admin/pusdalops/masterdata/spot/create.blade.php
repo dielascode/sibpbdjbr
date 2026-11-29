@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Tambah Jenis Lokasi" />
-    <x-common.component-card title="Tambah Jenis Lokasi">
+
+<x-common.component-card title="Tambah Jenis Lokasi">
         <form action="{{ route('spots.store') }}" method="POST">
             @csrf
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">

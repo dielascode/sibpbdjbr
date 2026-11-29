@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Edit Infrastruktur" />
+
     <x-common.component-card title="Edit Infrastruktur">
         <form action="{{ route('infrastructures.update', $data->id) }}" method="POST">
             @csrf
