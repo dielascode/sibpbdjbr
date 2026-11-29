@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Jenis Lokasi" />
+
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Type Of Spots
+                    Lokasi Per Titik
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                     Kelola data jenis lokasi sistem SIBPBD.
