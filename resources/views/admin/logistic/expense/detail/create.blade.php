@@ -45,7 +45,7 @@
                     </option>
 
                     @foreach ($items as $item)
-                        <option value="{{ $item->id }}" @selected(old('item_id') == $item->id)>
+                        <option value="{{ $item->id }}" data-unit-id="{{ $item->unit_id }}" @selected(old('item_id') == $item->id)>
                             {{ $item->name }}
                         </option>
                     @endforeach
@@ -99,4 +99,28 @@
         </form>
 
     </div>
+
+@push('scripts')
+<script>
+    const itemSelect = document.getElementById('item_id');
+    const unitSelect = document.getElementById('unit_id');
+
+    function syncUnit() {
+        const selected = itemSelect.options[itemSelect.selectedIndex];
+        const unitId = selected ? selected.dataset.unitId : '';
+        if (unitId) {
+            unitSelect.value = unitId;
+        } else {
+            unitSelect.value = '';
+        }
+    }
+
+    itemSelect.addEventListener('change', syncUnit);
+
+    // Auto-fill on page load if item is already selected (e.g. after validation error)
+    if (itemSelect.value) {
+        syncUnit();
+    }
+</script>
+@endpush
 @endsection
