@@ -101,7 +101,7 @@
         <section class="inf-official" aria-labelledby="inf-official-h">
             <div class="inf-kicker"><b>★</b><i></i><span>Materi Resmi BPBD</span></div>
             <h2 class="inf-h2" id="inf-official-h" style="font-size:clamp(1.6rem,3vw,2.3rem)">Poster dan infografis asli</h2>
-            <p class="inf-lead" style="margin-top:14px">Dokumen asli dipertahankan sebagai rujukan. Lihat dalam ukuran penuh atau unduh untuk dicetak dan dibagikan.</p>
+            <p class="inf-lead" style="margin-top:14px">Lihat dalam ukuran penuh atau unduh untuk dicetak.</p>
             <div class="inf-official__grid">
                 @foreach ($docs as $doc)
                     <article class="inf-doc" @if($doc['wide']) style="grid-column:span 2" @endif>

@@ -7,7 +7,6 @@
     <div class="ps-container">
         <div class="ps-profile-hero-grid">
             <div class="ps-profile-hero-main">
-                <p class="ps-profile-eyebrow hero-a0"><span></span>Profil Instansi</p>
                 <h1 class="ps-profile-hero-title hero-a1">
                     Profil BPBD<br><em>Kabupaten Jember</em>
                 </h1>
