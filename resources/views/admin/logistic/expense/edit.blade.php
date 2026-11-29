@@ -133,8 +133,8 @@
 
                 @if ($expense->photo)
                     <div class="mb-3 flex items-start gap-4">
-                        <a href="{{ asset('storage/' . $expense->photo) }}" target="_blank">
-                            <img src="{{ asset('storage/' . $expense->photo) }}"
+                        <a href="{{ route('expenses.attachment', [$expense->id, 'photo']) }}" target="_blank" rel="noopener">
+                            <img src="{{ route('expenses.attachment', [$expense->id, 'photo']) }}"
                                 alt="Foto saat ini"
                                 class="h-28 rounded-lg border border-gray-200 object-cover">
                         </a>
@@ -174,7 +174,7 @@
 
                 @if ($expense->document)
                     <div class="mb-3 flex flex-wrap items-center gap-4">
-                        <a href="{{ asset('storage/' . $expense->document) }}" target="_blank"
+                        <a href="{{ route('expenses.attachment', [$expense->id, 'document']) }}" target="_blank" rel="noopener"
                             class="text-sm font-medium text-blue-600 hover:underline">
                             {{ basename($expense->document) }}
                         </a>

@@ -630,6 +630,10 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
 
             Route::get('/receipts/{receipt}', [ReceiptHistoryController::class, 'show'])
                 ->name('receipts.show');
+
+            Route::get('/receipts/{receipt}/attachment/{type}', [ReceiptHistoryController::class, 'attachment'])
+                ->whereIn('type', ['photo', 'document'])
+                ->name('receipts.attachment');
         });
         Route::get('/receipts/{receipt}/details/create', [ReceiptHistoryDetailController::class, 'create'])->name('receipts.details.create');
         Route::post('/receipts/{receipt}/details', [ReceiptHistoryDetailController::class, 'store'])->name('receipts.details.store');
@@ -640,6 +644,9 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
         Route::get('/stocks/export-pdf', [BatchStockController::class, 'exportPdf'])->name('stocks.export-pdf');
         Route::get('/stocks/{id}', [BatchStockController::class, 'show'])->name('stocks.show');
         Route::resource('expenses', ExpenseHistoryController::class)->except(['destroy']);
+        Route::get('expenses/{expense}/attachment/{type}', [ExpenseHistoryController::class, 'attachment'])
+            ->whereIn('type', ['photo', 'document'])
+            ->name('expenses.attachment');
         Route::delete('expenses/{expense}', [ExpenseHistoryController::class, 'destroy'])
             ->middleware('role:admin_logistik')
             ->name('expenses.destroy');

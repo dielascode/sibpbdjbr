@@ -96,8 +96,8 @@
             <div>
                 <p class="mb-2 text-sm text-gray-500">Foto Bukti</p>
                 @if ($expense->photo)
-                    <a href="{{ asset('storage/' . $expense->photo) }}" target="_blank">
-                        <img src="{{ asset('storage/' . $expense->photo) }}" alt="Foto bukti"
+                    <a href="{{ route('expenses.attachment', [$expense->id, 'photo']) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('expenses.attachment', [$expense->id, 'photo']) }}" alt="Foto bukti"
                             class="h-48 w-full rounded-lg border border-gray-200 object-cover md:w-auto">
                     </a>
                 @else
@@ -109,7 +109,7 @@
             <div>
                 <p class="mb-2 text-sm text-gray-500">Dokumen Pendukung</p>
                 @if ($expense->document)
-                    <a href="{{ asset('storage/' . $expense->document) }}" target="_blank"
+                    <a href="{{ route('expenses.attachment', [$expense->id, 'document']) }}" target="_blank" rel="noopener"
                     class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
                         <svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
@@ -152,11 +152,10 @@
             <table class="w-full text-left">
 
                 <thead class="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-                <th class="px-5 py-3 text-sm font-medium text-gray-500">
-                    Lampiran
-                </th>
                     <tr>
-                    @canedit
+                        <th class="px-5 py-3 text-sm font-medium text-gray-500">
+                            Lampiran
+                        </th>
                         <th class="px-5 py-3 text-sm font-medium text-gray-500">
                             No
                         </th>
@@ -176,7 +175,6 @@
                         <th class="px-5 py-3 text-sm font-medium text-gray-500">
                             Batch
                         </th>
-                    @endcanedit
                     </tr>
 
                 </thead>
@@ -188,14 +186,14 @@
                             <td class="px-5 py-3 text-sm">
                                 <div class="flex items-center gap-3">
                                     @if ($expense->photo)
-                                        <a href="{{ asset('storage/' . $expense->photo) }}" target="_blank">
-                                            <img src="{{ asset('storage/' . $expense->photo) }}"
+                                        <a href="{{ route('expenses.attachment', [$expense->id, 'photo']) }}" target="_blank" rel="noopener">
+                                            <img src="{{ route('expenses.attachment', [$expense->id, 'photo']) }}"
                                                 class="h-12 w-12 rounded-lg object-cover" alt="Foto bukti">
                                         </a>
                                     @endif
 
                                     @if ($expense->document)
-                                        <a href="{{ asset('storage/' . $expense->document) }}" target="_blank"
+                                        <a href="{{ route('expenses.attachment', [$expense->id, 'document']) }}" target="_blank" rel="noopener"
                                         class="text-blue-600 hover:underline">
                                             Dokumen
                                         </a>
@@ -264,7 +262,7 @@
 
                         <tr>
 
-                            <td colspan="5" class="px-5 py-10 text-center">
+                            <td colspan="6" class="px-5 py-10 text-center">
 
                                 <p class="text-sm text-gray-500 dark:text-gray-400">
                                     Belum ada barang yang dikeluarkan.

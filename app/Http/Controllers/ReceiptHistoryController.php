@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage as FileStorage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReceiptHistoryController extends Controller
 {
@@ -173,6 +174,27 @@ class ReceiptHistoryController extends Controller
         );
     }
 
+    /**
+     * Menampilkan file lampiran (foto atau dokumen) penerimaan barang secara aman.
+     */
+    public function attachment(ReceiptHistory $receipt, string $type): BinaryFileResponse
+    {
+        $rawPath = $type === 'photo' ? $receipt->photo : $receipt->document;
+
+        abort_if(blank($rawPath), 404);
+
+        $path = ltrim(preg_replace('#^(?:public/|storage/)#', '', (string) $rawPath), '/');
+
+        foreach (['public', 'local'] as $diskName) {
+            $disk = FileStorage::disk($diskName);
+            if ($disk->exists($path)) {
+                return response()->file($disk->path($path));
+            }
+        }
+
+        abort(404);
+    }
+
     public function edit(int $id): View
     {
         $receipt = ReceiptHistory::findOrFail($id);
@@ -224,6 +246,18 @@ class ReceiptHistoryController extends Controller
             'desc' => [
                 'nullable',
                 'string',
+            ],
+            'photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:4096',
+            ],
+            'document' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx',
+                'max:10240',
             ],
         ], [
             'rec_number.required' => 'Nomor penerimaan wajib diisi.',

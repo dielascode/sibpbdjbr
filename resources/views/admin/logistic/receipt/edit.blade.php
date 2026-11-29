@@ -21,7 +21,7 @@
             </div>[[]]
         @endif
 
-        <form action="{{ route('receipts.update', $receipt->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('receipts.update', $receipt->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
 
             @csrf
             @method('PUT')
@@ -123,8 +123,8 @@
 
             @if ($receipt->photo)
                 <div class="mb-3 flex items-start gap-4">
-                    <a href="{{ asset('storage/' . $receipt->photo) }}" target="_blank">
-                        <img src="{{ asset('storage/' . $receipt->photo) }}" alt="Foto saat ini"
+                    <a href="{{ route('receipts.attachment', [$receipt->id, 'photo']) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('receipts.attachment', [$receipt->id, 'photo']) }}" alt="Foto saat ini"
                             class="h-28 rounded-lg border border-gray-200 object-cover">
                     </a>
                     <label class="mt-1 flex cursor-pointer items-center gap-2 text-sm text-red-600">
@@ -136,7 +136,7 @@
 
             @if ($receipt->document)
                 <div class="mb-3 flex flex-wrap items-center gap-4">
-                    <a href="{{ asset('storage/' . $receipt->document) }}" target="_blank"
+                    <a href="{{ route('receipts.attachment', [$receipt->id, 'document']) }}" target="_blank" rel="noopener"
                     class="text-sm font-medium text-blue-600 hover:underline">
                         {{ basename($receipt->document) }}
                     </a>
