@@ -51,10 +51,10 @@
                                 Nomor
                             </th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                Jenis Kejadian
+                                Nama Jenis Kejadian
                             </th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                Nama Jenis Lokasi
+                                Nama Lokasi Per Titik
                             </th>
                             <th class="px-4 py-3 text-center font-normal text-gray-500 text-theme-sm dark:text-gray-400 w-24">
                                 Aksi
