@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class TypeOfEvent extends Model
 {
     use HasFactory;
-    protected $table= 'type_of_events';
-    protected $fillable = ['name'];
+    protected $table = 'type_of_events';
+    protected $fillable = [
+        'name',
+    ];
 
     public function incidents()
     {
