@@ -4,7 +4,7 @@
 <div class="container mx-auto px-4 py-6">
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-800">Jenis Peristiwa</h1>
+            <h1 class="text-2xl font-semibold text-gray-800">Kategori Kejadian</h1>
             <p class="text-sm text-gray-500">Kelola kategori kejadian di sistem SIBPBD.</p>
         </div>
         @canedit
@@ -25,9 +25,9 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
-                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                    <th class="px-6 py-3 text-left text-xs font-big text-black-500 ">Nomor</th>
+                    <th class="px-6 py-3 text-left text-xs font-big text-black-500 ">Nama</th>
+                    <th class="px-6 py-3 text-center text-xs font-big text-black-500 ">Aksi</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
