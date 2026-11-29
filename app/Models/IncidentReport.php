@@ -154,6 +154,11 @@ class IncidentReport extends Model
         ])->filter()->implode(' - ');
     }
 
+        public function scopeApproved($query)
+    {
+        return $query->where('validation_status', 'approved'); // samakan dengan isApproved()
+    }
+
     public function isApproved(): bool
     {
         return $this->validation_status === 'approved';
