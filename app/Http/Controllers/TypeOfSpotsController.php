@@ -3,17 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\TypeOfIncident;
+use App\Models\TypeOfSpots;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-use App\Models\TypeOfSpots;
-
 class TypeOfSpotsController extends Controller
 {
-
-    public function index()
+    public function index(Request $request)
     {
-        $data = TypeOfSpots::with('incident')->get();
+        $query = TypeOfSpots::with('incident');
+
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhereHas('incident', function ($incidentQuery) use ($search) {
+                        $incidentQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $data = TypeOfSpots::attachUsageCounts($query->get());
 
         return view(
             'admin.pusdalops.masterdata.spot.index',
@@ -39,7 +49,6 @@ class TypeOfSpotsController extends Controller
                 'integer',
                 'exists:type_of_incidents,id',
             ],
-
             'name' => [
                 'required',
                 'string',
@@ -78,9 +87,6 @@ class TypeOfSpotsController extends Controller
         );
     }
 
-    /**
-     * Memperbarui jenis lokasi.
-     */
     public function update(Request $request, $id)
     {
         $data = TypeOfSpots::findOrFail($id);
@@ -91,14 +97,12 @@ class TypeOfSpotsController extends Controller
                 'integer',
                 'exists:type_of_incidents,id',
             ],
-
             'name' => [
                 'required',
                 'string',
                 'max:100',
                 'regex:/^[A-Za-z\s]+$/',
-                Rule::unique('type_of_spots', 'name')
-                    ->ignore($data->id),
+                Rule::unique('type_of_spots', 'name')->ignore($data->id),
             ],
         ], [
             'incident_id.required' => 'Jenis kejadian wajib dipilih.',
@@ -119,18 +123,40 @@ class TypeOfSpotsController extends Controller
             ->with('success', 'Jenis lokasi berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus jenis lokasi.
-     */
     public function destroy($id)
     {
         $data = TypeOfSpots::findOrFail($id);
 
-        $data->delete();
+        // Lapisan 1: Cek apakah lokasi per titik sudah digunakan pada data kejadian Pusdalops
+        $usageCount = $data->getPusdalopsUsageCount();
 
-        return redirect()
-            ->route('spots.index')
-            ->with('success', 'Jenis lokasi berhasil dihapus.');
+        if ($usageCount > 0) {
+            return redirect()
+                ->route('spots.index')
+                ->with('locked_delete', [
+                    'name' => $data->name,
+                    'count' => $usageCount,
+                ]);
+        }
+
+        // Lapisan 2: Penanganan aman jika terjadi foreign key constraint violation (MySQL 1451)
+        try {
+            $data->delete();
+
+            return redirect()
+                ->route('spots.index')
+                ->with('success', 'Jenis lokasi berhasil dihapus.');
+        } catch (QueryException $e) {
+            if (($e->errorInfo[1] ?? null) === 1451) {
+                return redirect()
+                    ->route('spots.index')
+                    ->with('locked_delete', [
+                        'name' => $data->name,
+                        'count' => 1,
+                    ]);
+            }
+
+            throw $e;
+        }
     }
 }
-

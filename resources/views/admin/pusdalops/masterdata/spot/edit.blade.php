@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Edit Jenis Lokasi" />
-    <x-common.component-card title="Edit Jenis Lokasi">
+
+<x-common.component-card title="Edit Jenis Lokasi">
         <form action="{{ route('spots.update', $data->id) }}" method="POST">
             @csrf
             @method('PUT')
