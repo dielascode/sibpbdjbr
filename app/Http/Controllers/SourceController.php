@@ -10,7 +10,7 @@ class SourceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Source::query()->latest();
+        $query = Source::query()->orderBy('id');
 
         if ($search = trim((string) $request->query('search'))) {
             $query->where('name', 'like', "%{$search}%");

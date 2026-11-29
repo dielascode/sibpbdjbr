@@ -21,7 +21,7 @@ class ItemController extends Controller
                       ->orWhere('item_code', 'like', '%' . $request->search . '%');
                 });
             })
-            ->latest()
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
         return view('admin.logistic.masterdata.item.index', compact('items'));
@@ -51,8 +51,10 @@ class ItemController extends Controller
 
         Item::create($validated);
 
+        $lastPage = max(1, (int) ceil(Item::count() / 10));
+
         return redirect()
-            ->route('items.index')
+            ->route('items.index', $lastPage > 1 ? ['page' => $lastPage] : [])
             ->with('success', 'Barang berhasil ditambahkan.');
     }
 

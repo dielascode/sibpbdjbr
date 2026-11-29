@@ -45,7 +45,7 @@ class UnitController extends Controller
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . trim((string) $request->search) . '%');
             })
-            ->latest()
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -71,8 +71,10 @@ class UnitController extends Controller
 
         Unit::create($validated);
 
+        $lastPage = max(1, (int) ceil(Unit::count() / 10));
+
         return redirect()
-            ->route('units.index')
+            ->route('units.index', $lastPage > 1 ? ['page' => $lastPage] : [])
             ->with('success', 'Satuan berhasil ditambahkan.');
     }
 

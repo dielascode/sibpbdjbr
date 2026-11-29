@@ -20,7 +20,7 @@ class StorageController extends Controller
                         ->orWhere('desc', 'like', "%{$search}%");
                 });
             })
-            ->latest()
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -40,8 +40,10 @@ class StorageController extends Controller
 
         Storage::create($validatedData);
 
+        $lastPage = max(1, (int) ceil(Storage::count() / 10));
+
         return redirect()
-            ->route('storages.index')
+            ->route('storages.index', $lastPage > 1 ? ['page' => $lastPage] : [])
             ->with('success', 'Data gudang dan rak berhasil ditambahkan!');
     }
 

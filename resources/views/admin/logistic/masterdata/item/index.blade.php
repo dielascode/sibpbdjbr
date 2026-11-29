@@ -72,7 +72,7 @@
                                 <!-- No -->
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $loop->iteration }}
+                                        {{ $items->firstItem() ? $items->firstItem() + $loop->index : $loop->iteration }}
                                     </div>
                                 </td>
 

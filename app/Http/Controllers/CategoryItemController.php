@@ -18,7 +18,7 @@ class CategoryItemController extends Controller
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . trim($request->search) . '%');
             })
-            ->latest()
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -42,8 +42,10 @@ class CategoryItemController extends Controller
 
         CategoryItem::create($validated);
 
+        $lastPage = max(1, (int) ceil(CategoryItem::count() / 10));
+
         return redirect()
-            ->route('category_items.index')
+            ->route('category_items.index', $lastPage > 1 ? ['page' => $lastPage] : [])
             ->with('success', 'Kategori barang berhasil ditambahkan.');
     }
 
