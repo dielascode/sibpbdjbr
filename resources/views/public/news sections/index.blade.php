@@ -4,11 +4,11 @@
 
 @section('content')
     @php
-        $heroList = require resource_path('views/public/news sections/data.php');
         $fallback = "this.onerror=null;this.style.opacity=0;";
     @endphp
 
-    {{-- Hero slider: ganti otomatis, atur kecepatan di data-interval (milidetik) --}}
+    {{-- Hero slider: 4 berita terbit terbaru dari database. Atur kecepatan di data-interval (milidetik) --}}
+    @if (count($heroList))
     <section class="berita-hero" data-interval="5000" aria-roledescription="carousel" aria-label="Berita utama">
         @foreach ($heroList as $i => $b)
             <article class="berita-hero__slide {{ $i === 0 ? 'active' : '' }}" aria-hidden="{{ $i === 0 ? 'false' : 'true' }}">
@@ -41,9 +41,10 @@
             @endforeach
         </div>
     </section>
+    @endif
 
     <div class="berita-page">
-        @include('public.news sections.section', ['halamanBerita' => true])
+        @include('public.news sections.section', ['halamanBerita' => true, 'newsList' => $newsList])
     </div>
 @endsection
 

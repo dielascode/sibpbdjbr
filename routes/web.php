@@ -49,6 +49,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\PublicInformationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicNewsController;
 
 Route::get('/', function () {
     return view('admin.login');
@@ -825,16 +826,17 @@ Route::get('/profil', function () {
 Route::get('/informasi/{slug?}', [PublicInformationController::class, 'show'])
     ->name('public.informasi');
 
-Route::get('/berita', function () {
-    return view('public.news sections.index');
-})->name('berita.index');
+Route::get('/berita', [PublicNewsController::class, 'index'])
+    ->name('berita.index');
+    
+Route::get('/berita/{slug}', [PublicNewsController::class, 'show'])
+    ->name('berita.show');
 
-Route::get('/berita/{slug}', function ($slug) {
-    return view('public.news sections.show', ['slug' => $slug]);
-})->name('berita.show');
-
-Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])->name('pusdalops.export.index');
-Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])->name('pusdalops.export.process');
+Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])
+    ->name('pusdalops.export.index');
+    
+Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])
+    ->name('pusdalops.export.process');
 
 Route::get('/get-subdistricts', [SubDistrictController::class, 'getSubDistrictsForAjax']);
 Route::get('/get-villages/{sub_district_id}', [VillageController::class, 'getVillagesForAjax']);
