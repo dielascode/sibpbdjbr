@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-    
+
     <div class="space-y-6">
         <!-- Header Section -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-semibold text-gray-800 dark:text-white/90">
-                    Data Kejadian
+                    Data Kejadian Pusdalops
                 </h1>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     Pencatatan dan pemantauan kejadian bencana.
@@ -160,7 +160,7 @@
                     </div>
                 </form>
             </div>
-            
+
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px]">
                     <thead>

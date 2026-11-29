@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Infrastruktur" />
-    <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
+
+<div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Master Infrastruktur
+                    Master Data Infrastruktur
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                     Kelola jenis infrastruktur yang dipakai di sistem SIBPBD.
@@ -46,7 +46,7 @@
                 <table class="w-full min-w-full">
                     <thead>
                         <tr>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">#</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nomor</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama Infrastruktur</th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Karegori</th>
                             <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
@@ -77,7 +77,7 @@
                                             <x-slot name="content">
                                                 @canedit
                                                 <a href="{{ route('infrastructures.edit', $item->id) }}" class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">Edit</a>
-                                                
+
                                                 <form action="{{ route('infrastructures.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
