@@ -124,10 +124,14 @@ class ReceiptHistoryController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('receipts/photos', 'public');
+            $photo = $request->file('photo');
+            $photoName = time() . '_' . $photo->getClientOriginalName();
+            $validated['photo'] = $photo->storeAs('receipts/photos', $photoName, 'public');
         }
         if ($request->hasFile('document')) {
-            $validated['document'] = $request->file('document')->store('receipts/documents', 'public');
+            $doc = $request->file('document');
+            $docName = time() . '_' . $doc->getClientOriginalName();
+            $validated['document'] = $doc->storeAs('receipts/documents', $docName, 'public');
         }
 
         do {
@@ -284,7 +288,9 @@ class ReceiptHistoryController extends Controller
                     $filesToDelete[] = $receipt->$field;
                 }
 
-                $validated[$field] = $request->file($field)->store($directory, 'public');
+                $file = $request->file($field);
+                $fileName = time() . '_' . $file->getClientOriginalName();
+                $validated[$field] = $file->storeAs($directory, $fileName, 'public');
             } elseif ($request->boolean("remove_$field") && $receipt->$field) {
                 $filesToDelete[] = $receipt->$field;
                 $validated[$field] = null;

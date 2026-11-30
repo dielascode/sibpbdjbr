@@ -95,10 +95,12 @@ class ExpenseHistoryController extends Controller
             ],
         ]);
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+            $photo = $request->file('photo');
+            $validated['photo'] = $photo->storeAs('expenses/photos', time() . '_' . $photo->getClientOriginalName(), 'public');
         }
         if ($request->hasFile('document')) {
-            $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+            $doc = $request->file('document');
+            $validated['document'] = $doc->storeAs('expenses/documents', time() . '_' . $doc->getClientOriginalName(), 'public');
         }
         
         do {
@@ -153,7 +155,8 @@ public function update(Request $request, ExpenseHistory $expense)
         if ($expense->photo) {
             Storage::disk('public')->delete($expense->photo);
         }
-        $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+        $photo = $request->file('photo');
+        $validated['photo'] = $photo->storeAs('expenses/photos', time() . '_' . $photo->getClientOriginalName(), 'public');
     } elseif ($request->boolean('remove_photo') && $expense->photo) {
         Storage::disk('public')->delete($expense->photo);
         $validated['photo'] = null;
@@ -164,7 +167,8 @@ public function update(Request $request, ExpenseHistory $expense)
         if ($expense->document) {
             Storage::disk('public')->delete($expense->document);
         }
-        $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+        $doc = $request->file('document');
+        $validated['document'] = $doc->storeAs('expenses/documents', time() . '_' . $doc->getClientOriginalName(), 'public');
     } elseif ($request->boolean('remove_document') && $expense->document) {
         Storage::disk('public')->delete($expense->document);
         $validated['document'] = null;

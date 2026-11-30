@@ -197,7 +197,14 @@
                     @if ($receipt->document)
                         <a href="{{ route('receipts.attachment', [$receipt->id, 'document']) }}" target="_blank" rel="noopener"
                         class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                            {{ basename($receipt->document) }}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9l-5-5H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            @php
+                                $docName = preg_replace('/^\d+_/', '', basename($receipt->document));
+                                $isHash = !str_contains($docName, '.') || strlen(pathinfo($docName, PATHINFO_FILENAME)) > 30;
+                            @endphp
+                            {{ $isHash ? 'Lihat Dokumen' : $docName }}
                         </a>
                     @else
                         <p class="text-sm text-gray-400">Tidak ada dokumen.</p>
