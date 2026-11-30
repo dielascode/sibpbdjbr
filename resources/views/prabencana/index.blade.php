@@ -45,12 +45,6 @@
         <a href="{{ route('destana.index') }}"
             class="group relative overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-6 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-400/60 dark:hover:border-blue-500/50">
 
-            <!-- Top Accent Bar -->
-            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-400"></div>
-
-            <!-- Ambient Glow -->
-            <div class="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-blue-500/5 dark:bg-blue-400/10 transition-transform duration-500 group-hover:scale-125 pointer-events-none"></div>
-
             <div class="relative z-10 flex justify-between items-start">
                 <div>
                     <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
@@ -92,13 +86,8 @@
 
         <!-- CARD 2: PESTANA -->
         <a href="{{ route('pestana.index') }}"
+
             class="group relative overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-6 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-400/60 dark:hover:border-emerald-500/50">
-
-            <!-- Top Accent Bar -->
-            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-green-400"></div>
-
-            <!-- Ambient Glow -->
-            <div class="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-emerald-500/5 dark:bg-emerald-400/10 transition-transform duration-500 group-hover:scale-125 pointer-events-none"></div>
 
             <div class="relative z-10 flex justify-between items-start">
                 <div>
@@ -142,12 +131,6 @@
         <!-- CARD 3: SPAB -->
         <a href="{{ route('spab.index') }}"
             class="group relative overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-6 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-violet-500/10 hover:border-violet-400/60 dark:hover:border-violet-500/50">
-
-            <!-- Top Accent Bar -->
-            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-400"></div>
-
-            <!-- Ambient Glow -->
-            <div class="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-violet-500/5 dark:bg-violet-400/10 transition-transform duration-500 group-hover:scale-125 pointer-events-none"></div>
 
             <div class="relative z-10 flex justify-between items-start">
                 <div>
@@ -193,12 +176,6 @@
         <!-- CARD 4: KENCANA -->
         <a href="{{ route('kencana.index') }}"
             class="group relative overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-6 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-amber-500/10 hover:border-amber-400/60 dark:hover:border-amber-500/50">
-
-            <!-- Top Accent Bar -->
-            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-400"></div>
-
-            <!-- Ambient Glow -->
-            <div class="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-amber-500/5 dark:bg-amber-400/10 transition-transform duration-500 group-hover:scale-125 pointer-events-none"></div>
 
             <div class="relative z-10 flex justify-between items-start">
                 <div>
