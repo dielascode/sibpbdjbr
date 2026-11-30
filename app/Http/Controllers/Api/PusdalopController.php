@@ -195,6 +195,7 @@ class PusdalopController extends Controller
         ]);
     }
 
+
     public function store(Request $request)
     {
         $userId = $request->user()?->id;
@@ -208,17 +209,20 @@ class PusdalopController extends Controller
 
         $validator = Validator::make($request->all(), [
             'date' => 'required|date',
-            'event_id' => 'required|exists:type_of_events,id',
-            'incident_id' => 'required|exists:type_of_incidents,id',
-            'spot_id' => 'required|exists:type_of_spots,id',
-            'subdistrict_id' => 'required|exists:sub_districts,id',
-            'village_id' => 'required|exists:villages,id',
+            'event_id' => 'required|integer|exists:type_of_events,id',
+            'incident_id' => 'required|integer|exists:type_of_incidents,id',
+            'spot_id' => 'required|integer|exists:type_of_spots,id',
+            'subdistrict_id' => 'required|integer|exists:sub_districts,id',
+            'village_id' => 'required|integer|exists:villages,id',
+
             'hamlet' => 'nullable|string|max:100',
             'street' => 'nullable|string|max:150',
             'rt' => 'nullable|string|max:3',
             'rw' => 'nullable|string|max:3',
+
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
+
             'desc' => 'nullable|string',
         ]);
 
@@ -230,9 +234,12 @@ class PusdalopController extends Controller
             ], 422);
         }
 
+        $data = $validator->validated();
+
+        // Validasi hubungan jenis kejadian dan jenis bencana.
         $incidentIsValid = DB::table('type_of_incidents')
-            ->where('id', $request->incident_id)
-            ->where('event_id', $request->event_id)
+            ->where('id', $data['incident_id'])
+            ->where('event_id', $data['event_id'])
             ->where('is_active', 1)
             ->exists();
 
@@ -243,9 +250,10 @@ class PusdalopController extends Controller
             ], 422);
         }
 
+        // Validasi hubungan jenis bencana dan lokasi.
         $spotIsValid = DB::table('type_of_spots')
-            ->where('id', $request->spot_id)
-            ->where('incident_id', $request->incident_id)
+            ->where('id', $data['spot_id'])
+            ->where('incident_id', $data['incident_id'])
             ->exists();
 
         if (!$spotIsValid) {
@@ -255,9 +263,10 @@ class PusdalopController extends Controller
             ], 422);
         }
 
+        // Validasi hubungan kecamatan dan desa.
         $villageIsValid = DB::table('villages')
-            ->where('id', $request->village_id)
-            ->where('subdistrict_id', $request->subdistrict_id)
+            ->where('id', $data['village_id'])
+            ->where('subdistrict_id', $data['subdistrict_id'])
             ->exists();
 
         if (!$villageIsValid) {
@@ -268,7 +277,10 @@ class PusdalopController extends Controller
         }
 
         try {
-            $reportId = DB::transaction(function () use ($request, $userId) {
+            $reportId = DB::transaction(function () use ($data, $userId) {
+
+                // Sementara menggunakan ID status terkecil,
+                // sesuaikan dengan status awal yang sebenarnya.
                 $initialStatus = DB::table('incident_statuses')
                     ->orderBy('id')
                     ->value('id');
@@ -280,21 +292,27 @@ class PusdalopController extends Controller
                 }
 
                 return DB::table('incident_reports')->insertGetId([
-                    'date' => $request->date,
-                    'event_id' => $request->event_id,
-                    'incident_id' => $request->incident_id,
-                    'spot_id' => $request->spot_id,
-                    'subdistrict_id' => $request->subdistrict_id,
-                    'village_id' => $request->village_id,
+                    'date' => $data['date'],
+                    'event_id' => $data['event_id'],
+                    'incident_id' => $data['incident_id'],
+                    'spot_id' => $data['spot_id'],
+                    'subdistrict_id' => $data['subdistrict_id'],
+                    'village_id' => $data['village_id'],
+
                     'user_id' => $userId,
-                    'hamlet' => $request->hamlet,
-                    'street' => $request->street,
-                    'rt' => $request->rt,
-                    'rw' => $request->rw,
-                    'latitude' => $request->latitude,
-                    'longitude' => $request->longitude,
-                    'desc' => $request->desc,
+
+                    'hamlet' => $data['hamlet'] ?? null,
+                    'street' => $data['street'] ?? null,
+                    'rt' => $data['rt'] ?? null,
+                    'rw' => $data['rw'] ?? null,
+
+                    'latitude' => $data['latitude'] ?? null,
+                    'longitude' => $data['longitude'] ?? null,
+
+                    'desc' => $data['desc'] ?? null,
+
                     'status_id' => $initialStatus,
+
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -313,10 +331,13 @@ class PusdalopController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal membuat laporan',
-                'error' => config('app.debug') ? $e->getMessage() : null,
+                'error' => config('app.debug')
+                    ? $e->getMessage()
+                    : null,
             ], 500);
         }
     }
+
 
     private function laporanExists($id): bool
     {
