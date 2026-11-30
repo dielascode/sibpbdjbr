@@ -6,33 +6,31 @@
 <div class="p-4 md:p-6 2xl:p-10 bg-gray-50 dark:bg-gray-900 min-h-screen">
 
     <!-- HEADER HERO SECTION -->
-    <div class="rounded-2xl p-6 md:p-7 mb-7 relative overflow-hidden shadow-lg shadow-blue-900/10"
-        style="background: linear-gradient(115deg, #1e3a8a 0%, #2563eb 45%, #4f46e5 85%, #6366f1 100%);">
+    <div class="rounded-2xl p-6 md:p-8 mb-7 relative overflow-hidden bg-navy-900 border border-navy-700 shadow-lg"
+        style="background-color: #0b1f3f;">
 
-        <!-- Hiasan Lingkaran -->
-        <div class="absolute right-[-40px] top-[-60px] w-72 h-72 rounded-full bg-white/10 blur-sm pointer-events-none"></div>
-        <div class="absolute right-[90px] bottom-[-110px] w-96 h-96 rounded-full bg-indigo-300/10 pointer-events-none"></div>
+        <!-- Dekorasi sudut kanan atas -->
+        <div class="absolute right-0 top-0 w-64 h-64 pointer-events-none opacity-10"
+            style="background: radial-gradient(circle at top right, #F5A623, transparent 70%);"></div>
+        <div class="absolute right-[-20px] bottom-[-40px] w-80 h-80 rounded-full pointer-events-none opacity-5"
+            style="background: #F5A623;"></div>
 
         <!-- Badge Header -->
-        <div class="relative z-10 flex flex-wrap items-center gap-2.5 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white bg-white/15 backdrop-blur-md border border-white/25 uppercase tracking-wider">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                SISTEM KETAHANAN PRABENCANA
-            </span>
-
-            <span class="text-xs font-medium text-blue-100">
-                BPBD Kabupaten Jember
+        <div class="relative z-10 mb-2">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-400" style="color: #f59e0b;">
+                SISTEM INFORMASI PRABENCANA
             </span>
         </div>
 
         <!-- Title -->
-        <h1 class="relative z-10 font-bold text-white leading-tight mb-2 text-xl md:text-2xl tracking-tight">
-            Pusat Data Kesiapsiagaan &amp; Mitigasi Bencana Kabupaten Jember
+        <h1 class="relative z-10 font-extrabold leading-tight mb-3 text-2xl md:text-3xl tracking-tight">
+            <span class="block text-white">Pusat Data Kesiapsiagaan.</span>
+            <span class="block text-brand-400" style="color: #f59e0b;">Mitigasi Bencana Jember.</span>
         </h1>
 
         <!-- Subtitle -->
-        <p class="relative z-10 max-w-3xl text-sm text-blue-100/90 leading-relaxed">
-            Pantau kesiapsiagaan bencana BPBD Kabupaten Jember mulai dari daerah tangguh bencana yang adaptif, terstandarisasi, dan terpadu. Berprinsip Tanggap, Tangkas, Tangguh.
+        <p class="relative z-10 max-w-2xl text-sm leading-relaxed text-white/75">
+            Pantau kesiapsiagaan daerah tangguh bencana BPBD Kabupaten Jember dalam satu tampilan.
         </p>
 
     </div>
@@ -86,7 +84,6 @@
 
         <!-- CARD 2: PESTANA -->
         <a href="{{ route('pestana.index') }}"
-
             class="group relative overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-6 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-400/60 dark:hover:border-emerald-500/50">
 
             <div class="relative z-10 flex justify-between items-start">
