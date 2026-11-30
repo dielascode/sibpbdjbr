@@ -36,7 +36,6 @@
             <img class="inf-hero__img" src="{{ $dir }}/hero.jpg" alt="">
         @endif
         <div class="inf-container inf-hero__inner">
-            <span class="inf-eyebrow" data-a="1">Informasi Kebencanaan</span>
             <h1 data-a="2"><span>Kenali Risiko.</span><span>Pahami Ancaman.</span><span>Siapkan Diri.</span></h1>
             <p data-a="3">Jelajahi informasi kebencanaan, kenali berbagai potensi ancaman di Kabupaten Jember, dan pahami langkah perlindungan untuk menghadapi situasi darurat.</p>
             <div data-a="4"><a href="#inf-main" class="inf-cta">Jelajahi Panduan →</a></div>

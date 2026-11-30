@@ -35,7 +35,7 @@ class ExpenseHistoryDetailController extends Controller
     {
         $expense = ExpenseHistory::findOrFail($expenseId);
 
-        $items = Item::orderBy('name')->get();
+        $items = Item::where('is_active', true)->orderBy('name')->get();
 
         $packages = Package::orderBy('name')->get();
 

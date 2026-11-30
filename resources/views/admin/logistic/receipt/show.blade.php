@@ -183,8 +183,8 @@
                 <div>
                     <p class="mb-2 text-sm text-gray-500">Foto Bukti</p>
                     @if ($receipt->photo)
-                        <a href="{{ asset('storage/' . $receipt->photo) }}" target="_blank">
-                            <img src="{{ asset('storage/' . $receipt->photo) }}" alt="Foto bukti"
+                        <a href="{{ route('receipts.attachment', [$receipt->id, 'photo']) }}" target="_blank" rel="noopener">
+                            <img src="{{ route('receipts.attachment', [$receipt->id, 'photo']) }}" alt="Foto bukti"
                                 class="h-48 w-full rounded-lg border border-gray-200 object-cover md:w-auto">
                         </a>
                     @else
@@ -195,9 +195,16 @@
                 <div>
                     <p class="mb-2 text-sm text-gray-500">Dokumen Pendukung</p>
                     @if ($receipt->document)
-                        <a href="{{ asset('storage/' . $receipt->document) }}" target="_blank"
+                        <a href="{{ route('receipts.attachment', [$receipt->id, 'document']) }}" target="_blank" rel="noopener"
                         class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                            {{ basename($receipt->document) }}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9l-5-5H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            @php
+                                $docName = preg_replace('/^\d+_/', '', basename($receipt->document));
+                                $isHash = !str_contains($docName, '.') || strlen(pathinfo($docName, PATHINFO_FILENAME)) > 30;
+                            @endphp
+                            {{ $isHash ? 'Lihat Dokumen' : $docName }}
                         </a>
                     @else
                         <p class="text-sm text-gray-400">Tidak ada dokumen.</p>

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage as FileStorage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReceiptHistoryController extends Controller
 {
@@ -123,10 +124,14 @@ class ReceiptHistoryController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('receipts/photos', 'public');
+            $photo = $request->file('photo');
+            $photoName = time() . '_' . $photo->getClientOriginalName();
+            $validated['photo'] = $photo->storeAs('receipts/photos', $photoName, 'public');
         }
         if ($request->hasFile('document')) {
-            $validated['document'] = $request->file('document')->store('receipts/documents', 'public');
+            $doc = $request->file('document');
+            $docName = time() . '_' . $doc->getClientOriginalName();
+            $validated['document'] = $doc->storeAs('receipts/documents', $docName, 'public');
         }
 
         do {
@@ -171,6 +176,27 @@ class ReceiptHistoryController extends Controller
             'admin.logistic.receipt.show',
             compact('receipt')
         );
+    }
+
+    /**
+     * Menampilkan file lampiran (foto atau dokumen) penerimaan barang secara aman.
+     */
+    public function attachment(ReceiptHistory $receipt, string $type): BinaryFileResponse
+    {
+        $rawPath = $type === 'photo' ? $receipt->photo : $receipt->document;
+
+        abort_if(blank($rawPath), 404);
+
+        $path = ltrim(preg_replace('#^(?:public/|storage/)#', '', (string) $rawPath), '/');
+
+        foreach (['public', 'local'] as $diskName) {
+            $disk = FileStorage::disk($diskName);
+            if ($disk->exists($path)) {
+                return response()->file($disk->path($path));
+            }
+        }
+
+        abort(404);
     }
 
     public function edit(int $id): View
@@ -225,6 +251,18 @@ class ReceiptHistoryController extends Controller
                 'nullable',
                 'string',
             ],
+            'photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:4096',
+            ],
+            'document' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx',
+                'max:10240',
+            ],
         ], [
             'rec_number.required' => 'Nomor penerimaan wajib diisi.',
             'rec_number.max' => 'Nomor penerimaan maksimal 50 karakter.',
@@ -250,7 +288,9 @@ class ReceiptHistoryController extends Controller
                     $filesToDelete[] = $receipt->$field;
                 }
 
-                $validated[$field] = $request->file($field)->store($directory, 'public');
+                $file = $request->file($field);
+                $fileName = time() . '_' . $file->getClientOriginalName();
+                $validated[$field] = $file->storeAs($directory, $fileName, 'public');
             } elseif ($request->boolean("remove_$field") && $receipt->$field) {
                 $filesToDelete[] = $receipt->$field;
                 $validated[$field] = null;
