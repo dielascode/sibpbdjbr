@@ -192,34 +192,27 @@
 <div class="space-y-5 text-slate-900 dark:text-slate-100">
 
     {{-- Banner utama --}}
-    <section class="relative isolate overflow-hidden rounded-2xl
-                    bg-gradient-to-r from-blue-600 via-blue-700 to-violet-700
-                    px-6 py-7 text-white shadow-sm sm:px-8">
+    <section class="relative overflow-hidden rounded-2xl bg-navy-900 border border-navy-700
+                    p-6 md:p-8 text-white shadow-lg"
+             style="background-color: #0b1f3f;">
 
-        <div class="pointer-events-none absolute -right-8 -top-16
-                    -z-10 h-48 w-48 rounded-full bg-white/10"></div>
-
-        <div class="pointer-events-none absolute -bottom-24 right-24
-                    -z-10 h-48 w-48 rounded-full bg-white/10"></div>
-
-        <div class="relative flex flex-col gap-5 sm:flex-row
+        <div class="relative z-10 flex flex-col gap-5 sm:flex-row
                     sm:items-center sm:justify-between">
 
             <div class="max-w-2xl">
-                <span class="inline-flex rounded-full bg-white/15
-                             px-3 py-1 text-xs font-semibold tracking-wide
-                             text-white">
-                    LOGISTIK BPBD JEMBER
-                </span>
+                <div class="mb-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-400" style="color: #f59e0b;">
+                        LOGISTIK BPBD JEMBER
+                    </span>
+                </div>
 
-                <h1 class="mt-3 text-2xl font-bold tracking-tight
-                           text-white sm:text-3xl">
-                    Dashboard Logistik
+                <h1 class="font-extrabold leading-tight mb-3 text-2xl md:text-3xl tracking-tight">
+                    <span class="block text-white">Dashboard Logistik.</span>
+                    <span class="block text-brand-400" style="color: #f59e0b;">Stok &amp; Distribusi Terpadu.</span>
                 </h1>
 
-                <p class="mt-2 max-w-xl text-sm leading-6 text-blue-50">
-                    Pantau persediaan, penerimaan, pengeluaran, dan
-                    master data logistik dalam satu tempat.
+                <p class="max-w-2xl text-sm leading-relaxed text-white/75">
+                    Pantau persediaan, penerimaan, pengeluaran, dan master data logistik dalam satu tempat.
                 </p>
             </div>
 
