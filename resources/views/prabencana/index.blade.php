@@ -9,12 +9,6 @@
     <div class="rounded-2xl p-6 md:p-8 mb-7 relative overflow-hidden bg-navy-900 border border-navy-700 shadow-lg"
         style="background-color: #0b1f3f;">
 
-        <!-- Dekorasi sudut kanan atas -->
-        <div class="absolute right-0 top-0 w-64 h-64 pointer-events-none opacity-10"
-            style="background: radial-gradient(circle at top right, #F5A623, transparent 70%);"></div>
-        <div class="absolute right-[-20px] bottom-[-40px] w-80 h-80 rounded-full pointer-events-none opacity-5"
-            style="background: #F5A623;"></div>
-
         <!-- Badge Header -->
         <div class="relative z-10 mb-2">
             <span class="text-xs font-bold uppercase tracking-widest text-brand-400" style="color: #f59e0b;">
