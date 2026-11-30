@@ -10,20 +10,30 @@ use Illuminate\Http\Request;
 class ItemController extends Controller
 {
     /**
-     * Tampilkan daftar barang.
+     * Tampilkan daftar barang beserta informasi keterkaitan stok/transaksi logistik.
      */
     public function index(Request $request)
     {
         $items = Item::with(['category', 'unit'])
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('item_code', 'like', '%' . $request->search . '%');
+                $search = trim((string) $request->search);
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('item_code', 'like', "%{$search}%")
+                        ->orWhereHas('category', function ($catQuery) use ($search) {
+                            $catQuery->where('name', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('unit', function ($unitQuery) use ($search) {
+                            $unitQuery->where('name', 'like', "%{$search}%");
+                        });
                 });
             })
             ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
+
+        Item::attachUsageCounts($items);
+
         return view('admin.logistic.masterdata.item.index', compact('items'));
     }
 
@@ -84,15 +94,17 @@ class ItemController extends Controller
     }
 
     /**
-     * Aktifkan / nonaktifkan barang (pengganti hapus).
+     * Aktifkan / nonaktifkan barang (pengganti hapus agar riwayat transaksi tetap aman).
      */
     public function toggleStatus(Item $item)
     {
-        $item->update(['is_active' => ! $item->is_active]);
+        $newStatus = ! $item->is_active;
+
+        $item->update(['is_active' => $newStatus]);
 
         return redirect()
             ->route('items.index')
-            ->with('success', $item->is_active
+            ->with('success', $newStatus
                 ? 'Barang berhasil diaktifkan.'
                 : 'Barang berhasil dinonaktifkan.');
     }
@@ -100,7 +112,7 @@ class ItemController extends Controller
     /**
      * Validasi input form barang.
      */
-    private function validateItem(Request $request)
+    private function validateItem(Request $request): array
     {
         return $request->validate([
             'category_id' => 'required|exists:category_items,id',
