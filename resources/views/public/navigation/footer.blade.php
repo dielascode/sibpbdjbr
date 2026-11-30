@@ -53,14 +53,15 @@
                     <li><a href="{{ route('public.profil') }}">Profil</a></li>
                     <li><a href="{{ route('public.informasi') }}">Informasi</a></li>
                     <li><a href="{{ route('berita.index') }}">Berita</a></li>
-                    <li><a href="#">Kontak</a></li>
+                    <li><a href="#pusdalops" class="js-kontak">Kontak</a></li>
                 </ul>
             </div>
 
             {{-- Emergency contact --}}
+        {{-- Emergency contact --}}
             <div>
                 <p class="ps-footer-col-title">Pusdalops PB Jember</p>
-                <div class="ps-emergency-box">
+                <div class="ps-emergency-box" id="pusdalops">
                     <p class="ps-emergency-label">Siaga 24 Jam / 7 Hari</p>
                     <p class="ps-emergency-number">0851-1103-8166</p>
                     <p class="ps-emergency-note">
@@ -68,7 +69,6 @@
                     </p>
                 </div>
             </div>
-
         </div>
 
         {{-- Bottom bar --}}
