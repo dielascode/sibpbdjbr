@@ -43,9 +43,18 @@ class PusdalopController extends Controller
                     ->get(),
 
                 'validation_statuses' => [
-                    ['value' => 'pending',  'label' => 'Belum Tervalidasi'],
-                    ['value' => 'approved', 'label' => 'Tervalidasi'],
-                    ['value' => 'rejected', 'label' => 'Ditolak'],
+                    [
+                        'value' => 'pending',
+                        'label' => 'Belum Tervalidasi'
+                    ],
+                    [
+                        'value' => 'approved',
+                        'label' => 'Tervalidasi'
+                    ],
+                    [
+                        'value' => 'rejected',
+                        'label' => 'Ditolak'
+                    ],
                 ],
 
                 'infrastructures' => DB::table('infrastructures')
@@ -64,48 +73,77 @@ class PusdalopController extends Controller
             ->leftJoin('type_of_spots as s', 's.id', '=', 'ir.spot_id')
             ->leftJoin('sub_districts as sd', 'sd.id', '=', 'ir.subdistrict_id')
             ->leftJoin('villages as v', 'v.id', '=', 'ir.village_id')
+            ->leftJoin('users as u', 'u.id', '=', 'ir.user_id')
+            ->leftJoin('users as validator', 'validator.id', '=', 'ir.validated_by')
             ->select(
                 'ir.id',
                 'ir.date',
+
                 'ir.event_id',
                 'ir.incident_id',
                 'ir.spot_id',
+
                 'ir.subdistrict_id',
                 'ir.village_id',
+
+                'ir.user_id',
+                'u.name as reporter_name',
+
+                'ir.validation_status',
+                'ir.validation_note',
+                'ir.validated_by',
+                'validator.name as validator_name',
+                'ir.validated_at',
+
                 'ir.hamlet',
                 'ir.street',
                 'ir.rt',
                 'ir.rw',
+
                 'ir.latitude',
                 'ir.longitude',
                 'ir.desc',
-                'ir.validation_status',
-                'ir.validation_note',
-                'ir.validated_at',
+
                 'e.name as event_name',
                 'i.name as incident_name',
                 's.name as spot_name',
                 'sd.name as subdistrict_name',
                 'v.name as village_name',
-                DB::raw("CASE ir.validation_status
+
+                DB::raw("
+                CASE ir.validation_status
+                    WHEN 'pending' THEN 'Belum Tervalidasi'
                     WHEN 'approved' THEN 'Tervalidasi'
                     WHEN 'rejected' THEN 'Ditolak'
-                    ELSE 'Belum Tervalidasi' END as status_name")
+                END AS status_name
+            ")
             );
 
+        // Filter kecamatan
         if ($request->filled('subdistrict_id')) {
-            $query->where('ir.subdistrict_id', $request->subdistrict_id);
+            $query->where(
+                'ir.subdistrict_id',
+                $request->subdistrict_id
+            );
         }
 
+        // Filter status validasi
         if ($request->filled('validation_status')) {
-            $query->where('ir.validation_status', $request->validation_status);
+            $query->where(
+                'ir.validation_status',
+                $request->validation_status
+            );
         }
 
+        // Filter tanggal
         if ($request->filled('date')) {
             $query->whereDate('ir.date', $request->date);
         }
 
-        $perPage = max(1, min($request->integer('per_page', 15), 100));
+        $perPage = max(
+            1,
+            min($request->integer('per_page', 15), 100)
+        );
 
         $reports = $query
             ->orderByDesc('ir.date')
@@ -127,18 +165,27 @@ class PusdalopController extends Controller
             ->leftJoin('type_of_spots as s', 's.id', '=', 'ir.spot_id')
             ->leftJoin('sub_districts as sd', 'sd.id', '=', 'ir.subdistrict_id')
             ->leftJoin('villages as v', 'v.id', '=', 'ir.village_id')
-            ->leftJoin('incident_statuses as st', 'st.id', '=', 'ir.status_id')
+            ->leftJoin('users as u', 'u.id', '=', 'ir.user_id')
+            ->leftJoin('users as validator', 'validator.id', '=', 'ir.validated_by')
             ->select(
                 'ir.*',
+
                 'e.name as event_name',
                 'i.name as incident_name',
                 's.name as spot_name',
                 'sd.name as subdistrict_name',
                 'v.name as village_name',
-                DB::raw("CASE ir.validation_status
+
+                'u.name as reporter_name',
+                'validator.name as validator_name',
+
+                DB::raw("
+                CASE ir.validation_status
+                    WHEN 'pending' THEN 'Belum Tervalidasi'
                     WHEN 'approved' THEN 'Tervalidasi'
                     WHEN 'rejected' THEN 'Ditolak'
-                    ELSE 'Belum Tervalidasi' END as status_name")
+                END AS status_name
+            ")
             )
             ->where('ir.id', $id)
             ->first();
@@ -149,6 +196,7 @@ class PusdalopController extends Controller
                 'message' => 'Laporan tidak ditemukan',
             ], 404);
         }
+
 
         $report->house_impacts = DB::table('house_impacts')
             ->where('incident_reports_id', $id)
@@ -212,9 +260,11 @@ class PusdalopController extends Controller
 
         $validator = Validator::make($request->all(), [
             'date' => 'required|date',
+
             'event_id' => 'required|integer|exists:type_of_events,id',
             'incident_id' => 'required|integer|exists:type_of_incidents,id',
             'spot_id' => 'required|integer|exists:type_of_spots,id',
+
             'subdistrict_id' => 'required|integer|exists:sub_districts,id',
             'village_id' => 'required|integer|exists:villages,id',
 
@@ -239,7 +289,7 @@ class PusdalopController extends Controller
 
         $data = $validator->validated();
 
-        // Validasi hubungan jenis kejadian dan jenis bencana.
+        // Validasi hubungan jenis kejadian dan jenis bencana
         $incidentIsValid = DB::table('type_of_incidents')
             ->where('id', $data['incident_id'])
             ->where('event_id', $data['event_id'])
@@ -253,7 +303,7 @@ class PusdalopController extends Controller
             ], 422);
         }
 
-        // Validasi hubungan jenis bencana dan lokasi.
+        // Validasi hubungan jenis bencana dan lokasi
         $spotIsValid = DB::table('type_of_spots')
             ->where('id', $data['spot_id'])
             ->where('incident_id', $data['incident_id'])
@@ -266,7 +316,7 @@ class PusdalopController extends Controller
             ], 422);
         }
 
-        // Validasi hubungan kecamatan dan desa.
+        // Validasi hubungan kecamatan dan desa
         $villageIsValid = DB::table('villages')
             ->where('id', $data['village_id'])
             ->where('subdistrict_id', $data['subdistrict_id'])
@@ -280,29 +330,27 @@ class PusdalopController extends Controller
         }
 
         try {
+
             $reportId = DB::transaction(function () use ($data, $userId) {
 
-                // Sementara menggunakan ID status terkecil,
-                // sesuaikan dengan status awal yang sebenarnya.
-                $initialStatus = DB::table('incident_statuses')
-                    ->orderBy('id')
-                    ->value('id');
-
-                if (!$initialStatus) {
-                    throw new \RuntimeException(
-                        'Master status laporan belum tersedia.'
-                    );
-                }
-
                 return DB::table('incident_reports')->insertGetId([
+
                     'date' => $data['date'],
+
                     'event_id' => $data['event_id'],
                     'incident_id' => $data['incident_id'],
                     'spot_id' => $data['spot_id'],
+
                     'subdistrict_id' => $data['subdistrict_id'],
                     'village_id' => $data['village_id'],
 
                     'user_id' => $userId,
+
+                    // Status awal laporan
+                    'validation_status' => 'pending',
+                    'validation_note' => null,
+                    'validated_by' => null,
+                    'validated_at' => null,
 
                     'hamlet' => $data['hamlet'] ?? null,
                     'street' => $data['street'] ?? null,
@@ -314,8 +362,6 @@ class PusdalopController extends Controller
 
                     'desc' => $data['desc'] ?? null,
 
-                    'status_id' => $initialStatus,
-
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -326,9 +372,12 @@ class PusdalopController extends Controller
                 'message' => 'Laporan berhasil dibuat dan menunggu validasi',
                 'data' => [
                     'id' => $reportId,
+                    'validation_status' => 'pending',
+                    'status_name' => 'Belum Tervalidasi',
                 ],
             ], 201);
         } catch (\Throwable $e) {
+
             report($e);
 
             return response()->json([
@@ -852,50 +901,50 @@ class PusdalopController extends Controller
         }
     }
     public function storePenanganan(Request $request, $id)
-{
-    if (!$this->laporanExists($id)) {
+    {
+        if (!$this->laporanExists($id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laporan tidak ditemukan',
+            ], 404);
+        }
+
+        $userId = $request->user()?->id;
+
+        if (!$userId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User belum terautentikasi',
+            ], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'date' => 'required|date',
+            'action' => 'required|string|max:150',
+            'desc' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data penanganan tidak valid',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        DB::table('handling_histories')->insert([
+            'incident_reports_id' => $id,
+            'user_id' => $userId,
+            'date' => $request->date,
+            'action' => $request->action,
+            'desc' => $request->desc,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         return response()->json([
-            'success' => false,
-            'message' => 'Laporan tidak ditemukan',
-        ], 404);
+            'success' => true,
+            'message' => 'Riwayat penanganan berhasil disimpan',
+        ], 201);
     }
-
-    $userId = $request->user()?->id;
-
-    if (!$userId) {
-        return response()->json([
-            'success' => false,
-            'message' => 'User belum terautentikasi',
-        ], 401);
-    }
-
-    $validator = Validator::make($request->all(), [
-        'date' => 'required|date',
-        'action' => 'required|string|max:150',
-        'desc' => 'nullable|string',
-    ]);
-
-    if ($validator->fails()) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Data penanganan tidak valid',
-            'errors' => $validator->errors(),
-        ], 422);
-    }
-
-    DB::table('handling_histories')->insert([
-        'incident_reports_id' => $id,
-        'user_id' => $userId,
-        'date' => $request->date,
-        'action' => $request->action,
-        'desc' => $request->desc,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Riwayat penanganan berhasil disimpan',
-    ], 201);
-}
 }
