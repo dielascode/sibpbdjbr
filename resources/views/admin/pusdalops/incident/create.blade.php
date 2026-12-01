@@ -66,11 +66,11 @@
                     </div>
                     <div>
                         <label for="spot_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                            Lokasi Kejadian
+                            Jenis Bencana Per Titik
                         </label>
                         <select name="spot_id" id="spot_id" required
                             class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                            <option value="">-- Pilih Lokasi Kejadian --</option>
+                            <option value="">-- Pilih Jenis Bencana Per Titik --</option>
                             @foreach ($spots as $spot)
                                 <option value="{{ $spot->id }}" data-incident="{{ $spot->incident_id }}"
                                     {{ old('spot_id', $incidentReport->spot_id ?? null) == $spot->id ? 'selected' : '' }}>
