@@ -16,8 +16,8 @@
 
             <!-- Title -->
             <h2 class="relative z-10 font-extrabold leading-tight mb-3 text-2xl md:text-3xl tracking-tight">
-                <span class="block text-white">Pusat Komando Komunikasi.</span>
-                <span class="block text-brand-400" style="color: #f59e0b;">Tanggap Darurat Jember.</span>
+                <span class="block text-white">Pusat Pengendalian dan</span>
+                <span class="block text-brand-400" style="color: #f59e0b;">Operasi Penanggulangan Bencana</span>
             </h2>
 
             <!-- Subtitle -->
