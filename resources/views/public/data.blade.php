@@ -4,10 +4,8 @@
 
 @section('content')
 @php
-    // Konfigurasi (lihat README). Kode adm4 TIDAK dihardcode di sini.
     $dtCfg = [
-        'mode'    => config('public.data_mode', 'simulation'),   // 'simulation' | 'api'
-        'regions' => config('public.regions', []),               // [['name'=>'Kecamatan','desa'=>[['name'=>'Desa','adm4'=>'...']]]]
+        'regions' => config('public.regions', []),
         'api'     => [
             'forecast'   => url('/api/v1/public/weather/forecast'),
             'alerts'     => url('/api/v1/public/weather/alerts'),

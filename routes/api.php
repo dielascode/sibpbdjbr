@@ -2,20 +2,27 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LogisticController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\PusdalopController;
 use App\Http\Controllers\Api\PrabencanaController;
 use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Api\PublicDataController;
+use App\Http\Controllers\Api\PusdalopController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.')->group(function () {
-    
+
     Route::prefix('public')->name('public.')->controller(PublicController::class)
         ->middleware('throttle:60,1')
         ->group(function () {
-        Route::get('/home', 'home')->name('home');
-        Route::get('/news', 'news')->name('news.index');
-        Route::get('/news/{id}', 'showNews')->whereNumber('id')->name('news.show');
-    });
+            Route::get('/home', 'home')->name('home');
+            Route::get('/news', 'news')->name('news.index');
+            Route::get('/news/{id}', 'showNews')->whereNumber('id')->name('news.show');
+            // BMKG public data endpoints (halaman Data)
+            Route::get('/weather/forecast', [PublicDataController::class, 'forecast'])->name('weather.forecast');
+            Route::get('/weather/alerts', [PublicDataController::class, 'alerts'])->name('weather.alerts');
+            Route::get('/earthquakes/latest', [PublicDataController::class, 'latestEarthquake'])->name('earthquakes.latest');
+            Route::get('/earthquakes/m5', [PublicDataController::class, 'earthquakesM5'])->name('earthquakes.m5');
+            Route::get('/earthquakes/felt', [PublicDataController::class, 'feltEarthquakes'])->name('earthquakes.felt');
+        });
 
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')
@@ -100,7 +107,6 @@ Route::prefix('v1')->name('api.')->group(function () {
                 [LogisticController::class, 'storeBarangMasuk']
             );
 
-
             // BARANG KELUAR
             Route::get(
                 '/barang-keluar',
@@ -116,7 +122,6 @@ Route::prefix('v1')->name('api.')->group(function () {
                 '/barang-keluar',
                 [LogisticController::class, 'storeBarangKeluar']
             );
-
 
             // STOK
             Route::get(
