@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -8,11 +9,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('incident_reports', function (Blueprint $table) {
-            $table->unsignedBigInteger('status_id')
-                ->nullable()
-                ->change();
-        });
+        if (Schema::hasColumn('incident_reports', 'status_id')) {
+            Schema::table('incident_reports', function (Blueprint $table) {
+                $table->unsignedBigInteger('status_id')
+                    ->nullable()
+                    ->change();
+            });
+        }
     }
 
     public function down(): void

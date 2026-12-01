@@ -12,6 +12,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'nip', 'email', 'password', 'phone_number', 'role', 'position', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
@@ -111,4 +113,84 @@ class User extends Authenticatable implements FilamentUser
 
         return asset('images/user/owner.png');
     }
+   
+    // ==========================================
+    // RELASI TRC
+    // ==========================================
+
+    // Daftar penugasan yang diikuti oleh user.
+    // Termasuk informasi apakah dia ketua atau anggota.
+    public function trcAssignments(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            TrcAssignment::class,
+            'trc_assignment_members',
+            'user_id',
+            'assignment_id'
+        )->withPivot('member_role')->withTimestamps();
+    }
+
+    // Data keanggotaan TRC milik user.
+    public function trcAssignmentMemberships(): HasMany
+    {
+        return $this->hasMany(TrcAssignmentMember::class, 'user_id');
+    }
+
+    // Penugasan yang dibuat atau diberikan oleh user.
+    public function assignedTrcAssignments(): HasMany
+    {
+        return $this->hasMany(TrcAssignment::class, 'assigned_by');
+    }
+
+    // Penugasan yang diverifikasi oleh user.
+    public function verifiedTrcAssignments(): HasMany
+    {
+        return $this->hasMany(TrcAssignment::class, 'verified_by');
+    }
+
+    // Riwayat aktivitas/status yang diubah oleh user.
+    public function trcAssignmentStatusHistories(): HasMany
+    {
+        return $this->hasMany(
+            TrcAssignmentStatusHistory::class,
+            'changed_by'
+        );
+    }
+
+    // Asesmen yang dibuat user.
+    public function trcAssessments(): HasMany
+    {
+        return $this->hasMany(TrcAssessment::class, 'created_by');
+    }
+
+    // Laporan situasi yang dibuat user.
+    public function trcSituationReports(): HasMany
+    {
+        return $this->hasMany(TrcSituationReport::class, 'created_by');
+    }
+
+    // Pengajuan kebutuhan yang dibuat user.
+    public function trcResourceRequests(): HasMany
+    {
+        return $this->hasMany(TrcResourceRequest::class, 'requested_by');
+    }
+
+    // Pengajuan kebutuhan yang ditinjau user.
+    public function reviewedTrcResourceRequests(): HasMany
+    {
+        return $this->hasMany(TrcResourceRequest::class, 'reviewed_by');
+    }
+
+    // Laporan akhir yang dibuat user.
+    public function trcFinalReports(): HasMany
+    {
+        return $this->hasMany(TrcFinalReport::class, 'created_by');
+    }
+
+    // Laporan akhir yang diverifikasi user.
+    public function reviewedTrcFinalReports(): HasMany
+    {
+        return $this->hasMany(TrcFinalReport::class, 'reviewed_by');
+    }
+
 }

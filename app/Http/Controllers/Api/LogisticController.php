@@ -15,6 +15,7 @@ use App\Models\Item;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\TrcResourceRequest;
 
 class LogisticController extends Controller
 {
@@ -699,5 +700,399 @@ class LogisticController extends Controller
                 'batches' => $batches,
             ],
         ]);
+    }
+        public function indexTrcResourceRequests(Request $request)
+    {
+        abort_unless(
+            in_array(Auth::user()->role, [
+                'admin_logistik',
+                'kepala_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Anda tidak memiliki akses.'
+        );
+        $requests = TrcResourceRequest::with([
+            'requestedBy:id,name,role',
+            'assignment',
+            'assignment.incidentReport',
+        ])
+            ->latest()
+            ->paginate(15);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data permintaan logistik TRC berhasil diambil.',
+            'data' => $requests,
+        ]);
+    }
+    public function reviewTrcResourceRequest(Request $request, $id)
+    {
+        abort_unless(
+            Auth::user()->role === 'kepala_logistik',
+            403,
+            'Hanya Kepala Logistik yang dapat menyetujui atau menolak permintaan.'
+        );
+
+        $validated = $request->validate([
+            'decision' => 'required|in:approved,rejected',
+            'review_note' => 'nullable|string|max:2000',
+        ]);
+
+        $resourceRequest = DB::transaction(function () use ($validated, $id) {
+            $resourceRequest = TrcResourceRequest::whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($resourceRequest->status !== 'submitted') {
+                abort(422, 'Permintaan ini sudah diproses atau tidak dapat ditinjau.');
+            }
+
+            if ($validated['decision'] === 'approved') {
+                $resourceRequest->approved_quantity = $resourceRequest->quantity;
+            }
+            $resourceRequest->status = $validated['decision'];
+            $resourceRequest->reviewed_by = Auth::id();
+            $resourceRequest->reviewed_at = now();
+            $resourceRequest->review_note = $validated['review_note'] ?? null;
+
+            $logs = $resourceRequest->status_logs ?? [];
+
+            $logs[] = [
+                'status' => $validated['decision'],
+                'note' => $validated['review_note'] ?? null,
+                'changed_by' => Auth::id(),
+                'changed_at' => now()->toDateTimeString(),
+            ];
+
+            $resourceRequest->status_logs = $logs;
+            $resourceRequest->save();
+
+            return $resourceRequest->load([
+                'requestedBy:id,name,role',
+                'reviewedBy:id,name,role',
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => $validated['decision'] === 'approved'
+                ? 'Permintaan logistik TRC disetujui.'
+                : 'Permintaan logistik TRC ditolak.',
+            'data' => $resourceRequest,
+        ]);
+    }
+        public function prepareTrcResourceRequest(Request $request, $id)
+    {
+        abort_unless(
+            in_array($request->user()->role, [
+                'admin_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Hanya Admin Logistik yang dapat menyiapkan barang.'
+        );
+
+        $validated = $request->validate([
+            'prepared_quantity' => 'required|integer|min:1',
+        ]);
+
+        $resourceRequest = DB::transaction(function () use ($validated, $id) {
+            $resourceRequest = TrcResourceRequest::whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($resourceRequest->status !== 'approved') {
+                abort(422, 'Hanya permintaan yang disetujui yang dapat disiapkan.');
+            }
+
+            if (
+                $validated['prepared_quantity'] >
+                (float) $resourceRequest->approved_quantity
+            ) {
+                throw ValidationException::withMessages([
+                    'prepared_quantity' => [
+                        'Jumlah yang disiapkan tidak boleh melebihi jumlah yang disetujui.',
+                    ],
+                ]);
+            }
+
+            $resourceRequest->prepared_quantity =
+                $validated['prepared_quantity'];
+
+            $resourceRequest->status = 'prepared';
+
+            $logs = $resourceRequest->status_logs ?? [];
+            $logs[] = [
+                'status' => 'prepared',
+                'note' => 'Barang telah disiapkan oleh Admin Logistik.',
+                'changed_by' => Auth::id(),
+                'changed_at' => now()->toDateTimeString(),
+            ];
+
+            $resourceRequest->status_logs = $logs;
+            $resourceRequest->save();
+
+            return $resourceRequest;
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jumlah barang yang disiapkan berhasil dicatat.',
+            'data' => $resourceRequest,
+        ]);
+    }
+    public function distributeTrcResourceRequest(Request $request, $id)
+    {
+        abort_unless(
+            in_array($request->user()->role, [
+                'admin_logistik',
+                'super_admin',
+            ], true),
+            403,
+            'Hanya Admin Logistik yang dapat mendistribusikan barang.'
+        );
+
+        $validated = $request->validate([
+            'item_id' => [
+                'required',
+                'integer',
+                'exists:items,id',
+            ],
+            'unit_id' => [
+                'nullable',
+                'integer',
+                'exists:units,id',
+            ],
+            'date' => [
+                'required',
+                'date',
+                'before_or_equal:today',
+            ],
+        ]);
+
+        $expense = DB::transaction(function () use ($validated, $id) {
+            $resourceRequest = TrcResourceRequest::whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($resourceRequest->status !== 'prepared') {
+                abort(422, 'Permintaan harus berstatus disiapkan sebelum didistribusikan.');
+            }
+
+            $quantity = (float) $resourceRequest->prepared_quantity;
+
+            if ($quantity <= 0 || floor($quantity) != $quantity) {
+                throw ValidationException::withMessages([
+                    'prepared_quantity' => [
+                        'Jumlah distribusi harus berupa bilangan bulat karena stok saat ini menggunakan satuan bilangan bulat.',
+                    ],
+                ]);
+            }
+
+            $quantity = (int) $quantity;
+
+            $resourceRequest->loadMissing([
+                'assignment.incidentReport',
+                'requestedBy',
+            ]);
+
+            $incidentReportId = $resourceRequest->assignment
+                ?->incidentReport
+                ?->id;
+
+            if (!$incidentReportId) {
+                throw ValidationException::withMessages([
+                    'assignment' => [
+                        'Laporan insiden dari penugasan TRC tidak ditemukan.',
+                    ],
+                ]);
+            }
+
+            
+            $item = Item::with('unit')
+                ->where('is_active', true)
+                ->whereKey($validated['item_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Cocokkan nama barang dengan permintaan TRC.
+            $requestedItemName = mb_strtolower(trim($resourceRequest->item_name));
+            $masterItemName = mb_strtolower(trim($item->name));
+
+            if ($requestedItemName !== $masterItemName) {
+                throw ValidationException::withMessages([
+                    'item_id' => [
+                        'Barang yang dipilih tidak sesuai dengan nama barang yang diminta TRC. '
+                            . 'Barang yang diminta: ' . $resourceRequest->item_name,
+                    ],
+                ]);
+            }
+
+            // Pastikan barang master mempunyai satuan.
+            if (!$item->unit) {
+                throw ValidationException::withMessages([
+                    'unit_id' => [
+                        'Satuan barang master belum tersedia. Lengkapi satuan barang terlebih dahulu.',
+                    ],
+                ]);
+            }
+
+            // Cocokkan satuan permintaan TRC dengan satuan barang master.
+            $requestedUnit = mb_strtolower(trim($resourceRequest->unit));
+            $masterUnit = mb_strtolower(trim($item->unit->name));
+
+            if ($requestedUnit !== $masterUnit) {
+                throw ValidationException::withMessages([
+                    'unit_id' => [
+                        'Satuan barang tidak sesuai dengan permintaan TRC. '
+                            . 'Satuan yang diminta: ' . $resourceRequest->unit
+                            . ', satuan barang master: ' . $item->unit->name,
+                    ],
+                ]);
+            }
+
+            // Pastikan satuan yang dikirim Admin sesuai dengan satuan master.
+            $unitId = $validated['unit_id'] ?? $item->unit_id;
+
+            if ((int) $unitId !== (int) $item->unit_id) {
+                throw ValidationException::withMessages([
+                    'unit_id' => [
+                        'Satuan yang dipilih tidak sesuai dengan satuan master barang.',
+                    ],
+                ]);
+            }
+
+            $batches = BatchStock::where('item_id', $item->id)
+                ->where('qty_avb', '>', 0)
+                ->where(function ($query) use ($validated) {
+                    $query->whereNull('date_exp')
+                        ->orWhereDate('date_exp', '>=', $validated['date']);
+                })
+                ->orderByRaw(
+                    'CASE WHEN date_exp IS NULL THEN 1 ELSE 0 END'
+                )
+                ->orderBy('date_exp', 'asc')
+                ->orderBy('date_in', 'asc')
+                ->orderBy('id', 'asc')
+                ->lockForUpdate()
+                ->get();
+
+            $availableQty = $batches->sum('qty_avb');
+
+            if ($availableQty < $quantity) {
+                throw ValidationException::withMessages([
+                    'item_id' => [
+                        "Stok {$item->name} tidak mencukupi. Stok tersedia: {$availableQty}, jumlah disiapkan: {$quantity}.",
+                    ],
+                ]);
+            }
+
+            do {
+                $number = 'EXP-'
+                    . str_pad(
+                        (string) random_int(0, 999),
+                        3,
+                        '0',
+                        STR_PAD_LEFT
+                    )
+                    . '-'
+                    . str_pad(
+                        (string) random_int(0, 999),
+                        3,
+                        '0',
+                        STR_PAD_LEFT
+                    );
+            } while (
+                ExpenseHistory::where('expen_number', $number)->exists()
+            );
+
+            $recipient = $resourceRequest->requestedBy?->name
+                ?? 'Tim TRC';
+
+            $expense = ExpenseHistory::create([
+                'expen_number' => $number,
+                'date' => $validated['date'],
+                'incident_reports_id' => $incidentReportId,
+                'user_id' => Auth::id(),
+                'recipient' => $recipient,
+                'desc' => 'Distribusi permintaan TRC '
+                    . $resourceRequest->request_number
+                    . ' (ID permintaan: '
+                    . $resourceRequest->id
+                    . ')',
+            ]);
+
+            $detail = ExpenseHistoryDetail::create([
+                'expense_id' => $expense->id,
+                'item_id' => $item->id,
+                'package_id' => null,
+                'qty' => $quantity,
+                'unit_id' => $unitId,
+            ]);
+
+            $remainingQty = $quantity;
+
+            foreach ($batches as $batch) {
+                if ($remainingQty <= 0) {
+                    break;
+                }
+
+                $usedQty = min(
+                    $remainingQty,
+                    (int) $batch->qty_avb
+                );
+
+                ExpenseHistoryDetailBatch::create([
+                    'expense_detail_id' => $detail->id,
+                    'batch_id' => $batch->id,
+                    'qty' => $usedQty,
+                ]);
+
+                $batch->decrement('qty_avb', $usedQty);
+
+                $remainingQty -= $usedQty;
+            }
+
+            if ($remainingQty > 0) {
+                throw ValidationException::withMessages([
+                    'item_id' => [
+                        'Stok tidak mencukupi saat proses distribusi.',
+                    ],
+                ]);
+            }
+
+            $resourceRequest->status = 'distributed';
+            $resourceRequest->distributed_at = now();
+
+            $logs = $resourceRequest->status_logs ?? [];
+            $logs[] = [
+                'status' => 'distributed',
+                'note' => 'Barang didistribusikan. Nomor pengeluaran: '
+                    . $number,
+                'changed_by' => Auth::id(),
+                'changed_at' => now()->toDateTimeString(),
+                'expense_id' => $expense->id,
+            ];
+
+            $resourceRequest->status_logs = $logs;
+            $resourceRequest->save();
+
+            return $expense;
+        });
+
+        $expense->load([
+            'incidentReport',
+            'user',
+            'details.item',
+            'details.unit',
+            'details.batches.batch',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang berhasil didistribusikan dan stok telah diperbarui.',
+            'data' => $expense,
+        ], 201);
     }
 }

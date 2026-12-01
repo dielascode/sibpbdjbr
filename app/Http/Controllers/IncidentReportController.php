@@ -14,6 +14,7 @@ use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use App\Models\User;
 
 class IncidentReportController extends Controller
 {
@@ -261,7 +262,7 @@ class IncidentReportController extends Controller
             ->with('success', 'Data kejadian berhasil diperbarui.');
     }
 
-    public function show($id)
+        public function show($id)
     {
         $incident = IncidentReport::with([
             'user',
@@ -277,12 +278,126 @@ class IncidentReportController extends Controller
             'otherImpacts',
             'incidentDocs.user',
             'handlingHistories.user',
-            'handlingHistories.status',
+            'trcAssignments.assignedBy',
+            'trcAssignments.members.user',
+            'trcAssignments.statusHistories.changedBy',
+            'trcAssignments.finalReport.createdBy',
+            'trcAssignments.finalReport.reviewedBy',
         ])->findOrFail($id);
+
+        $trcUsers = User::where('role', 'trc')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get([
+                'id',
+                'name',
+                'phone_number',
+                'position',
+            ]);
 
         return view(
             'admin.pusdalops.incident.show',
-            compact('incident')
+            compact('incident', 'trcUsers')
         );
     }
+
+    public function approveTrcFinalReport($incidentReportId, $assignmentId)
+    {
+        $incident = IncidentReport::findOrFail($incidentReportId);
+
+        $assignment = $incident->trcAssignments()
+            ->with('finalReport')
+            ->findOrFail($assignmentId);
+
+        $report = $assignment->finalReport;
+
+        abort_unless(
+            $report && $report->status === 'submitted',
+            422,
+            'Laporan akhir belum tersedia atau sudah diproses.'
+        );
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($assignment, $report) {
+            $userId = Auth::id();
+            $previousStatus = $assignment->status;
+
+            $report->update([
+                'status' => 'approved',
+                'reviewed_by' => $userId,
+                'reviewed_at' => now(),
+                'review_note' => null,
+            ]);
+
+            $assignment->update([
+                'status' => 'completed',
+                'verified_by' => $userId,
+                'verified_at' => now(),
+                'verification_note' => null,
+            ]);
+
+            $assignment->statusHistories()->create([
+                'changed_by' => $userId,
+                'previous_status' => $previousStatus,
+                'new_status' => 'completed',
+                'event_type' => 'final_report_approved',
+                'note' => 'Laporan akhir TRC disetujui.',
+            ]);
+        });
+
+        return back()->with('success', 'Laporan akhir TRC berhasil disetujui.');
+    }
+
+    public function requestTrcFinalReportRevision(Request $request, $incidentReportId, $assignmentId)
+    {
+        $validated = $request->validate([
+            'review_note' => ['required', 'string', 'max:2000'],
+        ], [
+            'review_note.required' => 'Alasan revisi wajib diisi.',
+            'review_note.max' => 'Alasan revisi maksimal 2000 karakter.',
+        ]);
+
+        $incident = IncidentReport::findOrFail($incidentReportId);
+
+        $assignment = $incident->trcAssignments()
+            ->with('finalReport')
+            ->findOrFail($assignmentId);
+
+        $report = $assignment->finalReport;
+
+        abort_unless(
+            $report && $report->status === 'submitted',
+            422,
+            'Laporan akhir belum tersedia atau sudah diproses.'
+        );
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($assignment, $report, $validated) {
+            $userId = Auth::id();
+            $previousStatus = $assignment->status;
+
+            $report->update([
+                'status' => 'revision',
+                'reviewed_by' => $userId,
+                'reviewed_at' => now(),
+                'review_note' => $validated['review_note'],
+            ]);
+
+            $assignment->update([
+                'status' => 'handling',
+                'verified_by' => null,
+                'verified_at' => null,
+                'verification_note' => $validated['review_note'],
+            ]);
+
+            $assignment->statusHistories()->create([
+                'changed_by' => $userId,
+                'previous_status' => $previousStatus,
+                'new_status' => 'handling',
+                'event_type' => 'final_report_revision_requested',
+                'note' => $validated['review_note'],
+            ]);
+        });
+
+        return back()->with('success', 'Laporan akhir dikembalikan untuk revisi.');
+    }
+
 }

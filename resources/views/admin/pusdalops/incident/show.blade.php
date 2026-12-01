@@ -1,1086 +1,1247 @@
-@extends('layouts.app')
-
+﻿@extends('layouts.app')
 @section('content')
-    {{-- =====================================================================
-         1. HEADER HALAMAN & TOMBOL NAVIGASI UTAMA
-    ====================================================================== --}}
-    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-gray-800 dark:text-white">
+            <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">
                 Detail Kejadian
             </h1>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Informasi lengkap mengenai kronologi kejadian, lokasi, dan rincian dampaknya.
+                Informasi lengkap mengenai kejadian dan dampaknya.
             </p>
         </div>
 
-        {{-- Kelompok Tombol Aksi Utama --}}
-        <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route(auth()->user()->role === 'kepala_pusdalop' ? 'validations.index' : 'incident_reports.index') }}"
-                data-nav-btn
-                class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-xs transition-all duration-150 hover:bg-gray-50 active:scale-[0.98] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.05]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                </svg>
-                <span>Kembali</span>
+    <div class="flex gap-3">
+        <a href="{{ route(auth()->user()->role === 'kepala_pusdalop' ? 'validations.index' : 'incident_reports.index') }}"
+            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
+            Kembali
+        </a>
+        @canedit
+            <a href="{{ route('incident_reports.edit', $incident->id) }}"
+                class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
+                Edit
             </a>
-
-            @canedit
-                <a id="btnEditReport" href="{{ route('incident_reports.edit', $incident->id) }}"
-                    data-nav-btn
-                    title="Pintasan Keyboard: Alt + E"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-all duration-150 hover:bg-blue-700 active:scale-[0.98]">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
-                    </svg>
-                    <span>Edit Laporan</span>
-                    {{-- Petunjuk Shortcut Keyboard untuk Pekerja Kantor --}}
-                    <kbd class="ml-1 hidden rounded bg-blue-500/70 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-blue-50 sm:inline-block">
-                        Alt+E
-                    </kbd>
-                </a>
-            @endcanedit
-        </div>
+        @endcanedit
+    </div>
     </div>
 
-    {{-- =====================================================================
-         2. NOTIFIKASI ERROR SESSION (DAPAT DITUTUP DENGAN MULUS)
-    ====================================================================== --}}
-    @if (session('error'))
-        <div id="sessionAlert"
-            class="mb-6 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700 transition-all duration-300 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-400">
-            <div class="flex items-center gap-3">
-                <svg class="h-5 w-5 shrink-0 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                </svg>
-                <span>{{ session('error') }}</span>
+    <x-common.component-card title="Informasi Kejadian">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Tanggal Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ \Carbon\Carbon::parse($incident->date)->format('d F Y') }}
+                </p>
             </div>
-            <button type="button" onclick="dismissAlert('sessionAlert')"
-                class="rounded-lg p-1 text-red-500 transition hover:bg-red-100 dark:hover:bg-red-800/40" aria-label="Tutup peringatan">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-            </button>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Jenis Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->event?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Jenis Insiden
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->incident?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Lokasi Kejadian
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->spot?->name ?? '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Dicatat Oleh
+                </p>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                    {{ $incident->user?->name ?? '-' }}
+                </p>
+            </div>
         </div>
-    @endif
+        </x-common.component-card>
 
-    {{-- =====================================================================
-         3. STATUS VALIDASI & PANEL PERSETUJUAN (UNTUK KEPALA PUSDALOP)
-    ====================================================================== --}}
-    <div class="mb-6">
-        <x-common.component-card title="Status Validasi">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Status saat ini:</span>
-                    <x-validation-badge :status="$incident->validation_status" />
-                </div>
-            </div>
+@if (session('error'))
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>
+@endif
 
-            {{-- Informasi jika masih pending untuk Admin Pusdalop --}}
-            @if ($incident->validation_status === 'pending' && auth()->user()->role === 'admin_pusdalop')
-                <div class="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                    <p>Laporan sedang menunggu validasi Kepala Bidang. Rincian dampak kejadian baru dapat diisi setelah laporan disetujui.</p>
-                </div>
-            @endif
+    <div class="mt-6">
+<x-common.component-card title="Status Validasi">
+    <div class="mb-4 flex items-center gap-3">
+        <x-validation-badge :status="$incident->validation_status" />
+    </div>
 
-            {{-- Informasi jika laporan ditolak beserta catatan penolakan --}}
-            @if ($incident->validation_status === 'rejected')
-                <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-300">
-                    <p class="font-semibold">Alasan Penolakan:</p>
-                    <p class="mt-1">{{ $incident->validation_note }}</p>
-                    <p class="mt-2 text-xs text-red-600/80 dark:text-red-400">
-                        * Silakan perbaiki data laporan lalu simpan kembali untuk mengajukan validasi ulang.
+@if ($incident->validation_status === 'pending' && auth()->user()->role === 'admin_pusdalop')
+    <div class="mb-4 rounded-lg bg-yellow-50 px-4 py-3 text-base text-yellow-700">
+        Laporan menunggu validasi kepala bidang. Detail kejadian bisa diisi setelah laporan disetujui.
+    </div>
+@endif
+
+@if ($incident->validation_status === 'rejected')
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <b>Alasan penolakan:</b> {{ $incident->validation_note }}
+        <div class="mt-1 text-xs">Perbaiki data lalu simpan untuk mengajukan ulang.</div>
+    </div>
+@endif
+
+@if (auth()->user()->role === 'kepala_pusdalop' && $incident->validation_status === 'pending')
+    <div class="mb-6 rounded-2xl border border-gray-200 p-4 dark:border-gray-700">
+        <form method="POST" action="{{ route('validations.approve', $incident->id) }}" class="mb-4">
+            @csrf
+            <button class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+                Setujui Laporan
+            </button>
+        </form>
+
+        <form method="POST" action="{{ route('validations.reject', $incident->id) }}">
+            @csrf
+            <textarea name="validation_note" rows="3" required minlength="5"
+                class="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-transparent dark:text-white"
+                placeholder="Alasan penolakan"></textarea>
+            <button class="mt-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+                Tolak Laporan
+            </button>
+        </form>
+    </div>
+@endif
+</x-common.component-card>
+    </div>
+
+    {{-- PENUGASAN TIM TRC --}}
+    <div class="mt-6">
+        <x-common.component-card title="Penugasan Tim TRC">
+
+            @php
+                $trcAssignment = $incident->trcAssignments->first();
+            @endphp
+
+            @if ($trcAssignment)
+                <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/20">
+                    <p class="font-semibold text-green-800 dark:text-green-300">
+                        Laporan sudah memiliki penugasan TRC
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Nomor Penugasan:
+                        <strong>{{ $trcAssignment->assignment_number }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Status:
+                        <strong>{{ ucfirst($trcAssignment->status) }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Prioritas:
+                        <strong>{{ ucfirst($trcAssignment->priority) }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Dibuat oleh:
+                        {{ $trcAssignment->assignedBy?->name ?? '-' }}
                     </p>
                 </div>
-            @endif
 
-            {{-- Form Validasi Khusus Kepala Pusdalop saat status masih Pending --}}
-            @if (auth()->user()->role === 'kepala_pusdalop' && $incident->validation_status === 'pending')
-                <div class="mt-5 rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-700 dark:bg-gray-800/40">
-                    <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">Tindakan Validasi Laporan</p>
+                <h3 class="mb-3 font-semibold text-gray-800 dark:text-white">
+                    Anggota Tim
+                </h3>
 
-                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        {{-- Form Setujui --}}
-                        <form method="POST" action="{{ route('validations.approve', $incident->id) }}"
-                            data-loading-form data-loading-text="Menyetujui Laporan..."
-                            class="flex flex-col justify-between rounded-lg border border-gray-200 bg-white p-4 transition hover:border-emerald-300 dark:border-gray-700 dark:bg-gray-900">
-                            @csrf
-                            <div>
-                                <h4 class="text-sm font-semibold text-gray-800 dark:text-white">Setujui Laporan</h4>
-                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                    Laporan yang disetujui dapat langsung dilengkapi data dampaknya oleh operator.
+                <div class="space-y-2">
+                    @foreach ($trcAssignment->members as $member)
+                        <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                            <p class="font-medium text-gray-800 dark:text-white">
+                                {{ $member->user?->name ?? 'Pengguna tidak ditemukan' }}
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ $member->member_role === 'leader' ? 'Ketua Tim' : 'Anggota Tim' }}
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ $member->user?->phone_number ?? '-' }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+
+                @if ($trcAssignment->instructions)
+                    <div class="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Instruksi Penugasan
+                        </p>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                            {{ $trcAssignment->instructions }}
+                        </p>
+                    </div>
+                @endif
+
+                                {{-- LAPORAN AKHIR TRC --}}
+                <div class="mt-6 border-t border-gray-200 pt-5 dark:border-gray-700">
+                    <h3 class="mb-4 font-semibold text-gray-800 dark:text-white">
+                        Laporan Akhir TRC
+                    </h3>
+
+                    @if ($trcAssignment->finalReport)
+                        @php
+                            $finalReport = $trcAssignment->finalReport;
+
+                            $reportStatusLabels = [
+                                'draft' => 'Draft',
+                                'submitted' => 'Menunggu Verifikasi',
+                                'revision' => 'Perlu Revisi',
+                                'approved' => 'Disetujui',
+                            ];
+                        @endphp
+
+                        <div class="mb-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-medium text-gray-800 dark:text-white">
+                                    Status:
+                                    {{ $reportStatusLabels[$finalReport->status] ?? ucfirst($finalReport->status) }}
                                 </p>
-                            </div>
-                            <button type="submit"
-                                class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-[0.99]">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                </svg>
-                                <span>Setujui Laporan</span>
-                            </button>
-                        </form>
 
-                        {{-- Form Tolak (Dilengkapi Live Character Counter) --}}
-                        <form method="POST" action="{{ route('validations.reject', $incident->id) }}"
-                            data-loading-form data-loading-text="Memproses Penolakan..."
-                            class="rounded-lg border border-gray-200 bg-white p-4 transition hover:border-red-300 dark:border-gray-700 dark:bg-gray-900">
-                            @csrf
-                            <div class="flex items-center justify-between">
-                                <label for="validation_note" class="block text-sm font-semibold text-gray-800 dark:text-white">
-                                    Tolak Laporan
-                                </label>
-                                <span id="rejectCharCounter" class="text-[11px] font-medium text-gray-400">
-                                    0 / min. 5 karakter
+                                <span class="text-sm text-gray-500 dark:text-gray-400">
+                                    Revisi ke-{{ $finalReport->revision ?? 0 }}
                                 </span>
                             </div>
-                            <textarea id="validation_note" name="validation_note" rows="2" required minlength="5"
-                                class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                placeholder="Tuliskan alasan penolakan minimal 5 karakter..."></textarea>
-                            <button type="submit"
-                                class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-all duration-150 hover:bg-red-700 active:scale-[0.99]">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                </svg>
-                                <span>Tolak Laporan</span>
-                            </button>
-                        </form>
-                    </div>
+
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                Dikirim oleh:
+                                {{ $finalReport->createdBy?->name ?? '-' }}
+                            </p>
+
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                Waktu pengiriman:
+                                {{ $finalReport->submitted_at?->format('d F Y H:i') ?? '-' }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            @foreach ([
+                                'Ringkasan' => 'summary',
+                                'Kondisi Akhir' => 'final_condition',
+                                'Hasil Penanganan' => 'handling_result',
+                                'Dampak Tersisa' => 'remaining_impact',
+                                'Rekomendasi' => 'recommendation',
+                                'Catatan Serah Terima' => 'handover_note',
+                            ] as $label => $field)
+                                @if ($finalReport->$field)
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                            {{ $label }}
+                                        </p>
+                                        <p class="mt-1 whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">
+                                            {{ $finalReport->$field }}
+                                        </p>
+                                    </div>
+                                @endif
+                            @endforeach
+
+
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                Checklist Laporan
+                            </p>
+
+                            @php
+                                $checklistLabels = [
+                                    'Penanganan selesai',
+                                    'Dokumentasi tersedia',
+                                    'Peralatan sudah diperiksa',
+                                    'Informasi sudah disampaikan kepada Pusdalops',
+                                    'Serah terima sudah dilakukan',
+                                ];
+
+                                $checklistStatusLabels = [
+                                    'ya' => 'Ya',
+                                    'belum' => 'Belum',
+                                    'tr' => 'Tidak Relevan',
+                                ];
+                            @endphp
+
+                            @if (is_array($finalReport->checklist) && count($finalReport->checklist))
+                                <div class="mt-2 space-y-2">
+                                    @foreach ($finalReport->checklist as $index => $value)
+                                        <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                                {{ $checklistLabels[$index] ?? 'Pemeriksaan ' . ($index + 1) }}
+                                            </p>
+
+                                            <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white">
+                                                Hasil:
+                                                {{ $checklistStatusLabels[$value] ?? strtoupper($value) }}
+                                            </p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Tidak ada data checklist.
+                                </p>
+                            @endif
+                        </div>
+
+
+                            <div>
+                                <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    Dokumentasi Foto
+                                </p>
+
+                                @if (is_array($finalReport->attachments) && count($finalReport->attachments))
+                                    <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        @foreach ($finalReport->attachments as $attachment)
+                                            @php
+                                                $photoUrl = null;
+
+                                                if (!empty($attachment['path'])) {
+                                                    $photoUrl = asset('storage/' . ltrim($attachment['path'], '/'));
+                                                } else {
+                                                    $photoUrl = $attachment['url'] ?? null;
+                                                }
+                                            @endphp
+
+                                            @if ($photoUrl)
+                                                <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                    <a href="{{ $photoUrl }}" target="_blank" rel="noopener noreferrer">
+                                                        <img
+                                                            src="{{ $photoUrl }}"
+                                                            alt="{{ $attachment['caption'] ?? 'Dokumentasi TRC' }}"
+                                                            class="h-48 w-full rounded-lg object-cover"
+                                                        >
+                                                    </a>
+
+                                                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $attachment['caption'] ?? 'Dokumentasi TRC' }}
+                                                    </p>
+
+                                                    @if (!empty($attachment['at']))
+                                                        <p class="mt-1 text-xs text-gray-500">
+                                                            {{ $attachment['at'] }}
+                                                        </p>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Belum ada dokumentasi foto.
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if ($finalReport->reviewed_at)
+                                <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+                                    <p class="font-semibold text-gray-700 dark:text-gray-300">
+                                        Informasi Pemeriksaan
+                                    </p>
+                                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                                        Diperiksa oleh:
+                                        {{ $finalReport->reviewedBy?->name ?? '-' }}
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                                        Waktu pemeriksaan:
+                                        {{ $finalReport->reviewed_at->format('d F Y H:i') }}
+                                    </p>
+                                    <p class="mt-2 whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">
+                                        Catatan:
+                                        {{ $finalReport->review_note ?: '-' }}
+                                    </p>
+                                </div>
+                            @endif
+                            {{-- AKSI VERIFIKASI LAPORAN AKHIR TRC --}}
+                            @if (
+                                auth()->user()->role === 'kepala_pusdalop' &&
+                                $finalReport->status === 'submitted'
+                            )
+                                
+                                <div class="mt-5 border-t border-gray-200 pt-5 dark:border-gray-700">
+                                    <h4 class="mb-1 text-base font-semibold text-gray-800 dark:text-white">
+                                        Verifikasi Laporan Akhir
+                                    </h4>
+
+                                    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                                        Periksa laporan akhir TRC sebelum menentukan hasil verifikasi.
+                                    </p>
+
+                                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+                                        {{-- SETUJUI LAPORAN --}}
+                                        <div class="flex flex-col justify-between rounded-xl border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/10">
+                                            <div>
+                                                <div class="mb-2 flex items-center gap-2">
+                                                    <span class="text-lg text-green-600">Γ£ô</span>
+                                                    <h5 class="font-semibold text-green-800 dark:text-green-300">
+                                                        Setujui Laporan
+                                                    </h5>
+                                                </div>
+
+                                                <p class="mb-4 text-sm text-green-700 dark:text-green-400">
+                                                    Laporan sudah sesuai dan dapat diterima. Setelah disetujui,
+                                                    penugasan TRC akan ditandai selesai.
+                                                </p>
+                                            </div>
+
+                                            <form
+                                                action="{{ route('incident_reports.trc-final-report.approve', [$incident->id, $trcAssignment->id]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Apakah Anda yakin menyetujui laporan akhir TRC ini?')"
+                                            >
+                                                @csrf
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-full rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                                                >
+                                                    Setujui Laporan
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        {{-- TOLAK / KEMBALIKAN REVISI --}}
+                                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-900/10">
+                                            <div class="mb-2 flex items-center gap-2">
+                                                <span class="text-lg text-red-600">!</span>
+                                                <h5 class="font-semibold text-red-800 dark:text-red-300">
+                                                    Tolak / Kembalikan untuk Revisi
+                                                </h5>
+                                            </div>
+
+                                            <p class="mb-3 text-sm text-red-700 dark:text-red-400">
+                                                Jika laporan belum sesuai, tuliskan alasan dan bagian yang harus diperbaiki oleh tim TRC.
+                                            </p>
+
+                                            <form
+                                                action="{{ route('incident_reports.trc-final-report.revision', [$incident->id, $trcAssignment->id]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Kembalikan laporan ini kepada tim TRC untuk diperbaiki?')"
+                                                class="space-y-3"
+                                            >
+                                                @csrf
+
+                                                <textarea
+                                                    name="review_note"
+                                                    rows="4"
+                                                    required
+                                                    minlength="5"
+                                                    maxlength="2000"
+                                                    class="w-full rounded-lg border border-red-200 bg-white p-3 text-sm text-gray-800 placeholder-gray-400 focus:border-red-500 focus:ring-red-500 dark:border-red-800 dark:bg-gray-800 dark:text-white"
+                                                    placeholder="Contoh: Dokumentasi foto belum lengkap. Mohon lengkapi dokumentasi penanganan..."
+                                                ></textarea>
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                                                >
+                                                    Tolak / Kembalikan untuk Revisi
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            @endif
+                        </div>
+                    @else
+                        <p class="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                            Tim TRC belum mengirim laporan akhir.
+                        </p>
+                    @endif
                 </div>
+
+            @elseif ($incident->validation_status !== 'approved')
+                <div class="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-300">
+                    Penugasan TRC hanya dapat dibuat setelah laporan disetujui.
+                </div>
+
+            @elseif (auth()->user()->role === 'admin_pusdalop')
+                <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+                    Belum ada penugasan TRC untuk laporan kejadian ini.
+                    Silakan tentukan ketua dan anggota tim.
+                </p>
+
+                @if ($errors->has('trc_assignment'))
+                    <div class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                        {{ $errors->first('trc_assignment') }}
+                    </div>
+                @endif
+
+                <form method="POST"
+                    action="{{ route('incident_reports.trc-assignments.store', $incident->id) }}">
+                    @csrf
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Ketua Tim TRC
+                        </label>
+
+                        <select name="leader_id" required
+                            class="w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <option value="">-- Pilih Ketua Tim --</option>
+
+                            @foreach ($trcUsers as $user)
+                                <option value="{{ $user->id }}"
+                                    {{ old('leader_id') == $user->id ? 'selected' : '' }}>
+                                    {{ $user->name }}
+                                    {{ $user->position ? ' - '.$user->position : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('leader_id')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Anggota Tim TRC
+                        </label>
+
+                        <div class="space-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                            @forelse ($trcUsers as $user)
+                                <label class="flex items-center gap-3">
+                                    <input type="checkbox"
+                                        name="member_ids[]"
+                                        value="{{ $user->id }}"
+                                        {{ in_array($user->id, old('member_ids', [])) ? 'checked' : '' }}
+                                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ $user->name }}
+                                        {{ $user->position ? ' - '.$user->position : '' }}
+                                    </span>
+                                </label>
+                            @empty
+                                <p class="text-sm text-gray-500">
+                                    Belum ada akun TRC aktif.
+                                </p>
+                            @endforelse
+                        </div>
+
+                        <p class="mt-1 text-xs text-gray-500">
+                            Pilih anggota tambahan. Ketua tim otomatis dimasukkan sebagai anggota penugasan.
+                        </p>
+
+                        @error('member_ids')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        @error('member_ids.*')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Prioritas Penugasan
+                        </label>
+
+                        <select name="priority" required
+                            class="w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <option value="low" {{ old('priority') === 'low' ? 'selected' : '' }}>
+                                Rendah
+                            </option>
+                            <option value="medium" {{ old('priority', 'medium') === 'medium' ? 'selected' : '' }}>
+                                Sedang
+                            </option>
+                            <option value="high" {{ old('priority') === 'high' ? 'selected' : '' }}>
+                                Tinggi
+                            </option>
+                            <option value="urgent" {{ old('priority') === 'urgent' ? 'selected' : '' }}>
+                                Darurat
+                            </option>
+                        </select>
+
+                        @error('priority')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Instruksi Penugasan
+                        </label>
+
+                        <textarea name="instructions" rows="4" maxlength="2000"
+                            class="w-full rounded-lg border border-gray-300 p-3 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            placeholder="Tuliskan instruksi atau arahan untuk tim TRC...">{{ old('instructions') }}</textarea>
+
+                        @error('instructions')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit"
+                        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                        Buat Penugasan TRC
+                    </button>
+                </form>
+
             @endif
+
         </x-common.component-card>
     </div>
 
-    {{-- =====================================================================
-         4. GRID UTAMA: INFORMASI & DESKRIPSI (KIRI) + LOKASI & PETA (KANAN)
-    ====================================================================== --}}
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 
-        {{-- KOLOM KIRI (7 Kolom): Informasi Kejadian & Deskripsi --}}
-        <div class="space-y-6 lg:col-span-7">
-            <x-common.component-card title="Informasi Kejadian">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="rounded-lg bg-gray-50/70 p-3.5 dark:bg-gray-800/40">
-                        <p class="text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Tanggal Kejadian
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                            {{ \Carbon\Carbon::parse($incident->date)->format('d F Y') }}
-                        </p>
-                    </div>
-
-                    <div class="rounded-lg bg-gray-50/70 p-3.5 dark:bg-gray-800/40">
-                        <p class="text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Jenis Kejadian
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                            {{ $incident->event?->name ?? '-' }}
-                        </p>
-                    </div>
-
-                    <div class="rounded-lg bg-gray-50/70 p-3.5 dark:bg-gray-800/40">
-                        <p class="text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Jenis Insiden
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                            {{ $incident->incident?->name ?? '-' }}
-                        </p>
-                    </div>
-
-                    <div class="rounded-lg bg-gray-50/70 p-3.5 dark:bg-gray-800/40">
-                        <p class="text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Titik / Objek Lokasi
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                            {{ $incident->spot?->name ?? '-' }}
-                        </p>
-                    </div>
-
-                    <div class="rounded-lg bg-gray-50/70 p-3.5 sm:col-span-2 dark:bg-gray-800/40">
-                        <p class="text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Dicatat Oleh
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                            {{ $incident->user?->name ?? '-' }}
-                        </p>
-                    </div>
-                </div>
-            </x-common.component-card>
-
-            {{-- Deskripsi Kronologi Kejadian --}}
-            <x-common.component-card title="Deskripsi Kejadian">
-                <div class="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/30">
-                    <p class="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-                        {{ $incident->desc ?: 'Tidak ada deskripsi tambahan untuk kejadian ini.' }}
+    <div class="mt-6">
+        <x-common.component-card title="Lokasi Kejadian">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Kecamatan
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->subdistrict?->name ?? '-' }}
                     </p>
                 </div>
-            </x-common.component-card>
-        </div>
-
-        {{-- KOLOM KANAN (5 Kolom): Detail Alamat, Salin Koordinat & Peta Interaktif --}}
-        <div class="space-y-6 lg:col-span-5">
-            <x-common.component-card title="Lokasi & Koordinat">
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Kecamatan</p>
-                        <p class="mt-0.5 text-sm font-medium text-gray-800 dark:text-white">
-                            {{ $incident->subdistrict?->name ?? '-' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Desa / Kelurahan</p>
-                        <p class="mt-0.5 text-sm font-medium text-gray-800 dark:text-white">
-                            {{ $incident->village?->name ?? '-' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Dusun</p>
-                        <p class="mt-0.5 text-sm font-medium text-gray-800 dark:text-white">
-                            {{ $incident->hamlet ?: '-' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">RT / RW</p>
-                        <p class="mt-0.5 text-sm font-medium text-gray-800 dark:text-white">
-                            {{ ($incident->rt ?: '-') . ' / ' . ($incident->rw ?: '-') }}
-                        </p>
-                    </div>
-                    <div class="col-span-2">
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Nama Jalan</p>
-                        <p class="mt-0.5 text-sm font-medium text-gray-800 dark:text-white">
-                            {{ $incident->street ?: '-' }}
-                        </p>
-                    </div>
-                </div>
-
-                {{-- Koordinat Latitude & Longitude + Tombol Salin Cepat untuk Pekerja Kantor --}}
-                <div class="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
-                    <div class="mb-2 flex items-center justify-between">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Titik Koordinat GPS</span>
-                        @if ($incident->latitude && $incident->longitude)
-                            <button type="button" id="btnCopyCoords"
-                                onclick="copyCoordinates('{{ $incident->latitude }}, {{ $incident->longitude }}')"
-                                class="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 active:scale-95 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-                                <svg id="iconCopyDefault" class="h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
-                                </svg>
-                                <svg id="iconCopySuccess" class="hidden h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                </svg>
-                                <span id="textCopyCoords">Salin Koordinat</span>
-                            </button>
-                        @endif
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-                            <span class="block text-[11px] text-gray-500">Latitude</span>
-                            <span class="font-mono text-xs font-semibold text-gray-800 dark:text-gray-200">
-                                {{ $incident->latitude ?? '-' }}
-                            </span>
-                        </div>
-                        <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-                            <span class="block text-[11px] text-gray-500">Longitude</span>
-                            <span class="font-mono text-xs font-semibold text-gray-800 dark:text-gray-200">
-                                {{ $incident->longitude ?? '-' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Container Peta Leaflet --}}
-                <div class="mt-4">
-                    <div id="map" class="z-10 h-[240px] w-full rounded-xl border border-gray-200 dark:border-gray-700"></div>
-                </div>
-            </x-common.component-card>
-        </div>
-    </div>
-
-    {{-- =====================================================================
-         5. RINGKASAN DAMPAK: DAMPAK RUMAH & DATA KORBAN (2 KOLOM SEJAJAR)
-    ====================================================================== --}}
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-        {{-- KARTU DAMPAK RUMAH --}}
-        <x-common.component-card>
-            <div class="mb-5 flex items-center justify-between">
                 <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dampak Rumah</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Klasifikasi tingkat kerusakan bangunan rumah</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Desa
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->village?->name ?? '-' }}
+                    </p>
                 </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Dusun
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->hamlet ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Jalan
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->street ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        RT
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->rt ?: '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        RW
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->rw ?: '-' }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Latitude
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->latitude }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Longitude
+                    </p>
+                    <p class="mt-1 font-medium text-gray-800 dark:text-white">
+                        {{ $incident->longitude }}
+                    </p>
+                </div>
+            </div>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Titik Lokasi">
+            <div id="map" class="h-[400px] w-full rounded-lg border border-gray-300 dark:border-gray-700"></div>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card title="Deskripsi Kejadian">
+            <p class="whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">
+                {{ $incident->desc ?: 'Tidak ada deskripsi.' }}
+            </p>
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card>
 
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Rumah
+                </h3>
                 @candetail($incident)
                     @if ($incident->houseImpact)
-                        <a href="{{ route('house_impacts.edit', ['incidentReport' => $incident->id, 'id' => $incident->houseImpact->id]) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
+                        <a href="{{ route('house_impacts.edit', [
+                            'incidentReport' => $incident->id,
+                            'id' => $incident->houseImpact->id,
+                        ]) }}"
+                            class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
                             Edit
                         </a>
                     @else
                         <a href="{{ route('house_impacts.create', $incident->id) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                            + Tambah
+                            class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                            Tambah
                         </a>
                     @endif
                 @endcandetail
             </div>
 
             @if ($incident->houseImpact)
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-amber-200/70 bg-amber-50/50 p-3.5 dark:border-amber-800/40 dark:bg-amber-900/10">
-                        <p class="text-xs font-medium text-amber-700 dark:text-amber-400">Rusak Ringan</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Ringan
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
                             {{ $incident->houseImpact->light_damaged }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-orange-200/70 bg-orange-50/50 p-3.5 dark:border-orange-800/40 dark:bg-orange-900/10">
-                        <p class="text-xs font-medium text-orange-700 dark:text-orange-400">Rusak Sedang</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Sedang
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
                             {{ $incident->houseImpact->medium_damaged }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-red-200/70 bg-red-50/50 p-3.5 dark:border-red-800/40 dark:bg-red-900/10">
-                        <p class="text-xs font-medium text-red-700 dark:text-red-400">Rusak Berat</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Rusak Berat
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
                             {{ $incident->houseImpact->heavy_damaged }}
                         </p>
                     </div>
                 </div>
-
                 @if ($incident->houseImpact->desc)
-                    <div class="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-600 dark:bg-gray-800/50 dark:text-gray-300">
-                        <span class="font-semibold">Keterangan:</span> {{ $incident->houseImpact->desc }}
+                    <div class="mt-5">
+                        <p class="text-sm text-gray-500">
+                            Keterangan
+                        </p>
+                        <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                            {{ $incident->houseImpact->desc }}
+                        </p>
                     </div>
                 @endif
             @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data dampak rumah.</p>
-                </div>
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak rumah.
+                </p>
             @endif
-        </x-common.component-card>
 
-        {{-- KARTU DATA KORBAN --}}
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
         <x-common.component-card>
             <div class="mb-5 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Data Korban</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Rekapitulasi korban jiwa akibat kejadian</p>
-                </div>
-
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Penduduk
+                </h3>
                 @candetail($incident)
-                    @if ($incident->victim)
-                        <a href="{{ route('incident_reports.victims.edit', ['incidentReport' => $incident->id, 'id' => $incident->victim->id]) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
+                    @if ($incident->populationImpact)
+                        <a href="{{ route('population_impacts.edit', ['incidentReport' => $incident->id, 'id' => $incident->populationImpact->id]) }}"
+                            class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
                             Edit
                         </a>
                     @else
-                        <a href="{{ route('incident_reports.victims.create', $incident->id) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                            + Tambah
+                        <a href="{{ route('population_impacts.create', $incident->id) }}"
+                            class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                            Tambah
                         </a>
                     @endif
                 @endcandetail
             </div>
-
+            @if ($incident->populationImpact)
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <div>
+                        <p class="text-sm text-gray-500">KK Terdampak</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->affected_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Terdampak</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->affected_people }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Lansia</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->elderly }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Balita</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->toddler }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Ibu Hamil</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->pregnant }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Berisiko</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->risk_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Mengungsi</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->evacuated_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Mengungsi</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->evacuated_people }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">KK Tertangani</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->handled_kk }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Penduduk Tertangani</p>
+                        <p class="mt-1 text-xl font-semibold dark:text-white">
+                            {{ $incident->populationImpact->handled_people }}
+                        </p>
+                    </div>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak penduduk.
+                </p>
+            @endif
+        </x-common.component-card>
+    </div>
+    <div class="mt-6">
+        <x-common.component-card>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Data Korban
+                </h3>
+                @candetail($incident)
+                    @if ($incident->victim)
+                        <a href="{{ route('incident_reports.victims.edit', ['incidentReport' => $incident->id, 'id' => $incident->victim->id]) }}"
+                            class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                            Edit
+                        </a>
+                    @else
+                        <a href="{{ route('incident_reports.victims.create', $incident->id) }}"
+                            class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                            Tambah
+                        </a>
+                    @endif
+                @endcandetail
+            </div>
             @if ($incident->victim)
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-amber-200/70 bg-amber-50/50 p-3.5 dark:border-amber-800/40 dark:bg-amber-900/10">
-                        <p class="text-xs font-medium text-amber-700 dark:text-amber-400">Luka-luka</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Luka-luka
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
                             {{ $incident->victim->wound }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-red-200/70 bg-red-50/50 p-3.5 dark:border-red-800/40 dark:bg-red-900/10">
-                        <p class="text-xs font-medium text-red-700 dark:text-red-400">Meninggal</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Meninggal
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
                             {{ $incident->victim->died }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-orange-200/70 bg-orange-50/50 p-3.5 dark:border-orange-800/40 dark:bg-orange-900/10">
-                        <p class="text-xs font-medium text-orange-700 dark:text-orange-400">Hilang</p>
-                        <p class="mt-1.5 text-2xl font-bold text-gray-800 dark:text-white">
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="text-sm text-gray-500">
+                            Hilang
+                        </p>
+                        <p class="mt-2 text-2xl font-semibold dark:text-white">
                             {{ $incident->victim->missing }}
                         </p>
                     </div>
                 </div>
             @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data korban.</p>
-                </div>
+                <p class="text-sm text-gray-500">
+                    Belum ada data korban.
+                </p>
             @endif
         </x-common.component-card>
     </div>
-
-    {{-- =====================================================================
-         6. DAMPAK PENDUDUK (METRIK KELOMPOK RENTAN & PENGUNGSI)
-    ====================================================================== --}}
     <div class="mt-6">
         <x-common.component-card>
             <div class="mb-5 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dampak Penduduk</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Rincian warga terdampak, kelompok rentan, pengungsi, dan penanganan</p>
-                </div>
-
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Infrastruktur
+                </h3>
                 @candetail($incident)
-                    @if ($incident->populationImpact)
-                        <a href="{{ route('population_impacts.edit', ['incidentReport' => $incident->id, 'id' => $incident->populationImpact->id]) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
-                            Edit
-                        </a>
+                    @if ($incident->infrastructureImpacts->count())
+                        <a href="{{ route('incident_reports.infrastructure_impacts.edit', $incident->id) }}" class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">Edit</a>
                     @else
-                        <a href="{{ route('population_impacts.create', $incident->id) }}"
-                            data-nav-btn
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                            + Tambah
-                        </a>
+                        <a href="{{ route('incident_reports.infrastructure_impacts.create', $incident->id) }}" class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">Tambah</a>
                     @endif
                 @endcandetail
             </div>
-
-            @if ($incident->populationImpact)
-                @php
-                    $populationMetrics = [
-                        ['label' => 'KK Terdampak', 'value' => $incident->populationImpact->affected_kk],
-                        ['label' => 'Penduduk Terdampak', 'value' => $incident->populationImpact->affected_people],
-                        ['label' => 'Lansia', 'value' => $incident->populationImpact->elderly],
-                        ['label' => 'Balita', 'value' => $incident->populationImpact->toddler],
-                        ['label' => 'Ibu Hamil', 'value' => $incident->populationImpact->pregnant],
-                        ['label' => 'KK Berisiko', 'value' => $incident->populationImpact->risk_kk],
-                        ['label' => 'KK Mengungsi', 'value' => $incident->populationImpact->evacuated_kk],
-                        ['label' => 'Penduduk Mengungsi', 'value' => $incident->populationImpact->evacuated_people],
-                        ['label' => 'KK Tertangani', 'value' => $incident->populationImpact->handled_kk],
-                        ['label' => 'Penduduk Tertangani', 'value' => $incident->populationImpact->handled_people],
-                    ];
-                @endphp
-
-                <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5">
-                    @foreach ($populationMetrics as $metric)
-                        <div class="rounded-xl border border-gray-200/80 bg-gray-50/40 p-3.5 transition hover:border-gray-300 dark:border-gray-700/80 dark:bg-gray-800/30">
-                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $metric['label'] }}</p>
-                            <p class="mt-1 text-xl font-bold text-gray-800 dark:text-white">{{ $metric['value'] }}</p>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data dampak penduduk.</p>
-                </div>
-            @endif
-        </x-common.component-card>
-    </div>
-
-    {{-- =====================================================================
-         7. TABEL DAMPAK INFRASTRUKTUR
-    ====================================================================== --}}
-    <div class="mt-6">
-        <x-common.component-card>
-            <div class="mb-5 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dampak Infrastruktur</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Kerusakan fasilitas umum dan infrastruktur vital</p>
-                </div>
-
-                @candetail($incident)
-                    <a href="{{ route('incident_reports.infrastructure_impacts.create', $incident->id) }}"
-                        data-nav-btn
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                        + Tambah
-                    </a>
-                @endcandetail
-            </div>
-
             @if ($incident->infrastructureImpacts->count())
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800/60">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Infrastruktur</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Jumlah</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Luas</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Ringan</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Sedang</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Berat</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Keterangan</th>
-                                @candetail($incident)
-                                    <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Aksi</th>
-                                @endcandetail
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Infrastruktur
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Jumlah
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Luas
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Ringan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Sedang
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Berat
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Keterangan
+                                </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-transparent">
+                        <tbody>
                             @foreach ($incident->infrastructureImpacts as $impact)
-                                <tr class="transition hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
-                                    <td class="px-4 py-3 text-sm font-medium text-gray-800 dark:text-white">
+                                <tr class="border-b border-gray-100 dark:border-gray-800">
+                                    <td class="px-4 py-3 text-sm dark:text-white">
                                         {{ $impact->infrastructure?->name ?? '-' }}
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->qty }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->wide }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->light_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->medium_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->heavy_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->desc ?? '-' }}</td>
-                                    @candetail($incident)
-                                        <td class="px-4 py-3 text-right text-sm">
-                                            <div class="inline-flex items-center justify-end gap-2">
-                                                <a href="{{ route('incident_reports.infrastructure_impacts.edit', $incident->id) }}"
-                                                    data-nav-btn
-                                                    class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
-                                                    Edit
-                                                </a>
-                                                {{-- Menggunakan data-attribute agar aman dan rapi --}}
-                                                <button type="button"
-                                                    data-delete-trigger
-                                                    data-delete-url="{{ route('incident_reports.infrastructure_impacts.destroy', [$incident->id, $impact->id]) }}"
-                                                    data-delete-name="dampak infrastruktur {{ $impact->infrastructure?->name ?? 'ini' }}"
-                                                    class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-red-700 active:scale-95">
-                                                    Hapus
-                                                </button>
-                                            </div>
-                                        </td>
-                                    @endcandetail
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->qty }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->wide }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->light_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->medium_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->heavy_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->desc ?? '-' }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
             @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data dampak infrastruktur.</p>
-                </div>
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak infrastruktur.
+                </p>
             @endif
         </x-common.component-card>
     </div>
-
-    {{-- =====================================================================
-         8. TABEL DAMPAK LAINNYA
-    ====================================================================== --}}
     <div class="mt-6">
         <x-common.component-card>
             <div class="mb-5 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dampak Lainnya</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Kerusakan sektor pertanian, perkebunan, atau fasilitas non-infrastruktur</p>
-                </div>
-
-                @candetail($incident)
-                    <a href="{{ route('other_impacts.create', $incident->id) }}"
-                        data-nav-btn
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                        + Tambah
-                    </a>
-                @endcandetail
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dampak Lainnya
+                </h3>
+            @candetail($incident)
+                <a href="{{ route('other_impacts.create', $incident->id) }}" class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">Tambah</a>
+            @endcandetail
             </div>
-
             @if ($incident->otherImpacts->count())
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800/60">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Nama</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Jumlah</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Ringan</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Sedang</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Berat</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Luas</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Keterangan</th>
-                                @candetail($incident)
-                                    <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Aksi</th>
-                                @endcandetail
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Nama
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Jumlah
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Ringan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Sedang
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Berat
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Luas
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Keterangan
+                                </th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-transparent">
+                        <tbody>
                             @foreach ($incident->otherImpacts as $impact)
-                                <tr class="transition hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
-                                    <td class="px-4 py-3 text-sm font-medium text-gray-800 dark:text-white">{{ $impact->name }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->qty }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->light_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->medium_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->heavy_damaged }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->wide }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $impact->desc ?? '-' }}</td>
-                                    @candetail($incident)
-                                        <td class="px-4 py-3 text-right text-sm">
-                                            <div class="inline-flex items-center justify-end gap-2">
-                                                <a href="{{ route('other_impacts.edit', ['incidentReport' => $incident->id, 'otherImpact' => $impact->id]) }}"
-                                                    data-nav-btn
-                                                    class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
-                                                    Edit
-                                                </a>
-                                                <button type="button"
-                                                    data-delete-trigger
-                                                    data-delete-url="{{ route('other_impacts.destroy', ['incidentReport' => $incident->id, 'otherImpact' => $impact->id]) }}"
-                                                    data-delete-name="dampak lainnya {{ $impact->name }}"
-                                                    class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-red-700 active:scale-95">
-                                                    Hapus
-                                                </button>
-                                            </div>
-                                        </td>
-                                    @endcandetail
+                                <tr class="border-b border-gray-100 dark:border-gray-800">
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->name }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->qty }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->light_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->medium_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->heavy_damaged }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->wide }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm dark:text-white">
+                                        {{ $impact->desc ?? '-' }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">
+                                        @candetail($incident)
+                                            <a href="{{ route('other_impacts.edit', ['incidentReport' => $incident->id, 'otherImpact' => $impact->id]) }}"
+                                                class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                                                Edit
+                                            </a>
+                                        @endcandetail
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
             @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data dampak lainnya.</p>
-                </div>
+                <p class="text-sm text-gray-500">
+                    Belum ada data dampak lainnya.
+                </p>
             @endif
         </x-common.component-card>
     </div>
-
-    {{-- =====================================================================
-         9. DOKUMEN KEJADIAN & RIWAYAT PENANGANAN (2 KOLOM SEJAJAR)
-    ====================================================================== --}}
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-        {{-- DOKUMEN KEJADIAN --}}
+    <div class="mt-6">
         <x-common.component-card>
             <div class="mb-5 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dokumen Kejadian</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Lampiran foto lapangan atau berita acara</p>
-                </div>
-
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Dokumen Kejadian
+                </h3>
                 @candetail($incident)
-                    <a href="{{ route('incident_docs.create', $incident->id) }}"
-                        data-nav-btn
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-all duration-150 hover:bg-emerald-700 active:scale-95">
-                        + Tambah
+                    <a href="{{ route('incident_docs.create', $incident->id) }}" class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
                     </a>
                 @endcandetail
             </div>
-
             @if ($incident->incidentDocs->count())
                 <div class="space-y-3">
                     @foreach ($incident->incidentDocs as $doc)
-                        <div class="flex flex-col gap-3 rounded-xl border border-gray-200 p-3.5 transition hover:border-gray-300 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700 dark:hover:border-gray-600">
-                            <div class="flex min-w-0 items-center gap-3">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-medium text-gray-800 dark:text-white">
-                                        {{ basename($doc->file_path) }}
-                                    </p>
-                                    <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                                        Diunggah oleh: {{ $doc->user?->name ?? '-' }}
-                                    </p>
-                                </div>
+                        <div
+                            class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-gray-800 dark:text-white">
+                                    {{ basename($doc->file_path) }}
+                                </p>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Diunggah oleh:
+                                    {{ $doc->user?->name ?? '-' }}
+                                </p>
                             </div>
-
-                            <div class="flex shrink-0 items-center gap-2">
-                                <a href="{{ route('incident_docs.show', $doc->id) }}" target="_blank" rel="noopener noreferrer"
-                                    class="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-brand-600 active:scale-95">
+                            <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">
                                     Lihat
                                 </a>
                                 @candetail($incident)
                                     <a href="{{ route('incident_docs.edit', $doc->id) }}"
-                                        data-nav-btn
-                                        class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-blue-700 active:scale-95">
+                                        class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600">
                                         Edit
                                     </a>
-                                    <button type="button"
-                                        data-delete-trigger
-                                        data-delete-url="{{ route('incident_docs.destroy', $doc->id) }}"
-                                        data-delete-name="dokumen {{ basename($doc->file_path) }}"
-                                        class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-150 hover:bg-red-700 active:scale-95">
-                                        Hapus
-                                    </button>
+                                    <form action="{{ route('incident_docs.destroy', $doc->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600">
+                                            Hapus
+                                        </button>
+                                    </form>
                                 @endcandetail
                             </div>
                         </div>
                     @endforeach
                 </div>
             @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada dokumen yang diunggah.</p>
-                </div>
+                <p class="text-sm text-gray-500">
+                    Belum ada dokumen.
+                </p>
             @endif
         </x-common.component-card>
-
-        {{-- RIWAYAT PENANGANAN --}}
+    </div>
+    <div class="mt-6">
         <x-common.component-card>
-            <div class="mb-5">
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Riwayat Penanganan</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Log tindak lanjut tim di lapangan</p>
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                    Riwayat Penanganan
+                </h3>
+                {{-- @if ($incident->handlingHistories->count())
+                    <a href="#"
+                        class="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                        Edit
+                    </a>
+                @else
+                @canedetail($incident)
+                    <a href="#"
+                        class="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">
+                        Tambah
+                    </a>
+                    @endcanedetail
+                @endif --}}
             </div>
+           
+                @php
+                    $handlingItems = collect();
 
-            @if ($incident->handlingHistories->count())
-                <div class="relative ml-2 space-y-6 border-l-2 border-brand-500/40 pl-6">
-                    @foreach ($incident->handlingHistories->sortByDesc('date') as $history)
-                        <div class="relative">
-                            <span class="absolute -left-[31px] top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-500 ring-4 ring-white dark:ring-gray-900"></span>
+                    // Riwayat penanganan yang dicatat melalui web Pusdalops.
+                    foreach ($incident->handlingHistories as $history) {
+                        $handlingItems->push([
+                            'date' => $history->date,
+                            'sort_at' => \Carbon\Carbon::parse($history->date),
+                            'action' => $history->action,
+                            'description' => $history->desc,
+                            'user_name' => $history->user?->name ?? '-',
+                            'source' => 'Pusdalops',
+                        ]);
+                    }
 
-                            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                                <p class="text-sm font-semibold text-gray-800 dark:text-white">
-                                    {{ $history->action }}
+                    // Riwayat aktivitas yang berasal dari aplikasi mobile TRC.
+                    $statusLabels = [
+                        'new' => 'Tugas Baru',
+                        'accepted' => 'Tugas Diterima',
+                        'departed' => 'Menuju Lokasi',
+                        'arrived' => 'Tiba di Lokasi',
+                        'handling' => 'Asesmen dan Penanganan',
+                        'final_report_submitted' => 'Laporan Akhir Diajukan',
+                        'pending_verification' => 'Menunggu Verifikasi',
+                        'completed' => 'Selesai',
+                    ];
+
+                    foreach ($incident->trcAssignments as $assignment) {
+                        foreach ($assignment->statusHistories as $history) {
+                            $statusName = $statusLabels[$history->new_status]
+                                ?? ucfirst(str_replace('_', ' ', $history->new_status));
+
+                            $handlingItems->push([
+                                'date' => $history->created_at,
+                                'sort_at' => $history->created_at,
+                                'action' => 'Status TRC: ' . $statusName,
+                                'description' => $history->note ?: 'Status penugasan TRC diperbarui.',
+                                'user_name' => $history->changedBy?->name ?? '-',
+                                'source' => 'TRC',
+                            ]);
+                        }
+                    }
+
+                    // Gabungkan dan urutkan berdasarkan waktu terbaru.
+                    $handlingItems = $handlingItems->sortByDesc('sort_at');
+                @endphp
+
+                @if ($handlingItems->isNotEmpty())
+                    <div class="space-y-5">
+                        @foreach ($handlingItems as $item)
+                            <div class="border-l-2 border-brand-500 pl-5">
+                                <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="font-medium text-gray-800 dark:text-white">
+                                        {{ $item['action'] }}
+                                    </p>
+
+                                    <span class="text-sm text-gray-500">
+                                        {{ \Carbon\Carbon::parse($item['date'])->format('d F Y H:i') }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                                    {{ $item['description'] ?: '-' }}
                                 </p>
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                                    {{ \Carbon\Carbon::parse($history->date)->format('d F Y') }}
-                                </span>
+
+                                <p class="mt-2 text-xs text-gray-400">
+                                    Dicatat oleh: {{ $item['user_name'] }}
+                                    <span class="ml-2 rounded bg-gray-100 px-2 py-1 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                        {{ $item['source'] }}
+                                    </span>
+                                </p>
                             </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-sm text-gray-500">
+                        Belum ada riwayat penanganan.
+                    </p>
+                @endif
 
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                Status:
-                                <span class="font-semibold text-brand-600 dark:text-brand-400">
-                                    {{ $history->status?->name ?? '-' }}
-                                </span>
-                            </p>
-
-                            <p class="mt-2 rounded-lg bg-gray-50 p-2.5 text-xs leading-relaxed text-gray-600 dark:bg-gray-800/50 dark:text-gray-300">
-                                {{ $history->desc ?: 'Tidak ada keterangan tambahan.' }}
-                            </p>
-
-                            <p class="mt-1.5 text-[11px] text-gray-400">
-                                Dicatat oleh: {{ $history->user?->name ?? '-' }}
-                            </p>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada riwayat penanganan.</p>
-                </div>
-            @endif
         </x-common.component-card>
     </div>
-
-    {{-- =====================================================================
-         10. MODAL KONFIRMASI HAPUS KUSTOM (DENGAN ANIMASI FADE + SCALE)
-    ====================================================================== --}}
-    <div id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-xs transition-opacity duration-200">
-
-        {{-- Kotak Dialog Modal --}}
-        <div id="deleteModalDialog"
-            class="w-full max-w-md scale-95 transform overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 opacity-0 shadow-2xl transition-all duration-200 dark:border-gray-700 dark:bg-gray-900">
-            <div class="flex items-start gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-                    </svg>
-                </div>
-
-                <div class="flex-1">
-                    <h3 id="deleteModalTitle" class="text-lg font-bold text-gray-900 dark:text-white">
-                        Konfirmasi Penghapusan
-                    </h3>
-                    <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-                        Apakah Anda yakin ingin menghapus <span id="deleteItemName" class="font-semibold text-gray-900 dark:text-white">data ini</span>? Tindakan ini bersifat permanen dan tidak dapat dibatalkan.
-                    </p>
-                </div>
-            </div>
-
-            {{-- Form Eksekusi DELETE --}}
-            <form id="deleteModalForm" method="POST" action="" data-loading-form data-loading-text="Menghapus..."
-                class="mt-6 flex items-center justify-end gap-3">
-                @csrf
-                @method('DELETE')
-
-                <button type="button" id="btnCancelDelete" onclick="closeDeleteModal()"
-                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:ring-2 focus:ring-gray-300 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-                    Batal
-                </button>
-
-                <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-red-700 active:scale-95">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                    </svg>
-                    <span>Ya, Hapus Data</span>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    {{-- =====================================================================
-         11. KOMPONEN PENDUKUNG UX KANTOR: TOAST NOTIFICATION & BACK TO TOP
-    ====================================================================== --}}
-    {{-- Toast Notification Mengambang (Pojok Kanan Bawah) --}}
-    <div id="officeToast" role="status" aria-live="polite"
-        class="pointer-events-none fixed right-5 bottom-5 z-50 flex translate-y-4 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 opacity-0 shadow-lg transition-all duration-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-            </svg>
-        </span>
-        <span id="officeToastMessage">Berhasil diproses</span>
-    </div>
-
-    {{-- Tombol Cepat Kembali ke Atas (Muncul saat halaman di-scroll) --}}
-    <button type="button" id="btnBackToTop" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        title="Kembali ke atas halaman"
-        class="pointer-events-none fixed right-5 bottom-5 z-40 flex h-10 w-10 translate-y-4 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 opacity-0 shadow-md backdrop-blur-xs transition-all duration-300 hover:bg-gray-100 active:scale-90 dark:border-gray-700 dark:bg-gray-800/90 dark:text-gray-200 dark:hover:bg-gray-700">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
-        </svg>
-    </button>
-
-    {{-- =====================================================================
-         12. STYLES & SCRIPTS (LEAFLET + OFFICE UX MICRO-INTERACTIONS)
-    ====================================================================== --}}
     @push('styles')
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     @endpush
-
     @push('scripts')
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-
-                // =============================================================
-                // 1. INISIALISASI PETA LEAFLET
-                // =============================================================
                 const latitude = {{ $incident->latitude ?? 'null' }};
                 const longitude = {{ $incident->longitude ?? 'null' }};
-                const mapContainer = document.getElementById('map');
-
                 if (latitude === null || longitude === null) {
-                    mapContainer.innerHTML = `
-                        <div class="flex h-full items-center justify-center bg-gray-50 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                            Koordinat lokasi belum tersedia.
-                        </div>
-                    `;
-                } else {
-                    const map = L.map('map').setView([latitude, longitude], 15);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    return;
+                }
+                const map = L.map('map').setView(
+                    [latitude, longitude],
+                    15
+                );
+                L.tileLayer(
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         maxZoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
-                    }).addTo(map);
-
-                    L.marker([latitude, longitude])
-                        .addTo(map)
-                        .bindPopup(`
-                            <div class="text-xs">
-                                <strong>Lokasi Kejadian</strong><br>
-                                Lat: ${latitude}<br>
-                                Lng: ${longitude}
-                            </div>
-                        `)
-                        .openPopup();
-                }
-
-                // =============================================================
-                // 2. ANTI-DOUBLE SUBMIT & LOADING STATE PADA FORM & TOMBOL NAVIGASI
-                // Mencegah duplikasi data saat koneksi internet kantor lambat.
-                // =============================================================
-                const spinnerSvg = `
-                    <svg class="h-4 w-4 animate-spin text-current" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                    </svg>
-                `;
-
-                document.querySelectorAll('form[data-loading-form]').forEach(form => {
-                    form.addEventListener('submit', function(e) {
-                        // Pastikan validasi HTML5 lolos sebelum mengunci tombol
-                        if (!form.checkValidity()) return;
-
-                        const submitBtn = form.querySelector('button[type="submit"]');
-                        if (submitBtn && !submitBtn.disabled) {
-                            const loadingText = form.getAttribute('data-loading-text') || 'Memproses...';
-                            submitBtn.disabled = true;
-                            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-                            submitBtn.innerHTML = `${spinnerSvg} <span>${loadingText}</span>`;
-                        }
-                    });
-                });
-
-                // Beri umpan balik visual instan saat tombol navigasi (Edit/Tambah/Kembali) diklik
-                document.querySelectorAll('a[data-nav-btn]').forEach(link => {
-                    link.addEventListener('click', function(e) {
-                        // Abaikan jika user membuka di tab baru (Ctrl+Click / Middle Click)
-                        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-
-                        this.classList.add('opacity-80', 'pointer-events-none');
-                        const textSpan = this.querySelector('span');
-                        if (textSpan) {
-                            textSpan.textContent = 'Membuka...';
-                        } else {
-                            this.innerHTML = `${spinnerSvg} Membuka...`;
-                        }
-                    });
-                });
-
-                // =============================================================
-                // 3. LIVE CHARACTER COUNTER PADA FORM PENOLAKAN
-                // =============================================================
-                const rejectTextarea = document.getElementById('validation_note');
-                const rejectCounter = document.getElementById('rejectCharCounter');
-
-                if (rejectTextarea && rejectCounter) {
-                    rejectTextarea.addEventListener('input', function() {
-                        const length = this.value.trim().length;
-                        rejectCounter.textContent = `${length} / min. 5 karakter`;
-
-                        if (length >= 5) {
-                            rejectCounter.classList.remove('text-gray-400', 'text-red-500');
-                            rejectCounter.classList.add('text-emerald-600', 'dark:text-emerald-400');
-                        } else {
-                            rejectCounter.classList.remove('text-emerald-600', 'dark:text-emerald-400');
-                            rejectCounter.classList.add('text-red-500');
-                        }
-                    });
-                }
-
-                // =============================================================
-                // 4. EVENT DELEGATION UNTUK TOMBOL MODAL HAPUS
-                // =============================================================
-                document.querySelectorAll('[data-delete-trigger]').forEach(button => {
-                    button.addEventListener('click', function() {
-                        const url = this.getAttribute('data-delete-url');
-                        const name = this.getAttribute('data-delete-name');
-                        openDeleteModal(url, name);
-                    });
-                });
-
-                // =============================================================
-                // 5. KEYBOARD SHORTCUTS UNTUK PRODUKTIVITAS KANTOR
-                // Alt + E : Langsung masuk ke halaman Edit Laporan
-                // =============================================================
-                document.addEventListener('keydown', function(event) {
-                    // Tutup modal dengan ESC
-                    if (event.key === 'Escape' && !deleteModal.classList.contains('hidden')) {
-                        closeDeleteModal();
-                        return;
                     }
-
-                    // Shortcut Alt + E untuk Edit Laporan (jika tidak sedang mengetik di input)
-                    const activeTag = document.activeElement.tagName.toLowerCase();
-                    if (event.altKey && event.key.toLowerCase() === 'e' && activeTag !== 'input' && activeTag !== 'textarea') {
-                        const editBtn = document.getElementById('btnEditReport');
-                        if (editBtn) {
-                            event.preventDefault();
-                            editBtn.click();
-                        }
-                    }
-                });
-
-                // =============================================================
-                // 6. TOMBOL SCROLL BACK TO TOP YANG HALUS
-                // =============================================================
-                const btnBackToTop = document.getElementById('btnBackToTop');
-                window.addEventListener('scroll', function() {
-                    if (window.scrollY > 350) {
-                        btnBackToTop.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-                        btnBackToTop.classList.add('opacity-100', 'translate-y-0');
-                    } else {
-                        btnBackToTop.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-                        btnBackToTop.classList.remove('opacity-100', 'translate-y-0');
-                    }
-                }, { passive: true });
+                ).addTo(map);
+                L.marker([
+                        latitude,
+                        longitude
+                    ])
+                    .addTo(map)
+                    .bindPopup(`
+                        <strong>Lokasi Kejadian</strong><br>
+                        Latitude: ${latitude}<br>
+                        Longitude: ${longitude}
+                    `)
+                    .openPopup();
             });
-
-            // =================================================================
-            // FUNGSI GLOBAL: MODAL KONFIRMASI HAPUS (ANIMASI SMOOTH)
-            // =================================================================
-            const deleteModal = document.getElementById('deleteModal');
-            const deleteModalDialog = document.getElementById('deleteModalDialog');
-            const deleteModalForm = document.getElementById('deleteModalForm');
-            const deleteItemName = document.getElementById('deleteItemName');
-            const btnCancelDelete = document.getElementById('btnCancelDelete');
-
-            function openDeleteModal(actionUrl, itemName) {
-                deleteModalForm.action = actionUrl;
-                deleteItemName.textContent = itemName;
-
-                deleteModal.classList.remove('hidden');
-                deleteModal.classList.add('flex');
-                document.body.classList.add('overflow-hidden');
-
-                // Jalankan animasi masuk pada frame berikutnya agar transisi CSS berjalan mulus
-                requestAnimationFrame(() => {
-                    deleteModal.classList.remove('opacity-0');
-                    deleteModalDialog.classList.remove('opacity-0', 'scale-95');
-                    deleteModalDialog.classList.add('opacity-100', 'scale-100');
-                });
-
-                // Fokuskan otomatis ke tombol Batal untuk mencegah salah tekan Enter
-                setTimeout(() => btnCancelDelete.focus(), 100);
-            }
-
-            function closeDeleteModal() {
-                deleteModal.classList.add('opacity-0');
-                deleteModalDialog.classList.remove('opacity-100', 'scale-100');
-                deleteModalDialog.classList.add('opacity-0', 'scale-95');
-
-                // Tunggu durasi transisi (200ms) selesai sebelum menyembunyikan elemen
-                setTimeout(() => {
-                    deleteModal.classList.add('hidden');
-                    deleteModal.classList.remove('flex');
-                    document.body.classList.remove('overflow-hidden');
-                }, 200);
-            }
-
-            // Tutup modal jika area gelap di luar kotak diklik
-            deleteModal.addEventListener('click', function(event) {
-                if (event.target === deleteModal) {
-                    closeDeleteModal();
-                }
-            });
-
-            // =================================================================
-            // FUNGSI GLOBAL: SALIN KOORDINAT & NOTIFIKASI TOAST
-            // =================================================================
-            let toastTimeout;
-            function showOfficeToast(message) {
-                const toast = document.getElementById('officeToast');
-                const toastMsg = document.getElementById('officeToastMessage');
-                const btnBackToTop = document.getElementById('btnBackToTop');
-
-                toastMsg.textContent = message;
-                // Geser tombol BackToTop sedikit ke atas agar tidak bertumpuk dengan Toast
-                if (btnBackToTop) btnBackToTop.classList.replace('bottom-5', 'bottom-20');
-
-                toast.classList.remove('opacity-0', 'translate-y-4');
-                toast.classList.add('opacity-100', 'translate-y-0');
-
-                clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(() => {
-                    toast.classList.add('opacity-0', 'translate-y-4');
-                    toast.classList.remove('opacity-100', 'translate-y-0');
-                    if (btnBackToTop) btnBackToTop.classList.replace('bottom-20', 'bottom-5');
-                }, 3000);
-            }
-
-            function copyCoordinates(coordsText) {
-                navigator.clipboard.writeText(coordsText).then(() => {
-                    const iconDefault = document.getElementById('iconCopyDefault');
-                    const iconSuccess = document.getElementById('iconCopySuccess');
-                    const textLabel = document.getElementById('textCopyCoords');
-
-                    iconDefault.classList.add('hidden');
-                    iconSuccess.classList.remove('hidden');
-                    textLabel.textContent = 'Tersalin!';
-
-                    showOfficeToast(`Koordinat (${coordsText}) disalin ke clipboard`);
-
-                    setTimeout(() => {
-                        iconDefault.classList.remove('hidden');
-                        iconSuccess.classList.add('hidden');
-                        textLabel.textContent = 'Salin Koordinat';
-                    }, 2000);
-                });
-            }
-
-            // =================================================================
-            // FUNGSI GLOBAL: TUTUP ALERT ERROR DENGAN ANIMASI FADE
-            // =================================================================
-            function dismissAlert(alertId) {
-                const alertEl = document.getElementById(alertId);
-                if (!alertEl) return;
-                alertEl.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => alertEl.remove(), 300);
-            }
         </script>
     @endpush
 @endsection

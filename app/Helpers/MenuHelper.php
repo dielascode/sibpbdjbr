@@ -15,6 +15,7 @@ class MenuHelper
             ['name' => 'Data Barang', 'path' => route('stocks.index')],
             ['name' => 'Penerimaan Barang', 'path' => route('receipts.index')],
             ['name' => 'Pengeluaran Barang', 'path' => route('expenses.index')],
+            ['name' => 'Permintaan TRC', 'path' => route('logistic.trc-requests.index')],
             [
                 'name' => 'Master Data',
                 'subItems' => [

@@ -163,4 +163,8 @@ class IncidentReport extends Model
     {
         return $this->validation_status === 'approved';
     }
+    public function trcAssignments()
+    {
+        return $this->hasMany(TrcAssignment::class, 'incident_report_id');
+    }
 }

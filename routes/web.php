@@ -554,6 +554,10 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
 
     Route::middleware('role:admin_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
+        Route::post(
+            'incident_reports/{incidentReport}/trc-assignments',
+            [\App\Http\Controllers\TrcAssignmentController::class, 'store']
+        )->name('incident_reports.trc-assignments.store');
         Route::resource('incident_docs', IncidentDocsController::class)
             ->only(['edit', 'update', 'destroy'])
             ->parameters(['incident_docs' => 'incidentDoc']);
@@ -604,6 +608,16 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             ->name('validations.approve');
         Route::post('/validasi-laporan/{incidentReport}/reject', [IncidentValidationController::class, 'reject'])
             ->name('validations.reject');
+        // Verifikasi laporan akhir TRC
+        Route::post(
+            '/incident_reports/{incidentReport}/trc-assignments/{assignment}/final-report/approve',
+            [IncidentReportController::class, 'approveTrcFinalReport']
+        )->name('incident_reports.trc-final-report.approve');
+
+        Route::post(
+            '/incident_reports/{incidentReport}/trc-assignments/{assignment}/final-report/revision',
+            [IncidentReportController::class, 'requestTrcFinalReportRevision']
+        )->name('incident_reports.trc-final-report.revision');
     });
 
     // ===== LOGISTIK =====
@@ -661,6 +675,28 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
         Route::post('expenses/{expense}/reject', [ExpenseHistoryController::class, 'reject'])
             ->middleware('role:super_admin,kepala_logistik')
             ->name('expenses.reject');
+        
+        // Permintaan Logistik TRC
+        Route::get('/logistic-trc-requests', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'index'
+        ])->name('logistic.trc-requests.index');
+
+        Route::patch('/logistic-trc-requests/{id}/review', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'review'
+        ])->name('logistic.trc-requests.review');
+
+        Route::patch('/logistic-trc-requests/{id}/prepare', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'prepare'
+        ])->name('logistic.trc-requests.prepare');
+
+        Route::post('/logistic-trc-requests/{id}/distribute', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'distribute'
+        ])->name('logistic.trc-requests.distribute');
+
         // ===== LOGISTIK =====
 
         // Dashboard Logistik beserta statistik dan aktivitas terbaru

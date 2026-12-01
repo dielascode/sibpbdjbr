@@ -18,6 +18,7 @@ class RoleUserSeeder extends Seeder
             ['name' => 'Kepala Divisi Prabencana', 'email' => 'kepala.prabencana@sibpbd.test', 'role' => 'kepala_prabencana',],
             ['name' => 'Kepala Divisi Pusdalops', 'email' => 'kepala.pusdalop@sibpbd.test', 'role' => 'kepala_pusdalop',],
             ['name' => 'Kepala Divisi Logistik', 'email' => 'kepala.logistik@sibpbd.test', 'role' => 'kepala_logistik',],
+            ['name' => 'Petugas TRC', 'email' => 'trc@sibpbd.test', 'role' => 'trc']
         ];
 
         foreach ($users as $u) {

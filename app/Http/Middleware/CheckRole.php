@@ -86,6 +86,13 @@ class CheckRole
                     'validations.approve',
                     'validations.reject',
                 ], true);
+            
+            // Kepala Pusdalops boleh menyetujui atau meminta revisi laporan akhir TRC
+            $isTrcFinalReportReview = $user->role === 'kepala_pusdalop'
+                && in_array($routeName, [
+                    'incident_reports.trc-final-report.approve',
+                    'incident_reports.trc-final-report.revision',
+                ], true);
 
             // Kepala Logistik boleh menyetujui/menolak pengeluaran
             $isExpenseReview = $user->role === 'kepala_logistik'
@@ -93,7 +100,9 @@ class CheckRole
                     'expenses.approve',
                     'expenses.reject',
                 ], true);
-
+            // Kepala Logistik boleh menyetujui atau menolak permintaan barang TRC
+            $isTrcRequestReview = $user->role === 'kepala_logistik'
+                && $routeName === 'logistic.trc-requests.review';
             if (
                 $isForm ||
                 (
@@ -102,6 +111,8 @@ class CheckRole
                     && !$isReceiptReview
                     && !$isValidationReview
                     && !$isExpenseReview
+                    && !$isTrcFinalReportReview
+                    && !$isTrcRequestReview
                 )
             ) {
                 abort(

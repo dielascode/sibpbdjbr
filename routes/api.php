@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\PrabencanaController;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\PublicDataController;
 use App\Http\Controllers\Api\PusdalopController;
+use App\Http\Controllers\Api\TrcController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.')->group(function () {
@@ -28,6 +29,10 @@ Route::prefix('v1')->name('api.')->group(function () {
         ->middleware('throttle:6,1')
         ->name('login');
 
+    Route::post('/trc/login', [AuthController::class, 'loginTrc'])
+        ->middleware('throttle:6,1')
+        ->name('trc.login');
+
     Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/me', [AuthController::class, 'me'])
@@ -35,6 +40,32 @@ Route::prefix('v1')->name('api.')->group(function () {
 
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
+        
+                // API TRC
+        Route::prefix('trc')->name('trc.')
+        ->controller(TrcController::class)
+        ->group(function () {
+            Route::get('/assignments', 'index')
+                ->name('assignments.index');
+
+            Route::get('/assignments/{id}', 'show')
+                ->name('assignments.show');
+
+            Route::patch('/assignments/{id}/status', 'updateStatus')
+                ->name('assignments.update-status');
+
+            Route::post('/assignments/{id}/situation-reports', 'storeSituationReport')
+                ->name('assignments.situation-reports.store');
+            Route::post('/assignments/{id}/resource-requests', 'storeResourceRequest')
+                ->name('assignments.resource-requests.store');
+            Route::post('/assignments/{id}/final-report', 'storeFinalReport')
+                ->name('assignments.final-report.store');
+            Route::patch(
+                '/assignments/{assignmentId}/resource-requests/{requestId}/receipt',
+                'confirmResourceReceipt'
+            )->name('assignments.resource-requests.receipt');
+        });
+
 
         Route::prefix('pusdalop')->name('pusdalop.')
             ->controller(PusdalopController::class)
@@ -133,6 +164,24 @@ Route::prefix('v1')->name('api.')->group(function () {
                 '/stok/{id}',
                 [LogisticController::class, 'detailStok']
             );
+            Route::get('/permintaan-trc', [
+                LogisticController::class,
+                'indexTrcResourceRequests',
+            ])->name('permintaan-trc.index');
+
+            Route::patch('/permintaan-trc/{id}/review', [
+                LogisticController::class,
+                'reviewTrcResourceRequest',
+            ])->name('permintaan-trc.review');
+            Route::patch('/permintaan-trc/{id}/preparation', [
+                LogisticController::class,
+                'prepareTrcResourceRequest',
+            ])->name('permintaan-trc.preparation');
+
+            Route::post('/permintaan-trc/{id}/distribution', [
+                LogisticController::class,
+                'distributeTrcResourceRequest',
+            ])->name('permintaan-trc.distribution');
         });
 
         Route::prefix('prabencana')->controller(PrabencanaController::class)->group(function () {
