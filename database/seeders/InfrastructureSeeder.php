@@ -18,9 +18,9 @@ class InfrastructureSeeder extends Seeder
             ['name' => 'Ibadah',           'category' => 'ibadah'],
             ['name' => 'Jembatan',         'category' => 'transportasi'],
             ['name' => 'Jalan',            'category' => 'transportasi'],
-            ['name' => 'Dinding Penahan',  'category' => 'pengairan'],
-            ['name' => 'Tanggul',          'category' => 'pengairan'],
-            ['name' => 'Irigasi',          'category' => 'pengairan'],
+            // ['name' => 'Dinding Penahan',  'category' => 'pengairan'],
+            // ['name' => 'Tanggul',          'category' => 'pengairan'],
+            // ['name' => 'Irigasi',          'category' => 'pengairan'],
         ];
 
         foreach ($data as $row) {
