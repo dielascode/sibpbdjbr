@@ -1,32 +1,129 @@
 {{-- Notification Dropdown Component --}}
 @php
+    use App\Models\IncidentReport;
     use App\Models\ReceiptHistory;
     use Carbon\Carbon;
 
     $authUser = Auth::user();
     $role = $authUser?->role;
-    $activeLocale = app()->getLocale();
-    $notificationItems = collect();
+    $mappedNotifications = collect();
+
+    $mapReceiptNotification = function (ReceiptHistory $item) {
+        $isPending = $item->status === 'pending';
+        $isApproved = $item->status === 'approved';
+        $rawTimestamp = $isPending
+            ? $item->submitted_at ?? $item->created_at
+            : $item->reviewed_at ?? $item->updated_at;
+
+        $timeLabel = $rawTimestamp ? Carbon::parse($rawTimestamp)->locale('id')->diffForHumans() : '-';
+
+        if ($isPending) {
+            $title = 'Menunggu Persetujuan';
+            $actorName = $item->user?->name ?? 'Admin Logistik';
+            $message = "{$actorName} mengajukan barang masuk {$item->rec_number} untuk divalidasi.";
+        } elseif ($isApproved) {
+            $title = 'Penerimaan Disetujui';
+            $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
+            $message = "Penerimaan {$item->rec_number} disetujui oleh {$reviewerName} dan stok telah masuk.";
+        } else {
+            $title = 'Penerimaan Ditolak';
+            $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
+            $reason = $item->rejection_reason ? " Alasan: {$item->rejection_reason}" : '';
+            $message = "Penerimaan {$item->rec_number} ditolak oleh {$reviewerName}.{$reason}";
+        }
+
+        return [
+            'key' => "receipt:{$item->id}:{$item->status}:{$rawTimestamp}",
+            'sort_at' => $rawTimestamp ? Carbon::parse($rawTimestamp)->timestamp : 0,
+            'status' => $item->status,
+            'title' => $title,
+            'message' => $message,
+            'meta_primary' => $item->rec_number,
+            'meta_secondary' => $item->storage?->name,
+            'time' => $timeLabel,
+            'url' => route('receipts.show', $item->id),
+        ];
+    };
+
+    $mapIncidentNotification = function (IncidentReport $item) use ($role) {
+        $isPending = $item->validation_status === 'pending';
+        $isApproved = $item->validation_status === 'approved';
+        $rawTimestamp = $isPending
+            ? $item->created_at ?? $item->date
+            : $item->validated_at ?? $item->updated_at;
+
+        $timeLabel = $rawTimestamp ? Carbon::parse($rawTimestamp)->locale('id')->diffForHumans() : '-';
+        $incidentName = $item->incident?->name ?? ($item->event?->name ?? 'Kejadian Bencana');
+        $locationParts = array_filter([$item->village?->name, $item->subdistrict?->name]);
+        $location = !empty($locationParts) ? implode(', ', $locationParts) : ($item->hamlet ?? '-');
+
+        if ($isPending) {
+            $title = 'Menunggu Validasi';
+            $actorName = $item->user?->name ?? 'Admin Pusdalops';
+            $message = "{$actorName} menginputkan data kejadian {$incidentName} ({$location}) untuk divalidasi.";
+            $url = route('validations.index');
+        } elseif ($isApproved) {
+            $title = 'Laporan Divalidasi';
+            $validatorName = $item->validator?->name ?? 'Kepala Pusdalops';
+            $message = "Laporan kejadian {$incidentName} ({$location}) telah divalidasi oleh {$validatorName}.";
+            $url = route('incident_reports.show', $item->id);
+        } else {
+            $title = 'Laporan Ditolak';
+            $validatorName = $item->validator?->name ?? 'Kepala Pusdalops';
+            $note = $item->validation_note ? " Catatan: {$item->validation_note}" : '';
+            $message = "Laporan kejadian {$incidentName} ({$location}) ditolak oleh {$validatorName}.{$note}";
+            $url = route('incident_reports.show', $item->id);
+        }
+
+        return [
+            'key' => "incident:{$item->id}:{$item->validation_status}:{$rawTimestamp}",
+            'sort_at' => $rawTimestamp ? Carbon::parse($rawTimestamp)->timestamp : 0,
+            'status' => $item->validation_status,
+            'title' => $title,
+            'message' => $message,
+            'meta_primary' => $incidentName,
+            'meta_secondary' => $location,
+            'time' => $timeLabel,
+            'url' => $url,
+        ];
+    };
 
     if ($authUser) {
         if ($role === 'kepala_logistik') {
-            $notificationItems = ReceiptHistory::with(['user', 'storage'])
+            $mappedNotifications = ReceiptHistory::with(['user', 'storage'])
                 ->where('status', 'pending')
                 ->has('details')
                 ->orderByDesc('submitted_at')
                 ->latest()
                 ->take(15)
-                ->get();
+                ->get()
+                ->map($mapReceiptNotification);
         } elseif ($role === 'admin_logistik') {
-            $notificationItems = ReceiptHistory::with(['reviewer', 'storage'])
+            $mappedNotifications = ReceiptHistory::with(['reviewer', 'storage'])
                 ->where('user_id', $authUser->id)
                 ->whereIn('status', ['approved', 'rejected'])
                 ->orderByDesc('reviewed_at')
                 ->latest()
                 ->take(15)
-                ->get();
+                ->get()
+                ->map($mapReceiptNotification);
+        } elseif ($role === 'kepala_pusdalop') {
+            $mappedNotifications = IncidentReport::with(['user', 'incident', 'event', 'village', 'subdistrict'])
+                ->where('validation_status', 'pending')
+                ->latest('created_at')
+                ->take(15)
+                ->get()
+                ->map($mapIncidentNotification);
+        } elseif ($role === 'admin_pusdalop') {
+            $mappedNotifications = IncidentReport::with(['validator', 'incident', 'event', 'village', 'subdistrict'])
+                ->whereIn('validation_status', ['approved', 'rejected'])
+                ->orderByDesc('validated_at')
+                ->latest()
+                ->take(15)
+                ->get()
+                ->map($mapIncidentNotification);
         } elseif ($role === 'super_admin') {
-            $notificationItems = ReceiptHistory::with(['user', 'reviewer', 'storage'])
+            $receiptNotifs = ReceiptHistory::with(['user', 'reviewer', 'storage'])
                 ->where(function ($query) {
                     $query
                         ->where(function ($q) {
@@ -36,51 +133,39 @@
                 })
                 ->orderByDesc('updated_at')
                 ->take(15)
-                ->get();
+                ->get()
+                ->map($mapReceiptNotification);
+
+            $incidentNotifs = IncidentReport::with(['user', 'validator', 'incident', 'event', 'village', 'subdistrict'])
+                ->whereIn('validation_status', ['pending', 'approved', 'rejected'])
+                ->orderByDesc('updated_at')
+                ->take(15)
+                ->get()
+                ->map($mapIncidentNotification);
+
+            $mappedNotifications = $receiptNotifs
+                ->concat($incidentNotifs)
+                ->sortByDesc('sort_at')
+                ->take(15)
+                ->values();
         }
     }
 
-    $mappedNotifications = $notificationItems
-        ->map(function (ReceiptHistory $item) use ($activeLocale) {
-            $isPending = $item->status === 'pending';
-            $isApproved = $item->status === 'approved';
-            $rawTimestamp = $isPending
-                ? $item->submitted_at ?? $item->created_at
-                : $item->reviewed_at ?? $item->updated_at;
-
-            $timeLabel = $rawTimestamp ? Carbon::parse($rawTimestamp)->locale('id')->diffForHumans() : '-';
-
-            if ($isPending) {
-                $title = 'Menunggu Persetujuan';
-                $actorName = $item->user?->name ?? 'Admin Logistik';
-                $message = "{$actorName} mengajukan barang masuk {$item->rec_number} untuk divalidasi.";
-            } elseif ($isApproved) {
-                $title = 'Penerimaan Disetujui';
-                $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
-                $message = "Penerimaan {$item->rec_number} disetujui oleh {$reviewerName} dan stok telah masuk.";
-            } else {
-                $title = 'Penerimaan Ditolak';
-                $reviewerName = $item->reviewer?->name ?? 'Kepala Logistik';
-                $reason = $item->rejection_reason ? " Alasan: {$item->rejection_reason}" : '';
-                $message = "Penerimaan {$item->rec_number} ditolak oleh {$reviewerName}.{$reason}";
-            }
-
-            return [
-                'key' => "{$item->id}:{$item->status}:{$rawTimestamp}",
-                'id' => $item->id,
-                'rec_number' => $item->rec_number,
-                'status' => $item->status,
-                'title' => $title,
-                'message' => $message,
-                'storage' => $item->storage?->name,
-                'time' => $timeLabel,
-                'url' => route('receipts.show', $item->id),
-            ];
-        })
-        ->values();
-
+    $mappedNotifications = $mappedNotifications->values();
     $allKeys = $mappedNotifications->pluck('key')->values();
     $storageKey = 'sibpbd_read_notifications_' . ($authUser?->id ?? 'guest');
+
+    $viewAllUrl = match ($role) {
+        'kepala_pusdalop' => route('validations.index'),
+        'admin_pusdalop' => route('incident_reports.index'),
+        default => route('receipts.index'),
+    };
+
+    $viewAllLabel = match ($role) {
+        'kepala_pusdalop' => 'Lihat Semua Validasi Kejadian',
+        'admin_pusdalop' => 'Lihat Semua Data Kejadian',
+        default => 'Lihat Semua Penerimaan Barang',
+    };
 @endphp
 
 <div class="relative" x-data="{
@@ -230,11 +315,11 @@
                             <span
                                 class="flex flex-wrap items-center gap-1.5 text-gray-500 text-theme-xs dark:text-gray-400">
                                 <span class="font-medium text-gray-700 dark:text-gray-300">
-                                    {{ $notification['rec_number'] }}
+                                    {{ $notification['meta_primary'] }}
                                 </span>
-                                @if (!empty($notification['storage']))
+                                @if (!empty($notification['meta_secondary']))
                                     <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
-                                    <span>{{ $notification['storage'] }}</span>
+                                    <span>{{ $notification['meta_secondary'] }}</span>
                                 @endif
                                 <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
                                 <span>{{ $notification['time'] }}</span>
@@ -244,15 +329,15 @@
                 </li>
             @empty
                 <li class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                    Belum ada notifikasi penerimaan barang.
+                    Belum ada notifikasi.
                 </li>
             @endforelse
         </ul>
 
         <!-- View All Button -->
-        <a href="{{ route('receipts.index') }}"
+        <a href="{{ $viewAllUrl }}"
             class="mt-3 flex justify-center rounded-lg border border-gray-300 bg-white p-2.5 text-theme-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.03] dark:hover:text-white">
-            Lihat Semua Penerimaan Barang
+            {{ $viewAllLabel }}
         </a>
     </div>
     <!-- Dropdown End -->
