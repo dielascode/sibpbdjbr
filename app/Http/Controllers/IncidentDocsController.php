@@ -6,6 +6,7 @@ use App\Models\IncidentDocs;
 use App\Models\IncidentReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
@@ -31,13 +32,7 @@ class IncidentDocsController extends Controller
             ],
         ]);
 
-        $filePath = $request->file('file_path')->store('incident-docs', 'public');
-
-        if ($filePath === false) {
-            throw new RuntimeException('Dokumen insiden gagal disimpan.');
-        }
-
-        $validated['file_path'] = $filePath;
+        $validated['file_path'] = $this->storeUploadedDocument($request->file('file_path'));
         $validated['incident_reports_id'] = $incidentReport->id;
         $validated['user_id'] = auth()->id() ?? $incidentReport->user_id;
 
@@ -70,13 +65,10 @@ class IncidentDocsController extends Controller
         $oldFilePath = $incidentDoc->file_path;
 
         if ($request->hasFile('file_path')) {
-            $filePath = $request->file('file_path')->store('incident-docs', 'public');
-
-            if ($filePath === false) {
-                throw new RuntimeException('Dokumen insiden gagal disimpan.');
-            }
-
-            $validated['file_path'] = $filePath;
+            $validated['file_path'] = $this->storeUploadedDocument(
+                $request->file('file_path'),
+                $oldFilePath
+            );
         } else {
             unset($validated['file_path']);
         }
@@ -90,5 +82,35 @@ class IncidentDocsController extends Controller
         return redirect()
             ->route('incident_reports.show', $incidentDoc->incident_reports_id)
             ->with('success', 'Dokumen insiden berhasil diperbarui.');
+    }
+
+    private function storeUploadedDocument(UploadedFile $file, ?string $ignorePath = null): string
+    {
+        $baseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = $file->getClientOriginalExtension();
+        $safeBaseName = trim((string) preg_replace('/[^\pL\pN\s._-]/u', '_', $baseName));
+
+        if ($safeBaseName === '') {
+            $safeBaseName = 'dokumen';
+        }
+
+        $disk = Storage::disk('public');
+        $fileName = $extension !== '' ? "{$safeBaseName}.{$extension}" : $safeBaseName;
+        $targetPath = "incident-docs/{$fileName}";
+        $counter = 1;
+
+        while ($targetPath !== $ignorePath && $disk->exists($targetPath)) {
+            $fileName = $extension !== '' ? "{$safeBaseName}-{$counter}.{$extension}" : "{$safeBaseName}-{$counter}";
+            $targetPath = "incident-docs/{$fileName}";
+            $counter++;
+        }
+
+        $storedPath = $file->storeAs('incident-docs', $fileName, 'public');
+
+        if ($storedPath === false) {
+            throw new RuntimeException('Dokumen insiden gagal disimpan.');
+        }
+
+        return $storedPath;
     }
 }
