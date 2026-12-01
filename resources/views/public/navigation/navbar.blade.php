@@ -16,6 +16,7 @@
                 <li><a href="{{ route('public.profil') }}" class="{{ request()->routeIs('public.profil') ? 'active' : '' }}" @if(request()->routeIs('public.profil')) aria-current="page" @endif>Profil</a></li>
                 <li><a href="{{ route('public.informasi') }}" class="{{ request()->routeIs('public.informasi') ? 'active' : '' }}" @if(request()->routeIs('public.informasi')) aria-current="page" @endif>Informasi</a></li>
                 <li><a href="{{ route('berita.index') }}" class="{{ request()->routeIs('berita.*') ? 'active' : '' }}" @if(request()->routeIs('berita.*')) aria-current="page" @endif>Berita</a></li>
+                <li><a href="{{ route('public.data') }}" class="{{ request()->routeIs('public.data') ? 'active' : '' }}" @if(request()->routeIs('public.data')) aria-current="page" @endif>Data</a></li>
                 <li><a href="#pusdalops" class="js-kontak">Kontak</a></li>
             </ul>
 
@@ -38,6 +39,7 @@
             <a href="{{ route('public.profil') }}" @if(request()->routeIs('public.profil')) aria-current="page" @endif>Profil</a>
             <a href="{{ route('public.informasi') }}" @if(request()->routeIs('public.informasi')) aria-current="page" @endif>Informasi</a>
             <a href="{{ route('berita.index') }}" @if(request()->routeIs('berita.*')) aria-current="page" @endif>Berita</a>
+            <a href="{{ route('public.data') }}" @if(request()->routeIs('public.data')) aria-current="page" @endif>Data</a>
             <a href="#pusdalops" class="js-kontak">Kontak</a>
         </div>
     </div>

@@ -33,8 +33,8 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
   ───────────────────────────────────────────── */
   (function initMobileMenu() {
     var toggle = root.querySelector('#ps-hamburger');
-    var menu   = root.querySelector('#ps-mobile-menu');
-    var iconOpen  = root.querySelector('#ps-icon-open');
+    var menu = root.querySelector('#ps-mobile-menu');
+    var iconOpen = root.querySelector('#ps-icon-open');
     var iconClose = root.querySelector('#ps-icon-close');
     if (!toggle || !menu) return;
 
@@ -42,7 +42,7 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
       var isOpen = menu.classList.toggle('open');
       toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-      if (iconOpen)  iconOpen.style.display  = isOpen ? 'none'  : 'block';
+      if (iconOpen) iconOpen.style.display = isOpen ? 'none' : 'block';
       if (iconClose) iconClose.style.display = isOpen ? 'block' : 'none';
     });
 
@@ -52,7 +52,7 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
         menu.classList.remove('open');
         toggle.setAttribute('aria-expanded', 'false');
         menu.setAttribute('aria-hidden', 'true');
-        if (iconOpen)  iconOpen.style.display  = 'block';
+        if (iconOpen) iconOpen.style.display = 'block';
         if (iconClose) iconClose.style.display = 'none';
       });
     });
@@ -187,8 +187,8 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
 
     triggers.forEach(function (trigger) {
       trigger.addEventListener('click', function () {
-        var item  = trigger.closest('.ps-faq-item');
-        var body  = item  ? item.querySelector('.ps-faq-body') : null;
+        var item = trigger.closest('.ps-faq-item');
+        var body = item ? item.querySelector('.ps-faq-body') : null;
         if (!item || !body) return;
 
         var isOpen = item.classList.toggle('open');
@@ -223,7 +223,7 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
     if (!statEls.length) return;
 
     var triggered = false;
-    var section   = root.querySelector('#ps-stats-section');
+    var section = root.querySelector('#ps-stats-section');
     if (!section) return;
 
     var observer = new IntersectionObserver(function (entries) {
@@ -234,15 +234,15 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
         observer.disconnect();
 
         statEls.forEach(function (el) {
-          var target   = parseInt(el.getAttribute('data-target') || '0', 10);
+          var target = parseInt(el.getAttribute('data-target') || '0', 10);
           var duration = 1800;
-          var start    = null;
+          var start = null;
 
           function tick(ts) {
             if (!start) start = ts;
             var progress = Math.min((ts - start) / duration, 1);
-            var eased    = 1 - Math.pow(1 - progress, 3); // cubic ease-out
-            var current  = Math.floor(eased * target);
+            var eased = 1 - Math.pow(1 - progress, 3); // cubic ease-out
+            var current = Math.floor(eased * target);
             el.textContent = current.toLocaleString('id-ID');
             if (progress < 1) {
               requestAnimationFrame(tick);
@@ -259,9 +259,9 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
     observer.observe(section);
   })();
 
-/* ─────────────────────────────────────────────
-     8. PROFIL PAGE (hanya aktif jika [data-ps-profile] ada)
-  ───────────────────────────────────────────── */
+  /* ─────────────────────────────────────────────
+       8. PROFIL PAGE (hanya aktif jika [data-ps-profile] ada)
+    ───────────────────────────────────────────── */
   (function initProfilePage() {
     var page = root.querySelector('[data-ps-profile]');
     if (!page) return;
@@ -394,3 +394,226 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
   var cta = root.querySelector('.inf-cta');
   if (cta) cta.addEventListener('click', function (e) { e.preventDefault(); document.getElementById('inf-main').scrollIntoView({ behavior: 'smooth' }); });
 })();
+
+/* Halaman Data — vanilla JS (ES module). Port dari src/DataPage.tsx.
+ * Mengambil data dari endpoint Laravel internal (kontrak rencana) atau fixture SIMULASI UI.
+ * Browser tidak pernah memanggil API BMKG langsung. */
+import { createWeatherScene, classifyWeather, iconSvg, isNightHour, CONDITIONS } from './weather-engine.js';
+import { SIM_LABEL, simForecast, simAlerts, simQuakesLatest, simQuakesM5, simQuakesFelt } from './public-data-simulation.js';
+
+var root = document.querySelector('[data-dt]');
+if (root) {
+  var cfg = JSON.parse(root.dataset.config || '{}');
+  var q = function (s) { return root.querySelector(s); };
+  var qa = function (s) { return [].slice.call(root.querySelectorAll(s)); };
+  var state = { mode: cfg.mode === 'api' ? 'api' : 'simulation', alertSim: 'active', day: 0, slot: 0, fc: null, ql: null, al: null };
+  var regions = cfg.regions || [];
+  var scene = createWeatherScene(q('[data-dt-canvas]'));
+
+  var HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], HARIF = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var ARAH = { N: 'Utara', NE: 'Timur Laut', E: 'Timur', SE: 'Tenggara', S: 'Selatan', SW: 'Barat Daya', W: 'Barat', NW: 'Barat Laut' };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function parse(s) { var m = String(s).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(NaN); }
+  var hour = function (s) { return parse(s.local_datetime).getHours(); };
+  var dayL = function (s) { var d = parse(s.local_datetime); return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()]; };
+  var dayF = function (s) { var d = parse(s.local_datetime); return HARIF[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); };
+  function stamp(s) {
+    if (!s) return '—';
+    var d = /T|Z$/.test(s) ? new Date(s) : parse(s);
+    return isNaN(d) ? s : d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + '.' + pad(d.getMinutes());
+  }
+  var sim = function () { return state.mode === 'simulation'; };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') < 0) throw new Error('Endpoint belum tersedia (' + r.status + ')');
+      return r.json();
+    });
+  }
+  // Hasil: {status:'success'|'empty'|'error', data, message, fetchedAt}
+  function load(simFn, apiFn, isEmpty) {
+    var p = sim() ? wait(450).then(simFn) : apiFn();
+    return p.then(function (d) { return { status: isEmpty(d) ? 'empty' : 'success', data: d, fetchedAt: new Date().toISOString() }; })
+      .catch(function (e) { return { status: 'error', message: e.message, fetchedAt: new Date().toISOString() }; });
+  }
+  var skel = function (h) { return '<div class="dt-skel" style="height:' + h + 'px" aria-busy="true"></div>'; };
+  var state$ = function (cls, title, text, extra) { return '<div class="dt-state ' + cls + '"' + (cls ? ' role="alert"' : '') + '>' + (title ? '<h3>' + title + '</h3>' : '') + '<p>' + text + '</p>' + (extra || '') + '</div>'; };
+
+  /* ---------- Lokasi ---------- */
+  var selK = q('[data-dt-kec]'), selD = q('[data-dt-desa]'), locNote = q('[data-dt-locnote]');
+  function fillLocation() {
+    if (sim()) {
+      selK.innerHTML = '<option>Wilayah contoh (simulasi)</option>'; selD.innerHTML = '<option>Lokasi simulasi</option>';
+      selK.disabled = selD.disabled = true; locNote.hidden = true; return;
+    }
+    selK.disabled = !regions.length;
+    selK.innerHTML = '<option value="">Pilih kecamatan</option>' + regions.map(function (k) { return '<option>' + esc(k.name) + '</option>'; }).join('');
+    selD.innerHTML = '<option value="">Pilih desa/kelurahan</option>'; selD.disabled = true;
+    locNote.hidden = regions.length > 0;
+  }
+  selK.addEventListener('change', function () {
+    var k = regions.filter(function (r) { return r.name === selK.value; })[0];
+    selD.innerHTML = '<option value="">Pilih desa/kelurahan</option>' + (k ? k.desa : []).map(function (d) { return '<option>' + esc(d.name) + '</option>'; }).join('');
+    selD.disabled = !k; loadForecast();
+  });
+  selD.addEventListener('change', loadForecast);
+  function adm4() {
+    if (sim()) return 'SIMULASI';
+    var k = regions.filter(function (r) { return r.name === selK.value; })[0];
+    var d = k && k.desa.filter(function (x) { return x.name === selD.value; })[0];
+    return d ? d.adm4 : '';
+  }
+
+  /* ---------- Prakiraan + hero ---------- */
+  var nowEl = q('[data-dt-now]'), fcEl = q('[data-dt-forecast]');
+  function loadForecast() {
+    state.fc = null; var code = adm4();
+    if (!code) { renderForecast(); return; }
+    renderForecast();
+    load(function () { return simForecast(); },
+      function () { return getJson(cfg.api.forecast + '?adm4=' + encodeURIComponent(code)).then(function (j) { return { lokasi: j.lokasi || {}, analysis_date: j.analysis_date, cuaca: j.cuaca || (j.data && j.data[0] && j.data[0].cuaca) || [] }; }); },
+      function (d) { return !d.cuaca || !d.cuaca.length; }).then(function (r) {
+        state.fc = r;
+        if (r.data) { var nowD = new Date(), best = [0, 0]; r.data.cuaca.forEach(function (day, di) { day.forEach(function (s, si) { if (parse(s.local_datetime) <= nowD) best = [di, si]; }); }); state.day = best[0]; state.slot = best[1]; }
+        renderForecast(); renderSources();
+      });
+  }
+  function cur() { var f = state.fc && state.fc.data; return f && f.cuaca[state.day] && f.cuaca[state.day][state.slot]; }
+
+  function chart(slots, pick, field, unit, label) {
+    var W = 720, H = 170, l = 36, r = 12, t = 16, b = 26;
+    var vals = slots.map(function (s) { return s[field]; });
+    var min = Math.floor(Math.min.apply(null, vals) - 1), max = Math.ceil(Math.max.apply(null, vals) + 1);
+    var x = function (i) { return l + (i / (slots.length - 1)) * (W - l - r); };
+    var y = function (v) { return t + (1 - (v - min) / (max - min || 1)) * (H - t - b); };
+    var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+    var area = d + ' L' + x(vals.length - 1) + ' ' + (H - b) + ' L' + x(0) + ' ' + (H - b) + ' Z';
+    var g = [min, Math.round((min + max) / 2), max].map(function (tk) { return '<g><line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(tk) + '" y2="' + y(tk) + '" class="dt-grid"/><text x="' + (l - 8) + '" y="' + (y(tk) + 4) + '" text-anchor="end">' + tk + '</text></g>'; }).join('');
+    var days = [0, 1, 2].map(function (di) { return '<g><line x1="' + x(di * 8) + '" x2="' + x(di * 8) + '" y1="' + t + '" y2="' + (H - b) + '" class="dt-daysep"/><text x="' + (x(di * 8) + 6) + '" y="' + (H - 8) + '">' + dayL(slots[di * 8]) + '</text></g>'; }).join('');
+    return '<figure class="dt-chart"><figcaption>' + label + ' <small>(' + unit + ')</small></figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik ' + label + ' selama tiga hari">' + g + days +
+      '<path d="' + area + '" class="dt-area"/><path d="' + d + '" class="dt-line" pathLength="1"/><circle cx="' + x(pick) + '" cy="' + y(vals[pick]) + '" r="5" class="dt-dot"/><text x="' + x(pick) + '" y="' + (y(vals[pick]) - 12) + '" text-anchor="middle" class="dt-val">' + vals[pick] + unit + '</text></svg></figure>';
+  }
+
+  function renderForecast() {
+    qa('[data-dt-sim]').forEach(function (e) { e.hidden = !sim(); });
+    var fc = state.fc, s = cur();
+    if (!adm4()) {
+      fcEl.innerHTML = state$('', 'Lokasi belum dipilih', 'Pilih kecamatan dan desa/kelurahan pada bagian atas halaman. Prakiraan BMKG memerlukan kode wilayah tingkat IV (adm4) yang resmi.');
+      nowEl.innerHTML = '<p class="dt-now__cond">Pilih lokasi untuk melihat prakiraan</p>'; scene.set('partly', {}); return;
+    }
+    if (!fc) { fcEl.innerHTML = skel(300); nowEl.innerHTML = '<p class="dt-now__cond">Memuat prakiraan…</p>'; return; }
+    if (fc.status === 'error') {
+      fcEl.innerHTML = state$('dt-state--err', 'Data prakiraan belum dapat dimuat', esc(fc.message) + '. Prakiraan tidak ditampilkan agar tidak menyesatkan.');
+      nowEl.innerHTML = '<p class="dt-now__cond">Data prakiraan belum dapat dimuat</p>'; return;
+    }
+    if (fc.status === 'empty') { fcEl.innerHTML = state$('', 'Belum ada data prakiraan', 'BMKG tidak mengembalikan data untuk lokasi ini.'); return; }
+
+    var f = fc.data, days = f.cuaca, flat = [].concat.apply([], days);
+    var cond = classifyWeather(s.weather_desc, s.t), night = isNightHour(hour(s));
+    var label = cond === 'hot' ? esc(s.weather_desc) + ' · Suhu Panas' : esc(s.weather_desc);
+    scene.set(cond, { night: night });
+    nowEl.innerHTML = (sim() ? '<span class="dt-sim">' + SIM_LABEL + '</span>' : '') +
+      '<div class="dt-now__top"><span class="dt-now__icon">' + iconSvg(cond) + '</span><div class="dt-now__temp">' + Math.round(s.t) + '<sup>°C</sup></div></div>' +
+      '<p class="dt-now__cond">' + label + '</p><p class="dt-now__meta">' + dayF(s) + ' · ' + pad(hour(s)) + '.00 WIB</p>' +
+      '<dl class="dt-now__params"><div><dt>Kelembapan</dt><dd>' + s.hu + '%</dd></div><div><dt>Angin</dt><dd>' + s.ws + ' km/jam</dd></div><div><dt>Arah</dt><dd>' + (ARAH[s.wd] || s.wd) + '</dd></div><div><dt>Awan</dt><dd>' + s.tcc + '%</dd></div></dl>';
+
+    var locName = sim() ? 'Lokasi simulasi, Wilayah contoh (simulasi)' : selD.value + ', ' + selK.value;
+    fcEl.innerHTML =
+      '<div class="dt-days" role="tablist" aria-label="Hari prakiraan">' + days.map(function (d, i) { return '<button type="button" role="tab" data-day="' + i + '" aria-selected="' + (state.day === i) + '">' + dayL(d[0]) + '</button>'; }).join('') + '<span class="dt-days__loc">' + esc(locName) + '</span></div>' +
+      '<div class="dt-strip" role="listbox" aria-label="Prakiraan per tiga jam">' + days[state.day].map(function (x, i) {
+        return '<button type="button" role="option" class="dt-slot" data-slot="' + i + '" aria-selected="' + (state.slot === i) + '" title="' + esc(x.weather_desc) + '"><small>' + pad(hour(x)) + '.00</small><span class="dt-slot__icon">' + iconSvg(classifyWeather(x.weather_desc, x.t)) + '</span><strong>' + Math.round(x.t) + '°</strong><em>' + x.hu + '%</em></button>';
+      }).join('') + '</div>' +
+      '<div class="dt-detail"><div><p class="dt-detail__when">' + dayF(s) + ' · ' + pad(hour(s)) + '.00 WIB</p><p class="dt-detail__cond">' + esc(s.weather_desc) + '</p></div><dl class="dt-detail__grid">' +
+      [['Suhu udara', s.t + '°C'], ['Kelembapan', s.hu + '%'], ['Kecepatan angin', s.ws + ' km/jam'], ['Arah angin', 'dari ' + (ARAH[s.wd] || s.wd)], ['Tutupan awan', s.tcc + '%'], ['Jarak pandang', esc(s.vs_text)]].map(function (p) { return '<div><dt>' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl></div>' +
+      '<div class="dt-charts">' + chart(flat, state.day * 8 + state.slot, 't', '°C', 'Suhu udara') + chart(flat, state.day * 8 + state.slot, 'hu', '%', 'Kelembapan') + '</div>' +
+      '<p class="dt-foot">Produksi prakiraan: ' + stamp(f.analysis_date) + ' WIB · Interval tiga jam · Sumber: BMKG</p>';
+  }
+  fcEl.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-day]'), s = e.target.closest('[data-slot]');
+    if (d) { state.day = +d.dataset.day; state.slot = Math.min(state.slot, 7); renderForecast(); }
+    if (s) { state.slot = +s.dataset.slot; renderForecast(); }
+  });
+
+  /* ---------- Peringatan dini ---------- */
+  var alEl = q('[data-dt-alerts]');
+  function loadAlerts() {
+    state.al = null; renderAlerts();
+    var p = sim() && state.alertSim === 'error'
+      ? wait(450).then(function () { return { status: 'error', message: 'Simulasi: data peringatan belum dapat dimuat', fetchedAt: new Date().toISOString() }; })
+      : load(function () { return simAlerts(state.alertSim); }, function () { return getJson(cfg.api.alerts); }, function (d) { return !d.items || !d.items.length; });
+    p.then(function (r) { state.al = r; renderAlerts(); renderSources(); });
+  }
+  function renderAlerts() {
+    q('[data-dt-alertsim]').hidden = !sim();
+    var r = state.al;
+    if (!r) { alEl.innerHTML = skel(220); return; }
+    if (r.status === 'error') { alEl.innerHTML = state$('dt-state--err', 'Data peringatan dini belum dapat dimuat', 'Status wilayah belum dapat dipastikan. Ini bukan berarti tidak ada peringatan. Periksa langsung sumber resmi BMKG.', '<a class="dt-link" href="https://data.bmkg.go.id/peringatan-dini-cuaca/" target="_blank" rel="noreferrer">Buka sumber resmi BMKG</a>'); return; }
+    if (r.status === 'empty') { alEl.innerHTML = state$('', 'Tidak ada peringatan aktif', 'Tidak ditemukan peringatan aktif pada feed BMKG yang berhasil diperiksa' + (r.data && r.data.updated_at ? ' (' + stamp(r.data.updated_at) + ')' : '') + '. Tetap pantau kanal resmi BMKG dan BPBD.'); return; }
+    alEl.innerHTML = r.data.items.map(function (a) {
+      return '<article class="dt-alert"><div class="dt-alert__side"><span class="dt-alert__sev">' + esc(a.severity) + '</span><h3>' + esc(a.event) + '</h3>' + (sim() ? '<span class="dt-sim dt-sim--dark">' + SIM_LABEL + '</span>' : '') + '</div>' +
+        '<div class="dt-alert__main"><dl><div><dt>Kecamatan terdampak</dt><dd>' + esc((a.areas || []).join(', ')) + '</dd></div><div><dt>Mulai</dt><dd>' + stamp(a.effective) + ' WIB</dd></div><div><dt>Berlaku hingga</dt><dd>' + stamp(a.expires) + ' WIB</dd></div></dl><p>' + esc(a.description) + '</p>' +
+        (a.infographic ? '<a class="dt-link" href="' + esc(a.infographic) + '" target="_blank" rel="noreferrer">Lihat infografis resmi</a>' : '<span class="dt-muted">Infografis resmi belum tersedia.</span>') + '</div></article>';
+    }).join('');
+  }
+  qa('[data-dt-alertsim] button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.alertSim = b.dataset.state;
+      qa('[data-dt-alertsim] button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      loadAlerts();
+    });
+  });
+
+  /* ---------- Gempabumi ---------- */
+  function renderQuakeList(el, r, felt) {
+    if (r.status === 'error') { el.innerHTML = state$('dt-state--err', '', 'Daftar gempabumi belum dapat dimuat.'); return; }
+    if (r.status === 'empty') { el.innerHTML = state$('', '', 'Tidak ada data.'); return; }
+    el.innerHTML = '<ol>' + r.data.items.slice(0, 15).map(function (x) {
+      return '<li><span class="dt-qt__m">' + esc(x.Magnitude) + '</span><div><strong>' + esc(x.Wilayah) + '</strong><small>' + esc(x.Tanggal) + ' · ' + esc(x.Jam) + ' · ' + esc(x.Kedalaman) + '</small>' + (felt && x.Dirasakan ? '<em>' + esc(x.Dirasakan) + '</em>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+  }
+  function loadQuakes() {
+    ['[data-dt-quake-latest]', '[data-dt-quake-m5]', '[data-dt-quake-felt]'].forEach(function (s) { q(s).innerHTML = skel(180); });
+    load(simQuakesLatest, function () { return getJson(cfg.api.quakeLatest); }, function (d) { return !d.item; }).then(function (r) {
+      state.ql = r; var el = q('[data-dt-quake-latest]');
+      if (r.status === 'error') el.innerHTML = state$('dt-state--err', '', 'Data gempabumi terbaru belum dapat dimuat.');
+      else if (r.status === 'empty') el.innerHTML = state$('', '', 'Belum ada data gempabumi terbaru.');
+      else {
+        var x = r.data.item; el.innerHTML = '<div class="dt-latest__body"><div class="dt-mag"><b>' + esc(x.Magnitude) + '</b><small>Magnitudo</small></div><dl>' +
+          '<div><dt>Waktu kejadian</dt><dd>' + esc(x.Tanggal) + ' · ' + esc(x.Jam) + '</dd></div><div><dt>Kedalaman</dt><dd>' + esc(x.Kedalaman) + '</dd></div><div><dt>Koordinat</dt><dd>' + esc(x.Lintang) + ', ' + esc(x.Bujur) + '</dd></div><div><dt>Wilayah terdekat</dt><dd>' + esc(x.Wilayah) + '</dd></div>' +
+          (x.Potensi ? '<div><dt>Potensi tsunami</dt><dd>' + esc(x.Potensi) + '</dd></div>' : '') + '</dl>' + (x.Shakemap ? '<img class="dt-shake" src="https://static.bmkg.go.id/' + esc(x.Shakemap) + '" alt="Shakemap gempabumi terbaru dari BMKG" loading="lazy">' : '') + '</div>';
+      }
+      renderSources();
+    });
+    load(simQuakesM5, function () { return getJson(cfg.api.quakeM5); }, function (d) { return !d.items || !d.items.length; }).then(function (r) { renderQuakeList(q('[data-dt-quake-m5]'), r, false); });
+    load(simQuakesFelt, function () { return getJson(cfg.api.quakeFelt); }, function (d) { return !d.items || !d.items.length; }).then(function (r) { renderQuakeList(q('[data-dt-quake-felt]'), r, true); });
+  }
+
+  /* ---------- Sumber data ---------- */
+  function renderSources() {
+    var set = function (k, u, f) { q('[data-dt-src-updated="' + k + '"]').textContent = u; q('[data-dt-src-fetched="' + k + '"]').textContent = f; };
+    var fc = state.fc, al = state.al, ql = state.ql;
+    set('forecast', fc && fc.data && fc.data.analysis_date ? stamp(fc.data.analysis_date) + ' WIB' : '—', fc && fc.status === 'success' ? stamp(fc.fetchedAt) : '—');
+    set('alerts', al && al.data && al.data.updated_at ? stamp(al.data.updated_at) + ' WIB' : al && al.status === 'empty' ? 'Tidak ada peringatan aktif' : '—', al && al.status !== 'error' ? stamp(al.fetchedAt) : '—');
+    set('quake', ql && ql.data && ql.data.item ? ql.data.item.Tanggal + ', ' + ql.data.item.Jam : '—', ql && ql.status !== 'error' ? stamp(ql.fetchedAt) : '—');
+    q('[data-dt-modetext]').textContent = sim()
+      ? 'Mode simulasi UI aktif. Endpoint Laravel internal belum terhubung; semua angka pada halaman ini adalah contoh.'
+      : 'Mode API: memanggil endpoint Laravel internal. Bila endpoint belum tersedia, setiap bagian menampilkan status gagal.';
+    qa('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false'); });
+  }
+  qa('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { state.mode = b.dataset.mode; boot(); }); });
+
+  /* ---------- Navigasi section (scroll-spy + smooth scroll) ---------- */
+  var links = qa('.dt-nav a');
+  links.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) { t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); } }); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id ? 'true' : 'false'); }); }); }, { rootMargin: '-35% 0px -55% 0px' });
+    ['prakiraan-cuaca', 'peringatan-dini', 'gempabumi', 'sumber-data'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  function boot() { fillLocation(); loadForecast(); loadAlerts(); loadQuakes(); renderSources(); }
+  boot();
+  // Hash dari halaman lain (mis. /data#prakiraan-cuaca): browser sudah scroll; pastikan setelah render pertama.
+  if (location.hash) setTimeout(function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 400);
+}

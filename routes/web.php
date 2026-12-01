@@ -840,6 +840,10 @@ Route::get('/berita', [PublicNewsController::class, 'index'])
 Route::get('/berita/{slug}', [PublicNewsController::class, 'show'])
     ->name('berita.show');
 
+Route::get('/data', function () {
+    return view('public.data');
+})->name('public.data');
+
 Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])
     ->name('pusdalops.export.index');
     
