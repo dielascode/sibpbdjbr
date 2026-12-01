@@ -40,6 +40,11 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete();
 
+            // Status laporan kejadian
+            $table->foreignId('status_id')
+                ->constrained('incident_statuses')
+                ->restrictOnDelete();
+
             $table->string('hamlet', 100)->nullable();
             $table->string('street', 150)->nullable();
             $table->string('rt', 3)->nullable();

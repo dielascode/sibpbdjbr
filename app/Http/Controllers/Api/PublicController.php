@@ -22,7 +22,7 @@ class PublicController extends Controller
         $startDate = Carbon::now()->subDays(29)->startOfDay()->toDateString();
 
         $recentReports = IncidentReport::query()
-            ->where('validation_status', 'approved')
+            ->where('status_id', '1')
             ->whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', Carbon::now()->toDateString());
 
@@ -41,7 +41,7 @@ class PublicController extends Controller
         ];
 
         $latestIncident = IncidentReport::query()
-            ->where('validation_status', 'approved')
+            ->where('status_id', '1')
             ->whereDate('date', '<=', Carbon::now()->toDateString())
             ->with(['incident:id,name', 'event:id,name', 'village:id,name', 'subdistrict:id,name', 'incidentDocs'])
             ->orderByDesc('date')
