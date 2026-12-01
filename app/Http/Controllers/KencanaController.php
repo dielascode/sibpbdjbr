@@ -61,7 +61,7 @@ class KencanaController extends Controller
 
     private function validateKencana(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'subdistrict_id' => 'required|exists:sub_districts,id',
             'activity_name'  => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
             'desc'           => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s\.\,\-]+$/'],
@@ -74,6 +74,10 @@ class KencanaController extends Controller
             'desc.max'                => 'Deskripsi maksimal 255 karakter.',
             'desc.regex'              => 'Deskripsi hanya boleh berisi huruf, angka, spasi, titik, koma, dan strip.',
         ]);
+
+        $validated['desc'] = $validated['desc'] ?? '';
+
+        return $validated;
     }
 
     public function destroy($id)
