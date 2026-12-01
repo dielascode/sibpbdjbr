@@ -555,7 +555,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
     Route::middleware('role:admin_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
         Route::resource('incident_docs', IncidentDocsController::class)
-            ->only(['edit', 'update'])
+            ->only(['edit', 'update', 'destroy'])
             ->parameters(['incident_docs' => 'incidentDoc']);
 
         Route::prefix('incident_reports/{incidentReport}')->middleware('incident.approved')->group(function () {

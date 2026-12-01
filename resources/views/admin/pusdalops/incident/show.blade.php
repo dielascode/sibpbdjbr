@@ -592,9 +592,9 @@
                 <div class="space-y-3">
                     @foreach ($incident->incidentDocs as $doc)
                         <div
-                            class="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-                            <div>
-                                <p class="text-sm font-medium text-gray-800 dark:text-white">
+                            class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-gray-800 dark:text-white">
                                     {{ basename($doc->file_path) }}
                                 </p>
                                 <p class="mt-1 text-xs text-gray-500">
@@ -602,15 +602,27 @@
                                     {{ $doc->user?->name ?? '-' }}
                                 </p>
                             </div>
-                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
-                                class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                                Lihat
-                            </a>
-                            @candetail($incident)
-                                <a href="{{ route('incident_docs.edit', $doc->id) }}" class="ml-2 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
-                                    Edit
+                            <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">
+                                    Lihat
                                 </a>
-                            @endcandetail
+                                @candetail($incident)
+                                    <a href="{{ route('incident_docs.edit', $doc->id) }}"
+                                        class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600">
+                                        Edit
+                                    </a>
+                                    <form action="{{ route('incident_docs.destroy', $doc->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @endcandetail
+                            </div>
                         </div>
                     @endforeach
                 </div>

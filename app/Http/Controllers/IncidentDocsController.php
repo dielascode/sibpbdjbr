@@ -84,6 +84,22 @@ class IncidentDocsController extends Controller
             ->with('success', 'Dokumen insiden berhasil diperbarui.');
     }
 
+    public function destroy(IncidentDocs $incidentDoc): RedirectResponse
+    {
+        $incidentReportId = $incidentDoc->incident_reports_id;
+        $filePath = $incidentDoc->file_path;
+
+        $incidentDoc->delete();
+
+        if ($filePath) {
+            Storage::disk('public')->delete($filePath);
+        }
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReportId)
+            ->with('success', 'Dokumen insiden berhasil dihapus.');
+    }
+
     private function storeUploadedDocument(UploadedFile $file, ?string $ignorePath = null): string
     {
         $baseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
