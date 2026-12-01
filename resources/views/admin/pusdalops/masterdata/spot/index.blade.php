@@ -57,7 +57,7 @@
                         value="{{ request('search') }}"
                         placeholder="Cari nama lokasi atau jenis kejadian..."
                         class="h-[42px] w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 ltr:pl-10 ltr:pr-10 rtl:pl-10 rtl:pr-10 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500 dark:focus:border-blue-500 dark:focus:bg-gray-900 sm:w-[280px]" />
-                    
+
                     @if(request('search'))
                         <a href="{{ route('spots.index') }}" class="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-gray-400 hover:text-red-500 transition-colors">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,7 +88,7 @@
                     <tr>
                         <th class="w-16 px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">No</th>
                         <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jenis Kejadian</th>
-                        <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama Lokasi Per Titik</th>
+                        <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jenis Bencana Per Titik</th>
                         <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status Penggunaan</th>
                         <th class="w-24 px-4 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Aksi</th>
                     </tr>
@@ -222,7 +222,7 @@
                                     </div>
                                     <h3 class="text-base font-semibold text-gray-900 dark:text-white">Belum Ada Data Lokasi</h3>
                                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Mulai tambahkan titik lokasi untuk memetakan area spesifik dari setiap jenis kejadian bencana.</p>
-                                    
+
                                     @canedit
                                     <a href="{{ route('spots.create') }}" class="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,9 +299,9 @@
                 </div>
             </div>
 
-            <button type="button" 
+            <button type="button"
                 data-understand-btn
-                data-close-modal="lockedDeleteModal" 
+                data-close-modal="lockedDeleteModal"
                 autofocus
                 class="understand-btn mt-6 w-full rounded-xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-gray-800 focus:outline-none focus:ring-4 focus:ring-gray-900/20 active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100">
                 <span class="btn-text flex items-center justify-center gap-2">
@@ -428,7 +428,7 @@
         background-size: 300% 100% !important;
         color: white !important;
         animation: gradientShift 2s ease infinite, buttonBounce 0.4s ease;
-        box-shadow: 
+        box-shadow:
             0 10px 25px -5px rgba(99, 102, 241, 0.5),
             0 8px 10px -6px rgba(99, 102, 241, 0.4),
             inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
@@ -480,7 +480,7 @@
         100% { opacity: 1; transform: scale(1) rotate(0deg); }
     }
     .dark .understand-btn.is-processing {
-        box-shadow: 
+        box-shadow:
             0 10px 25px -5px rgba(99, 102, 241, 0.6),
             0 8px 10px -6px rgba(99, 102, 241, 0.5),
             inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
@@ -597,22 +597,22 @@
         document.querySelectorAll('[data-understand-btn]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 if (btn.classList.contains('is-processing')) return;
-                
+
                 const targetId = btn.dataset.closeModal;
                 const cardId = targetId === 'lockedDeleteModal' ? 'lockedDeleteCard' : 'confirmDeleteCard';
                 const textEl = btn.querySelector('.btn-text');
                 const originalHTML = textEl.innerHTML;
-                
+
                 btn.classList.add('is-processing');
                 btn.disabled = true;
-                
+
                 textEl.innerHTML = `
                     <svg class="check-icon h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Dimengerti, Menutup...</span>
                 `;
-                
+
                 setTimeout(function() {
                     closeModal(targetId, cardId);
                     setTimeout(function() {

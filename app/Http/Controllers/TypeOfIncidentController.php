@@ -76,7 +76,13 @@ class TypeOfIncidentController extends Controller
     public function destroy($id)
     {
         $data = TypeOfIncident::findOrFail($id);
-        $data->update(['is_active' => false,]);
-        return redirect()->route('incidents.index')->with('success', 'Jenis kejadian berhasil dinonaktifkan.');
+        $newStatus = ! $data->is_active;
+        $data->update(['is_active' => $newStatus]);
+
+        return redirect()
+            ->route('incidents.index')
+            ->with('success', $newStatus
+                ? 'Jenis kejadian berhasil diaktifkan.'
+                : 'Jenis kejadian berhasil dinonaktifkan.');
     }
 }

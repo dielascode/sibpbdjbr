@@ -73,7 +73,7 @@ class MenuHelper
                         'subItems' => [
                             ['name' => 'Kategori Kejadian', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
-                            ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
+                            ['name' => 'Titik Bencana', 'path' => route('spots.index')],
                             ['name' => 'Infrastruktur', 'path' => route('infrastructures.index')],
                         ],
                     ],
