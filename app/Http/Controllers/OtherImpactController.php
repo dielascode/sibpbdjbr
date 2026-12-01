@@ -52,6 +52,16 @@ class OtherImpactController extends Controller
             ->with('success', 'Data dampak lainnya berhasil diperbarui.');
     }
 
+    public function destroy(IncidentReport $incidentReport, OtherImpact $otherImpact): RedirectResponse
+    {
+        $impact = $incidentReport->otherImpacts()->findOrFail($otherImpact->id);
+        $impact->delete();
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReport->id)
+            ->with('success', 'Data dampak lainnya berhasil dihapus.');
+    }
+
     /**
      * @return array{
      *     unit: string,

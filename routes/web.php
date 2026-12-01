@@ -565,6 +565,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
             Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');
             Route::put('/infrastructure_impacts', [InfrastructureImpactController::class, 'update'])->name('incident_reports.infrastructure_impacts.update');
+            Route::delete('/infrastructure_impacts/{infrastructureImpact}', [InfrastructureImpactController::class, 'destroy'])->name('incident_reports.infrastructure_impacts.destroy');
             Route::get('/victims/create', [VictimController::class, 'create'])->name('incident_reports.victims.create');
             Route::post('/victims', [VictimController::class, 'store'])->name('incident_reports.victims.store');
             Route::get('/victims/{id}/edit', [VictimController::class, 'edit'])->name('incident_reports.victims.edit');
@@ -581,6 +582,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
             Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
             Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
+            Route::delete('/other-impact/{otherImpact}', [OtherImpactController::class, 'destroy'])->name('other_impacts.destroy');
         });
 
     });
@@ -588,6 +590,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
     // ===== KEJADIAN: baca saja =====
     Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->only(['index', 'show']);
+        Route::get('/incident_docs/{incidentDoc}', [IncidentDocsController::class, 'show'])->name('incident_docs.show');
     });
 
     // ===== VALIDASI LAPORAN =====

@@ -145,4 +145,14 @@ class InfrastructureImpactController extends Controller
             ->route('incident_reports.show', $incidentReport->id)
             ->with('success', 'Dampak infrastruktur berhasil diperbarui.');
     }
+
+    public function destroy(IncidentReport $incidentReport, InfrastructureImpact $infrastructureImpact): RedirectResponse
+    {
+        $impact = $incidentReport->infrastructureImpacts()->findOrFail($infrastructureImpact->id);
+        $impact->delete();
+
+        return redirect()
+            ->route('incident_reports.show', $incidentReport->id)
+            ->with('success', 'Dampak infrastruktur berhasil dihapus.');
+    }
 }

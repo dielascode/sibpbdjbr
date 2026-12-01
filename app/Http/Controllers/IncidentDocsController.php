@@ -10,9 +10,20 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class IncidentDocsController extends Controller
 {
+    public function show(IncidentDocs $incidentDoc): BinaryFileResponse
+    {
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($incidentDoc->file_path)) {
+            abort(404, 'Dokumen insiden tidak ditemukan.');
+        }
+
+        return response()->file($disk->path($incidentDoc->file_path));
+    }
     public function create(IncidentReport $incidentReport): View
     {
         return view(
