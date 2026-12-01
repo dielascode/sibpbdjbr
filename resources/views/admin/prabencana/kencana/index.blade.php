@@ -53,7 +53,6 @@
                         <th scope="col" class="px-6 py-4 font-medium">Nomor</th>
                         <th scope="col" class="px-6 py-4 font-medium">Kecamatan</th>
                         <th scope="col" class="px-6 py-4 font-medium">Nama Aktivitas</th>
-                        <th scope="col" class="px-6 py-4 font-medium">Status</th>
                         <th scope="col" class="px-6 py-4 font-medium">Tanggal Dibuat</th>
                         @canedit
                         <th scope="col" class="px-6 py-4 font-medium text-center"></th>
@@ -73,26 +72,6 @@
                         
                         <td class="px-6 py-4">
                             {{ $item->activity_name }}
-                        </td>
-                        
-                        <td class="px-6 py-4">
-                            <!-- Badge Status sesuai referensi Destana -->
-                            @if($item->status == 'Perencanaan')
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-600">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-gray-500"></span>
-                                    Perencanaan
-                                </span>
-                            @elseif($item->status == 'Sedang Berjalan')
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-yellow-300 bg-white px-3 py-1 text-xs font-medium text-yellow-600">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-yellow-500"></span>
-                                    Sedang Berjalan
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-green-300 bg-white px-3 py-1 text-xs font-medium text-green-600">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-                                    Selesai
-                                </span>
-                            @endif
                         </td>
                         
                         <td class="px-6 py-4 text-gray-500">
@@ -143,7 +122,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ auth()->user()?->role === 'admin_praben' ? 6 : 5 }}" class="px-6 py-8 text-center text-gray-500">
+                        <td colspan="{{ auth()->user()?->role === 'admin_praben' ? 5 : 4 }}" class="px-6 py-8 text-center text-gray-500">
                             Tidak ada data Kencana yang ditemukan.
                         </td>
                     </tr>

@@ -15,7 +15,6 @@ class Kencana extends Model
         'subdistrict_id',
         'activity_name',
         'desc',
-        'status'
     ];
 
     // Relasi ke Model SubDistrict (Opsional: digunakan saat pemanggilan relasi tabel)
