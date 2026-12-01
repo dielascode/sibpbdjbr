@@ -99,31 +99,44 @@
                             {{ $item->created_at->format('d-m-Y H:i') }}
                         </td>
                         
+                       {{-- Actions --}}
                         @canedit
-                        <td class="px-6 py-4 text-center">
-                            <!-- Dropdown Action (Tiga titik horizontal) -->
-                            <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                                <button @click="open = !open" class="text-gray-400 hover:text-gray-700 focus:outline-none">
-                                    <!-- Ikon Titik 3 Horizontal seperti digambar -->
-                                    <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 16 3" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M2 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6.041 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM14 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/>
-                                    </svg>
-                                </button>
-                                
-                                <div x-show="open" style="display: none;" class="absolute right-8 top-0 z-10 w-32 rounded-lg border border-gray-100 bg-white shadow-lg">
-                                    <ul class="py-2 text-left text-sm text-gray-700">
-                                        <li>
-                                            <a href="{{ route('kencana.edit', $item->id) }}" class="block px-4 py-2 hover:bg-gray-50">Edit</a>
-                                        </li>
-                                        <li>
-                                            <form action="{{ route('kencana.destroy', $item->id) }}" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="block w-full px-4 py-2 text-left text-red-600 hover:bg-gray-50" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</button>
-                                            </form>
-                                        </li>
-                                    </ul>
-                                </div>
+                        <td class="px-4 py-4 text-sm font-medium text-right whitespace-nowrap">
+                            <div class="flex justify-center relative">
+                                <x-common.table-dropdown>
+                                    <x-slot name="button">
+                                        <button type="button"
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            class="text-gray-500 dark:text-gray-400">
+                                            <svg class="fill-current" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 11.995V12.005C19.749 12.9715 18.9655 13.755 17.999 13.755C17.0325 13.755 16.249 12.9715 16.249 12.005V11.995C16.249 11.0285 17.0325 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                    </x-slot>
+
+                                    <x-slot name="content">
+                                        <a href="{{ route('kencana.edit', $item->id) }}"
+                                            class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ route('kencana.destroy', $item->id) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                onclick="return confirm('Yakin ingin menghapus data kencana ini?')"
+                                                class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-red-500 dark:text-white-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </x-slot>
+                                </x-common.table-dropdown>
                             </div>
                         </td>
                         @endcanedit

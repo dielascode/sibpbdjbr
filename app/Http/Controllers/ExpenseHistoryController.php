@@ -6,8 +6,9 @@ use App\Models\ExpenseHistory;
 use App\Models\IncidentReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ExpenseHistoryController extends Controller
 {
@@ -94,10 +95,12 @@ class ExpenseHistoryController extends Controller
             ],
         ]);
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+            $photo = $request->file('photo');
+            $validated['photo'] = $photo->storeAs('expenses/photos', time() . '_' . $photo->getClientOriginalName(), 'public');
         }
         if ($request->hasFile('document')) {
-            $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+            $doc = $request->file('document');
+            $validated['document'] = $doc->storeAs('expenses/documents', time() . '_' . $doc->getClientOriginalName(), 'public');
         }
         
         do {
@@ -110,14 +113,6 @@ class ExpenseHistoryController extends Controller
         );
 
         
-        $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('expenses/photos', 'public')
-            : null;
-
-        $documentPath = $request->hasFile('document')
-            ? $request->file('document')->store('expenses/documents', 'public')
-            : null;
-
         $expense = ExpenseHistory::create([
             'expen_number' => $number,
             'date' => $validated['date'],
@@ -125,8 +120,8 @@ class ExpenseHistoryController extends Controller
             'user_id' => Auth::id(),
             'recipient' => $validated['recipient'],
             'desc' => $validated['desc'] ?? null,
-            'photo'               => $photoPath,        
-            'document'            => $documentPath,
+            'photo' => $validated['photo'] ?? null,
+            'document' => $validated['document'] ?? null,
         ]);
 
         return redirect()
@@ -160,7 +155,8 @@ public function update(Request $request, ExpenseHistory $expense)
         if ($expense->photo) {
             Storage::disk('public')->delete($expense->photo);
         }
-        $validated['photo'] = $request->file('photo')->store('expenses/photos', 'public');
+        $photo = $request->file('photo');
+        $validated['photo'] = $photo->storeAs('expenses/photos', time() . '_' . $photo->getClientOriginalName(), 'public');
     } elseif ($request->boolean('remove_photo') && $expense->photo) {
         Storage::disk('public')->delete($expense->photo);
         $validated['photo'] = null;
@@ -171,7 +167,8 @@ public function update(Request $request, ExpenseHistory $expense)
         if ($expense->document) {
             Storage::disk('public')->delete($expense->document);
         }
-        $validated['document'] = $request->file('document')->store('expenses/documents', 'public');
+        $doc = $request->file('document');
+        $validated['document'] = $doc->storeAs('expenses/documents', time() . '_' . $doc->getClientOriginalName(), 'public');
     } elseif ($request->boolean('remove_document') && $expense->document) {
         Storage::disk('public')->delete($expense->document);
         $validated['document'] = null;
@@ -200,6 +197,27 @@ public function update(Request $request, ExpenseHistory $expense)
             'admin.logistic.expense.show',
             compact('expense')
         );
+    }
+
+    /**
+     * Menampilkan file lampiran (foto atau dokumen) pengeluaran barang secara aman.
+     */
+    public function attachment(ExpenseHistory $expense, string $type): BinaryFileResponse
+    {
+        $rawPath = $type === 'photo' ? $expense->photo : $expense->document;
+
+        abort_if(blank($rawPath), 404);
+
+        $path = ltrim(preg_replace('#^(?:public/|storage/)#', '', (string) $rawPath), '/');
+
+        foreach (['public', 'local'] as $diskName) {
+            $disk = Storage::disk($diskName);
+            if ($disk->exists($path)) {
+                return response()->file($disk->path($path));
+            }
+        }
+
+        abort(404);
     }
 
     public function destroy(int $id)

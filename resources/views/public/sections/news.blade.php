@@ -1,4 +1,18 @@
-<section class="ps-news" aria-labelledby="ps-news-title">
+@php
+    // 4 berita terbit terbaru: 1 kartu besar + 3 kartu samping
+    $beritaTerbaru = \App\Models\News::with(['category', 'files'])
+        ->latestPublished()
+        ->limit(4)
+        ->get()
+        ->map->toCard()
+        ->all();
+
+    $utama = $beritaTerbaru[0] ?? null;
+    $samping = array_slice($beritaTerbaru, 1);
+    $fallback = "this.onerror=null;this.style.opacity=0;";
+@endphp
+
+<section class="ps-news" id="berita" aria-labelledby="ps-news-title">
     <div class="ps-container">
 
         {{-- Header row --}}
@@ -9,7 +23,7 @@
                 <div class="ps-section-underline"></div>
             </div>
             <div class="ps-reveal">
-                <a href="#" class="ps-see-all-link">
+                <a href="{{ route('berita.index') }}" class="ps-see-all-link">
                     Lihat Semua Berita
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -18,24 +32,20 @@
             </div>
         </div>
 
+        @if ($utama)
         <div class="ps-news-grid">
 
-            {{-- Featured article --}}
+            {{-- Featured article: berita terbaru --}}
             <div class="ps-reveal">
-                <a href="#" class="ps-news-featured">
+                <a href="{{ $utama['url'] }}" class="ps-news-featured">
                     <div class="ps-news-featured-img">
-                        <img src="{{ asset('assets/b5df5.png') }}" alt="BPBD Jember Gelar Simulasi Evakuasi Mandiri Tsunami di Pantai Payangan">
-                        <span class="ps-news-featured-cat-badge">Mitigasi</span>
+                        <img src="{{ asset($utama['gambar']) }}" alt="{{ $utama['judul'] }}" onerror="{{ $fallback }}">
+                        <span class="ps-news-featured-cat-badge">{{ $utama['kategori'] }}</span>
                     </div>
                     <div class="ps-news-featured-body">
-                        <p class="ps-news-date">12 Okt 2024</p>
-                        <h3 class="ps-news-featured-title">
-                            BPBD Jember Gelar Simulasi Evakuasi Mandiri Tsunami di Pantai Payangan
-                        </h3>
-                        <p class="ps-news-featured-excerpt">
-                            Ratusan warga pesisir mengikuti simulasi evakuasi mandiri untuk meningkatkan
-                            kesiapsiagaan menghadapi potensi tsunami di kawasan selatan Jember.
-                        </p>
+                        <p class="ps-news-date">{{ $utama['tanggal_singkat'] ?? $utama['tanggal'] }}</p>
+                        <h3 class="ps-news-featured-title">{{ $utama['judul'] }}</h3>
+                        <p class="ps-news-featured-excerpt">{{ $utama['ringkasan'] }}</p>
                         <span class="ps-news-read-link">
                             Baca Selengkapnya
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,20 +58,18 @@
 
             {{-- Secondary articles --}}
             <div class="ps-news-secondary">
-
-                <div class="ps-reveal" data-delay="80">
-                    <a href="#" class="ps-news-card">
+                @foreach ($samping as $i => $b)
+                <div class="ps-reveal" data-delay="{{ ($i + 1) * 80 }}">
+                    <a href="{{ $b['url'] }}" class="ps-news-card">
                         <div class="ps-news-card-img">
-                            <img src="{{ asset('assets/ab64d.png') }}" alt="Bantuan Logistik Air Bersih">
+                            <img src="{{ asset($b['gambar']) }}" alt="{{ $b['judul'] }}" loading="lazy" onerror="{{ $fallback }}">
                         </div>
                         <div class="ps-news-card-body">
                             <div class="ps-news-card-meta">
-                                <span class="ps-news-cat">Bencana Alam</span>
-                                <span class="ps-news-card-date">08 Okt 2024</span>
+                                <span class="ps-news-cat">{{ $b['kategori'] }}</span>
+                                <span class="ps-news-card-date">{{ $b['tanggal_singkat'] ?? $b['tanggal'] }}</span>
                             </div>
-                            <p class="ps-news-card-title">
-                                Pemberian Bantuan Logistik Air Bersih untuk Wilayah Terdampak Kekeringan di Jember
-                            </p>
+                            <p class="ps-news-card-title">{{ $b['judul'] }}</p>
                             <span class="ps-news-card-link">
                                 Baca
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,55 +79,12 @@
                         </div>
                     </a>
                 </div>
-
-                <div class="ps-reveal" data-delay="160">
-                    <a href="#" class="ps-news-card">
-                        <div class="ps-news-card-img">
-                            <img src="{{ asset('assets/52241.png') }}" alt="Pelatihan Destana">
-                        </div>
-                        <div class="ps-news-card-body">
-                            <div class="ps-news-card-meta">
-                                <span class="ps-news-cat">Pelatihan</span>
-                                <span class="ps-news-card-date">03 Okt 2024</span>
-                            </div>
-                            <p class="ps-news-card-title">
-                                Pelatihan Destana (Desa Tangguh Bencana) Desa Wonoasri Kecamatan Tempurejo
-                            </p>
-                            <span class="ps-news-card-link">
-                                Baca
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </span>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="ps-reveal" data-delay="240">
-                    <a href="#" class="ps-news-card">
-                        <div class="ps-news-card-img">
-                            <img src="{{ asset('assets/b5df5.png') }}" alt="Rambu Jalur Evakuasi">
-                        </div>
-                        <div class="ps-news-card-body">
-                            <div class="ps-news-card-meta">
-                                <span class="ps-news-cat">Mitigasi</span>
-                                <span class="ps-news-card-date">28 Sep 2024</span>
-                            </div>
-                            <p class="ps-news-card-title">
-                                BPBD Jember Pasang Rambu Jalur Evakuasi Bencana di 12 Titik Strategis
-                            </p>
-                            <span class="ps-news-card-link">
-                                Baca
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </span>
-                        </div>
-                    </a>
-                </div>
-
+                @endforeach
             </div>
         </div>
+        @else
+            <p class="ps-section-eyebrow">Belum ada berita yang diterbitkan.</p>
+        @endif
 
     </div>
 </section>

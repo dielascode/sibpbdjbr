@@ -1,10 +1,3 @@
-@php
-    $semuaBerita = require resource_path('views/public/news sections/data.php');
-    $berita = collect($semuaBerita)->firstWhere('slug', $slug);
-    abort_if(! $berita, 404);
-    $lainnya = collect($semuaBerita)->where('slug', '!=', $slug)->values()->all();
-@endphp
-
 @extends('public.layout')
 
 @section('title', $berita['judul'] . ' — BPBD Kabupaten Jember')
@@ -24,6 +17,8 @@
                 <img src="{{ asset($berita['gambar']) }}" alt="Foto ilustrasi: {{ $berita['judul'] }}" onerror="this.onerror=null;this.style.opacity=0;">
             </div>
             <div class="berita-article__body">
+                {{-- Ringkasan menjadi paragraf pembuka, lalu isi berita --}}
+                <p>{{ $berita['ringkasan'] }}</p>
                 @foreach ($berita['isi'] as $paragraf)
                     <p>{{ $paragraf }}</p>
                 @endforeach
@@ -31,17 +26,19 @@
             </div>
         </article>
 
-        <aside class="berita-side" aria-label="Berita lainnya">
-            <h2>Berita lainnya</h2>
-            @foreach ($lainnya as $b)
-                <a class="berita-side-item" href="{{ route('berita.show', $b['slug']) }}">
-                    <img src="{{ asset($b['gambar']) }}" alt="" loading="lazy" onerror="this.onerror=null;this.style.opacity=0;">
-                    <div>
-                        <small>{{ $b['tanggal'] }}</small>
-                        <strong>{{ $b['judul'] }}</strong>
-                    </div>
-                </a>
-            @endforeach
-        </aside>
+        @if (count($terkini))
+            <aside class="berita-side" aria-label="Berita lainnya">
+                <h2>Berita lainnya</h2>
+                @foreach ($terkini as $b)
+                    <a class="berita-side-item" href="{{ route('berita.show', $b['slug']) }}">
+                        <img src="{{ asset($b['gambar']) }}" alt="" loading="lazy" onerror="this.onerror=null;this.style.opacity=0;">
+                        <div>
+                            <small>{{ $b['tanggal'] }}</small>
+                            <strong>{{ $b['judul'] }}</strong>
+                        </div>
+                    </a>
+                @endforeach
+            </aside>
+        @endif
     </div>
 @endsection

@@ -1,4 +1,4 @@
- <section class="ps-stats" id="ps-stats-section" aria-labelledby="ps-stats-title">
+<section class="ps-stats" id="ps-stats-section" aria-labelledby="ps-stats-title">
     <div class="ps-container">
 
         <div class="ps-stats-header ps-reveal">
@@ -10,28 +10,32 @@
 
         <div class="ps-stats-grid">
 
+            <!-- KEJADIAN BENCANA -->
             <div class="ps-stat-card ps-reveal" data-delay="0">
-                <p class="ps-stat-number" data-target="47">0</p>
+                <p class="ps-stat-number" data-target="{{ (int) ($totalKejadian ?? 0) }}">0</p>
                 <p class="ps-stat-label">Kejadian Bencana</p>
-                <p class="ps-stat-sub">Tahun 2024 (Jan &ndash; Okt)</p>
+                <p class="ps-stat-sub">Jumlah seluruh kejadian</p>
             </div>
 
+            <!-- KORBAN -->
             <div class="ps-stat-card ps-reveal" data-delay="80">
-                <p class="ps-stat-number" data-target="1250">0</p>
-                <p class="ps-stat-label">Pengungsi Tertangani</p>
-                <p class="ps-stat-sub">Logistik lengkap terpenuhi</p>
+                <p class="ps-stat-number" data-target="{{ (int) ($korban ?? 0) }}">0</p>
+                <p class="ps-stat-label">Korban</p>
+                <p class="ps-stat-sub">Jumlah total korban kejadian</p>
             </div>
 
+            <!-- DESTANA -->
             <div class="ps-stat-card ps-reveal" data-delay="160">
-                <p class="ps-stat-number" data-target="12">0</p>
-                <p class="ps-stat-label">Posko Aktif</p>
-                <p class="ps-stat-sub">Siap siaga 24 jam tersebar</p>
+                <p class="ps-stat-number" data-target="{{ (int) ($totalDestana ?? 0) }}">0</p>
+                <p class="ps-stat-label">Destana</p>
+                <p class="ps-stat-sub">Desa tangguh bencana</p>
             </div>
 
+            <!-- SPAB -->
             <div class="ps-stat-card ps-reveal" data-delay="240">
-                <p class="ps-stat-number" data-target="340">0</p>
-                <p class="ps-stat-label">Relawan Terlatih</p>
-                <p class="ps-stat-sub">Tersertifikasi kebencanaan</p>
+                <p class="ps-stat-number" data-target="{{ (int) ($totalSpab ?? 0) }}">0</p>
+                <p class="ps-stat-label">SPAB</p>
+                <p class="ps-stat-sub">Satuan pendidikan aman bencana</p>
             </div>
 
         </div>

@@ -7,7 +7,6 @@ class MenuHelper
     /**
      * Mendapatkan menu utama SI-BPBD berdasarkan hak akses role.
      */
-    
     public static function getMainNavItems(): array
     {
         $role = auth()->user()?->role;
@@ -28,13 +27,13 @@ class MenuHelper
             ],
         ];
 
-        // Master Data tidak ditampilkan untuk Kepala Divisi Logistik
-            if ($role === 'kepala_logistik' || $role === 'super_admin') {
-                $logisticSubItems = array_values(array_filter(
-                    $logisticSubItems,
-                    fn (array $item): bool => $item['name'] !== 'Master Data'
-                ));
-            }
+        // Master Data tidak ditampilkan untuk Kepala Divisi Logistik & Super Admin
+        if ($role === 'kepala_logistik' || $role === 'super_admin') {
+            $logisticSubItems = array_values(array_filter(
+                $logisticSubItems,
+                fn (array $item): bool => $item['name'] !== 'Master Data'
+            ));
+        }
 
         $items = [
             [
@@ -63,8 +62,8 @@ class MenuHelper
             [
                 'icon' => 'alert',
                 'name' => 'Pusdalops',
+                'path' => route('incident_reports.index'),
                 'subItems' => [
-                    ['name' => 'Kejadian', 'path' => route('incident_reports.index')],
                     [
                         'name' => 'Ekspor Laporan PDF',
                         'path' => route('pusdalops.incident_reports.export.index'),
@@ -72,9 +71,10 @@ class MenuHelper
                     [
                         'name' => 'Master Data',
                         'subItems' => [
-                            ['name' => 'Jenis Peristiwa', 'path' => route('events.index')],
+                            ['name' => 'Kategori Kejadian', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
                             ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
+                            ['name' => 'Infrastruktur', 'path' => route('infrastructures.index')],
                         ],
                     ],
                 ],
@@ -157,7 +157,6 @@ class MenuHelper
             )
         ));
     }
-
 
     /**
      * Mendapatkan menu pengaturan khusus Super Admin.

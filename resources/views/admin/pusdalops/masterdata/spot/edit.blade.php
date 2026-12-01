@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Edit Jenis Lokasi" />
-    <x-common.component-card title="Edit Jenis Lokasi">
+
+<x-common.component-card title="Edit Jenis Lokasi">
         <form action="{{ route('spots.update', $data->id) }}" method="POST">
             @csrf
             @method('PUT')
@@ -46,8 +46,8 @@
                     Batal
                 </a>
                 <button type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                    Update
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
+                    Update Data
                 </button>
             </div>
         </form>

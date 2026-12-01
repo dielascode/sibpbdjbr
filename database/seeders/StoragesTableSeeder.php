@@ -13,20 +13,20 @@ class StoragesTableSeeder extends Seeder
      */
     public function run(): void
 {
-    $storages = [
-        'ST12',
-        'ST16',
-        'ST2',
-        'ST7',
-        'ST8',
-        'ST10',
-        'ST15',
-    ];
+    // $storages = [
+    //     'ST12',
+    //     'ST16',
+    //     'ST2',
+    //     'ST7',
+    //     'ST8',
+    //     'ST10',
+    //     'ST15',
+    // ];
 
-    foreach ($storages as $storage) {
-        DB::table('storages')->insert([
-            'location_name' => $storage,
-        ]);
-    }
+    // foreach ($storages as $storage) {
+    //     DB::table('storages')->insert([
+    //         'location_name' => $storage,
+    //     ]);
+    // }
 }
 }

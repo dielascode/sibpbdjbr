@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\AuthController;
@@ -6,8 +5,18 @@ use App\Http\Controllers\Api\LogisticController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PusdalopController;
 use App\Http\Controllers\Api\PrabencanaController;
+use App\Http\Controllers\Api\PublicController;
 
 Route::prefix('v1')->name('api.')->group(function () {
+
+    // Endpoint informasi publik: tidak memerlukan token login.
+    Route::prefix('public')->name('public.')->controller(PublicController::class)
+        ->middleware('throttle:60,1')
+        ->group(function () {
+        Route::get('/home', 'home')->name('home');
+        Route::get('/news', 'news')->name('news.index');
+        Route::get('/news/{id}', 'showNews')->whereNumber('id')->name('news.show');
+    });
 
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')

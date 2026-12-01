@@ -66,7 +66,7 @@ class CategoryController extends Controller
         Category::create($validated);
 
         return redirect()
-            ->route('categories_news.index')
+            ->route('categories')
             ->with('success', 'Kategori berita berhasil ditambahkan.');
     }
 

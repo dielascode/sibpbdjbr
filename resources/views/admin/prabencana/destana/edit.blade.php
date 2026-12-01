@@ -24,7 +24,10 @@
     </label>
 
     {{-- Input hidden untuk dikirim ke Controller (misal: 'desa_id' atau 'village_id') --}}
-    <input type="hidden" name="village_id" id="hidden_village_id" value="{{ old('village_id') }}">
+    <input type="hidden"
+    name="village_id"
+    id="hidden_village_id"
+    value="{{ old('village_id', $destana->village_id) }}">
 
     {{-- Input text untuk interaksi user (mengetik/mencari) --}}
     <input type="text" id="search_village" autocomplete="off" placeholder="-- Ketik / Pilih Desa --" 
@@ -121,15 +124,15 @@
 </div>        </div>
 
         {{-- Button --}}
-        <div class="flex justify-end gap-3 mt-6">
+        <div class="flex justify-end gap-3 mt-6 px-5 pb-5">
             <a href="{{ route('destana.index') }}"
                 class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]">
                 Batal
             </a>
 
             <button type="submit"
-                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                Update
+                class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600 transition">
+                Simpan Perubahan
             </button>
         </div>
     </form>

@@ -1,0 +1,437 @@
+{
+ "assetDir": "/assets/informasi",
+ "disasters": [
+  {
+   "slug": "abrasi",
+   "name": "Abrasi",
+   "photo": "abrasi.jpg",
+   "lead": "Abrasi pantai terjadi akibat erosi gelombang laut yang mengikis garis pantai.",
+   "stages": []
+  },
+  {
+   "slug": "angin-kencang",
+   "name": "Angin Kencang",
+   "photo": "angin-kencang.jpg",
+   "lead": "Panduan tindakan sebelum, saat, dan sesudah terjadi angin kencang, disusun dari materi resmi BPBD.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Sebelum Bencana",
+     "title": "Tindakan untuk Mencegah Dampak Angin Kencang",
+     "poster": "angin-kencang-sebelum.jpg",
+     "steps": [
+      "Pangkas cabang pohon yang dekat dari rumah dan kabel listrik.",
+      "Pastikan ruangan dalam rumah yang dapat menjadi tempat berlindung.",
+      "Pastikan barang-barang di luar rumah yang tidak dapat terbang tertiup angin kencang.",
+      "Pastikan jendela dan atap bangunan terpasang dengan kokoh.",
+      "Kenali bahaya di sekitar yang mengancam, seperti puing-puing beterbangan yang dapat menyebabkan cedera.",
+      "Kenali dan pahami ancaman angin kencang dan bagaimana cara menyelamatkan diri.",
+      "Perhatikan tanda-tanda di sekitar akan terjadi angin kencang, misal udara terasa panas dan muncul awan gelap."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Terjadi Angin Kencang",
+     "poster": "angin-kencang-saat.jpg",
+     "steps": [
+      "Parkir kendaraan dan pindahkan barang di luar rumah ke tempat yang aman seperti basement gedung/dalam rumah.",
+      "Tutup jendela dan pintu, lalu kunci dan berlindung di dalam rumah hingga angin kencang berhenti.",
+      "Matikan aliran listrik dan peralatan elektronik.",
+      "Hati-hati potensi petir yang menyambar.",
+      "Jika di luar rumah, hindari bangunan yang tinggi, tiang listrik, pohon, papan reklame dan sebagainya yang berpotensi roboh saat terjadi angin kencang."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Sesudah Bencana",
+     "title": "Tindakan Sesudah Terjadi Angin Kencang",
+     "poster": "angin-kencang-sesudah.jpg",
+     "steps": [
+      "Jangan mendekati kabel listrik yang mati.",
+      "Laporkan apabila ada kabel listrik yang putus.",
+      "Pantau berita lokal.",
+      "Berhati-hati saat membersihkan puing."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "banjir",
+   "name": "Banjir",
+   "photo": "banjir.jpg",
+   "lead": "Panduan kesiapsiagaan dari sebelum musim hujan, saat banjir mengancam, hingga sesudah banjir, ditambah Tips Siaga Banjir.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Sebelum Bencana",
+     "title": "Tindakan Sebelum Musim Hujan Datang",
+     "poster": "banjir-sebelum.jpg",
+     "steps": [
+      "Menguras, menutup, menimbun potensi sarang nyamuk.",
+      "Membuat sumur resapan.",
+      "Siapkan penghambat air banjir (misal: kantong pasir).",
+      "Membuat tanggul/meninggikan rumah.",
+      "Mengeruk sampah kali.",
+      "Mengamankan alat elektronik.",
+      "Sedia bak penyimpanan air bersih.",
+      "Siapkan jas hujan/payung."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Banjir akan Datang",
+     "poster": "banjir-saat.jpg",
+     "steps": [
+      "Matikan peralatan listrik.",
+      "Amankan barang elektronik & barang berharga.",
+      "Menampung air bersih.",
+      "Cek kebocoran rumah.",
+      "Pastikan sumur resapan berfungsi.",
+      "Ikuti perintah dari petugas berwenang."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Sesudah Bencana",
+     "title": "Tindakan Sesudah Banjir",
+     "poster": "banjir-sesudah.jpg",
+     "steps": [
+      "Berantas sarang nyamuk.",
+      "Pakai kaporit bila sumur tercemar banjir.",
+      "Minum air kemasan/rebus air sebelum diminum.",
+      "Cek keamanan listrik, gas sebelum dipasang.",
+      "Menggunakan sepatu karet dan sarung tangan karet saat bersih-bersih setelah banjir.",
+      "Waspadai potensi penyakit pasca banjir (misal: gatal, diare, leptospirosis)."
+     ]
+    }
+   ],
+   "tips": {
+    "title": "Tips Siaga Banjir",
+    "poster": "tips-banjir.jpg",
+    "groups": [
+     {
+      "label": "Pra Bencana",
+      "items": [
+       "Membuat Standar Operasional Prosedur bencana banjir di lingkup RT/RW.",
+       "Sosialisasi dan memberikan pelatihan kepada masyarakat yang tinggal di daerah rawan banjir dalam menghadapi banjir.",
+       "Membersihkan saluran pembuangan limbah cair rumah tangga seperti got atau sungai kecil.",
+       "Menyiapkan perlengkapan yang relevan dengan bencana banjir."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "erupsi-gunung-api",
+   "name": "Erupsi Gunung Api",
+   "photo": "erupsi.jpg",
+   "lead": "Panduan pencegahan, tindakan saat ada peringatan, serta saat dan sesudah erupsi, ditambah Tips Siaga Letusan Gunungapi.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Pencegahan",
+     "title": "Tindakan untuk Mencegah Dampak Letusan Gunung Api",
+     "poster": "erupsi-pencegahan.jpg",
+     "steps": [
+      "Ketahui bahaya-bahaya di sekitar rumah.",
+      "Sediakan masker dan kacamata pelindung.",
+      "Menampung air bersih.",
+      "Siapkan perlengkapan siaga bencana.",
+      "Belajar pertolongan pertama.",
+      "Latihan evakuasi secara rutin.",
+      "Simulasi bencana di rumah."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Peringatan",
+     "title": "Tindakan Saat Ada Peringatan Gunung Akan Meletus",
+     "poster": "erupsi-peringatan.jpg",
+     "steps": [
+      "Kosongkan dan jauhi lokasi berbahaya.",
+      "Bawa binatang peliharaan saat evakuasi.",
+      "Cari berita dari radio atau alat komunikasi lainnya.",
+      "Siapkan kendaraan dan pastikan bahan bakar cukup.",
+      "Evakuasi ke wilayah aman dari letusan.",
+      "Ikuti perintah dari petugas berwenang.",
+      "Bila terjadi gempa, lakukan merunduk, berlindung, dan bertahan."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Saat & Sesudah Erupsi",
+     "title": "Tindakan Saat dan Sesudah Terjadi Letusan Gunung",
+     "poster": "erupsi-saat-sesudah.jpg",
+     "steps": [
+      "Amankan tanaman dari abu.",
+      "Bila aman, tetap berada di rumah / ruangan.",
+      "Buang makanan, minuman, obat, yang terkena abu.",
+      "Basahi dulu abu sebelum membersihkan halaman.",
+      "Hindari berkendara saat hujan abu.",
+      "Tutup jendela, pintu, dan ventilasi agar tidak masuk debu.",
+      "Pakai sarung tangan saat bersihkan abu."
+     ]
+    }
+   ],
+   "tips": {
+    "title": "Tips Siaga Erupsi Gunung Api",
+    "poster": "tips-erupsi.jpg",
+    "groups": [
+     {
+      "label": "Pra Bencana",
+      "items": [
+       "Penyelidikan gunungapi menggunakan metoda berbagai ilmu kebumian.",
+       "Peta Kawasan Rawan Bencana Gunungapi menjelaskan jenis dan sifat bahaya gunungapi, daerah rawan bencana, arah penyelamatan diri, lokasi pengungsian, dan pos penanggulangan bencana. Rencana Kontijensi.",
+       "Sosialisasi informasi kepada Pemda dan penyuluhan langsung kepada masyarakat, terutama yang tinggal di sekitar gunungapi.",
+       "Membentuk tim Tanggap Darurat bila terjadi peningkatan aktivitas gunungapi, mengevaluasi laporan dan data PVMBG, mengirimkan tim ke lokasi, dan melakukan pemeriksaan secara terpadu.",
+       "Pemantauan aktivitas gunungapi dipantau selama 24 jam oleh Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "gempa-bumi",
+   "name": "Gempa Bumi",
+   "photo": "gempa-bumi.jpg",
+   "lead": "Panduan tindakan untuk mencegah dampak, saat, dan sesudah gempa, ditambah Tips Siaga Gempa Bumi.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Sebelum Bencana",
+     "title": "Tindakan untuk Mencegah Dampak Gempa",
+     "poster": "gempa-sebelum.jpg",
+     "steps": [
+      "Pastikan bangunan rumah dan lingkungan sekitar tahan gempa.",
+      "Amankan benda yang mudah jatuh dan bisa melukai.",
+      "Lakukan pelatihan dan simulasi perlindungan diri serta evakuasi gempabumi di lingkungan tempat tinggal.",
+      "Perhatikan letak pintu, tangga darurat, dan tempat aman."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Gempa",
+     "poster": "gempa-saat.jpg",
+     "steps": [
+      "Saat terjadi guncangan gempa, lakukan berlutut, berlindung, dan bertahan.",
+      "Jika di dalam lift, jangan panik dan tekan tombol darurat.",
+      "Jauhi kaca, bangunan bertingkat, pohon tinggi, dan papan reklame, dan tiang listrik.",
+      "Bagi pengguna kursi roda, kunci kursi roda dan lindungi kepala.",
+      "Hindari jembatan dan terowongan.",
+      "Bila sedang berkendara, pinggirkan mobil ke tempat aman dan tetap berada di dalam.",
+      "Bila ada meja/kursi yang kuat, berlindung di bawah meja."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Sesudah Bencana",
+     "title": "Tindakan Sesudah Terjadi Gempa",
+     "poster": "gempa-sesudah.jpg",
+     "steps": [
+      "Setelah gempa usai, segera ke tempat terbuka yang aman (titik kumpul).",
+      "Tetap lindungi kepala saat evakuasi.",
+      "Waspada kebakaran pasca gempa.",
+      "Jika terperangkap, gunakan peluit atau mengetuk pipa.",
+      "Tetap siaga dan hati-hati saat kembali memasuki rumah atau gedung.",
+      "Jangan gunakan lift, gunakan tangga darurat bila sedang di gedung bertingkat.",
+      "Perbaiki segera kerusakan listrik, gas, atau bangunan."
+     ]
+    }
+   ],
+   "tips": {
+    "title": "Tips Siaga Gempa Bumi",
+    "poster": "tips-gempa.jpg",
+    "groups": [
+     {
+      "label": "Pra Bencana",
+      "items": [
+       "Mengetahui dan mempelajari sosialisasi tentang penyebab gempabumi.",
+       "Memperhatikan sistem peringatan dini dan membuat sistem peringatan dini mandiri, seperti mengikat benda-benda yang tergantung dengan kuat.",
+       "Membuat konstruksi rumah tahan gempa.",
+       "Melaksanakan dan mengikuti simulasi.",
+       "Menyiapkan \"tas siaga bencana\"."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "kebakaran",
+   "name": "Kebakaran",
+   "photo": "kebakaran.jpg",
+   "lead": "Panduan pencegahan dan tindakan saat terjadi kebakaran bangunan.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Pencegahan",
+     "title": "Tindakan untuk Mencegah Kebakaran Bangunan",
+     "poster": "kebakaran-sebelum.jpg",
+     "steps": [
+      "Sediakan alat pemadam api.",
+      "Simulasi bencana di rumah.",
+      "Cari tahu bahaya-bahaya di sekitar rumah.",
+      "Rapikan kabel dan sambungan listrik.",
+      "Cabut listrik saat tidak digunakan.",
+      "Pasang alarm kebakaran di rumah.",
+      "Kenali benda mudah terbakar."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Terjadi Kebakaran Bangunan",
+     "poster": "kebakaran-saat.jpg",
+     "steps": [
+      "Padamkan api sebisa mungkin.",
+      "Hindari kabel/sumber listrik terkena api.",
+      "Hubungi pemadam kebakaran (113) atau nomor darurat (112).",
+      "Jika ada asap, merangkak dan bernapas pendek.",
+      "Tutupi kepala & badan dengan selimut basah.",
+      "Berhati-hati memegang gagang pintu.",
+      "Bila sulit turun, upayakan naik ke atap untuk udara segar.",
+      "Bila pakaian terbakar, berguling-lah hingga padam."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "karhutla",
+   "name": "Karhutla",
+   "photo": "karhutla.jpg",
+   "lead": "Panduan pencegahan, tindakan saat terjadi, dan sesudah terjadi kebakaran hutan dan lahan.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Pencegahan",
+     "title": "Tindakan untuk Mencegah Dampak Kebakaran Hutan dan Lahan",
+     "poster": "karhutla-sebelum.jpg",
+     "steps": [
+      "Perhatikan titik-titik rawan kebakaran.",
+      "Kenali bahaya di sekitar, seperti kayu, daun dan ranting yang mati.",
+      "Kenali zat yang mudah terbakar.",
+      "Jangan membuang puntung rokok sembarangan.",
+      "Sediakan masker dan kacamata pelindung.",
+      "Jangan meninggalkan api yang dinyalakan di luar tanpa pengawasan.",
+      "Hindari pembakaran di tempat terbuka terutama di musim panas."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Terjadi Kebakaran Hutan dan Lahan",
+     "poster": "karhutla-saat.jpg",
+     "steps": [
+      "Jika Anda tidak terlatih atau dilengkapi dengan alat pemadaman api, jangan mencoba untuk memadamkan kebakaran.",
+      "Jika terperangkap dan tidak ada air atau orang lain, cari tempat berlindung di area hamparan batu. Berbaring telungkup dan tutupi tubuh dengan tanah.",
+      "Jangan mendekati titik api, gunakan masker / alat pelindung diri jika terpaksa beraktivitas.",
+      "Mengidentifikasi masalah dan analisa mengenai penyebab kebakaran hutan.",
+      "Mengumpulkan data-data penting mengenai informasi kebakaran hutan atau lahan secara rinci dan jelas.",
+      "Pengawasan dan evaluasi kejadian untuk mencari sumber titik api pertama kebakaran hutan.",
+      "Segera mencari sumber air terdekat dari lokasi kebakaran hutan atau lahan untuk memadamkan api."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Sesudah Bencana",
+     "title": "Tindakan Sesudah Terjadi Kebakaran Hutan dan Lahan",
+     "poster": "karhutla-sesudah.jpg",
+     "steps": [
+      "Waspada kemungkinan kebakaran kembali.",
+      "Meminta izin pada petugas berwenang sebelum memasuki area kembali.",
+      "Waspada asap beracun dari bahan-bahan yang terbakar.",
+      "Laporkan pelanggar yang terlibat dalam kebakaran hutan atau lahan.",
+      "Laksanakan rapat koordinasi untuk meningkatkan kewaspadaan dan koordinasi petugas penjaga hutan.",
+      "Segera lakukan reboisasi massal dan pemulihan lingkungan untuk menjaga keseimbangan hutan agar tetap lestari.",
+      "Lakukan pengolahan tanah agar menjadi gembur dan subur serta dapat difungsikan kembali."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "kekeringan",
+   "name": "Kekeringan",
+   "photo": "kekeringan.jpg",
+   "lead": "Materi kekeringan dari BPBD berbentuk Tips Siaga Bencana, dibagi menjadi tindakan pra bencana dan saat terjadi bencana.",
+   "stages": [],
+   "tips": {
+    "title": "Tips Siaga Kekeringan",
+    "poster": "tips-kekeringan.jpg",
+    "groups": [
+     {
+      "label": "Pra Bencana",
+      "items": [
+       "Masyarakat harus memanfaatkan sumber air yang ada secara efektif dan efisien.",
+       "Menanam pohon sebanyak-banyaknya di lingkungan kita.",
+       "Membuat dan memperbanyak resapan air dengan tidak menutup semua permukaan dengan plester semen atau ubin keramik.",
+       "Memprioritaskan pemanfaatan sumber air yang tersedia untuk keperluan air baku untuk air bersih.",
+       "Memberikan perlindungan sumber-sumber air bersih yang tersedia, dan melakukan panen dan konservasi air.",
+       "Membuat waduk (embung) disesuaikan dengan keadaan lingkungan."
+      ]
+     },
+     {
+      "label": "Saat Terjadi Bencana",
+      "items": [
+       "Membuat sumur pantek atau sumur bor untuk mendapatkan air.",
+       "Menyediakan air bersih dengan mobil tangki yang sudah disediakan oleh dinas terkait.",
+       "Melakukan penyemaian hujan buatan di daerah tangkapan hujan.",
+       "Menyediakan pompa air.",
+       "Melakukan pengaturan pemberian air bagi pertanian secara darurat seperti gilir giring."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "tanah-longsor",
+   "name": "Tanah Longsor",
+   "photo": "tanah-longsor.jpg",
+   "lead": "Panduan pencegahan, tindakan saat terjadi, dan tindakan setelah terjadi tanah longsor.",
+   "stages": [
+    {
+     "id": "sebelum",
+     "tab": "Pencegahan",
+     "title": "Tindakan untuk Mencegah Dampak Tanah Longsor",
+     "poster": "longsor-sebelum.jpg",
+     "steps": [
+      "Waspada saat hujan deras atau bila terjadi gempa.",
+      "Tanam pohon di area rawan longsor.",
+      "Waspadai tanda-tanda seperti pohon patah atau suara benturan batu.",
+      "Pastikan saluran air hujan tidak terhambat.",
+      "Waspadai pohon yang bergerak.",
+      "Buat dinding penahan longsor."
+     ]
+    },
+    {
+     "id": "saat",
+     "tab": "Saat Bencana",
+     "title": "Tindakan Saat Terjadi Tanah Longsor",
+     "poster": "longsor-saat.jpg",
+     "steps": [
+      "Perhatikan suara yang tidak biasa seperti retakan pohon atau batu yang berbenturan.",
+      "Segera menjauh dari lahan miring dan daerah longsoran.",
+      "Hindari menggunakan jembatan, jalan layang, atau terowongan.",
+      "Jika kamu berada di luar, segera ke lokasi aman yang jauh dari benda atau bangunan yang dapat rubuh.",
+      "Waspada jika melihat warna air sungai berubah menjadi keruh dan kecoklatan."
+     ]
+    },
+    {
+     "id": "sesudah",
+     "tab": "Sesudah Bencana",
+     "title": "Tindakan Setelah Terjadi Tanah Longsor",
+     "poster": "longsor-sesudah.jpg",
+     "steps": [
+      "Jangan mendekati area longsor.",
+      "Periksa kerusakan bangunan dan lingkungan sekitarmu.",
+      "Berlindung sementara di rumah kerabat atau tempat pengungsian sementara yang aman dari longsor.",
+      "Waspada terjadinya banjir bandang atau longsor susulan.",
+      "Segera tanam kembali tanah yang longsor untuk mencegah bahaya longsor di masa mendatang.",
+      "Lapor petugas bila terpisah atau kehilangan anggota keluarga."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -16,7 +16,36 @@
 
     @stack('head')
 </head>
-<body class="public-site">
+
+<script>
+// lepas fokus lebih dulu, sebelum menu mobile menutup (menghilangkan warning aria-hidden)
+document.addEventListener('click', function (e) {
+    const link = e.target.closest('.js-kontak');
+    if (link) link.blur();
+}, true);
+
+document.addEventListener('click', function (e) {
+    const link = e.target.closest('.js-kontak');
+    if (!link) return;
+
+    e.preventDefault();
+
+    const box = document.getElementById('pusdalops');
+    if (!box) return;
+
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    box.classList.remove('blink');
+    void box.offsetWidth;
+    box.classList.add('blink');
+
+    box.addEventListener('animationend', function () {
+        box.classList.remove('blink');
+    }, { once: true });
+});
+</script>
+
+<body class="public-site" data-back-home-url="{{ route('public.nyobak') }}">
 
     @include('public.navigation.navbar')
 

@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Jenis Kejadian" />
 
     <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
 
@@ -9,7 +8,7 @@
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Type Of Incidents
+                    Data Jenis Kejadian 
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                     Kelola data Jenis Kejadian sistem SIBPBD.
@@ -59,16 +58,18 @@
 
                     <thead>
                         <tr>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">#
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nomor
                             </th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                Kategori</th>
-                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama
+                                Kategori Kejadian</th>
+                            <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama Jenis Kejadian
                             </th>
                             <th class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                 Status
                             </th>
-                            <th class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
+                            <th class="px-4 py-3 text-center font-normal text-gray-500 text-theme-sm dark:text-gray-400 w-24">
+                                Aksi
+                            </th>
                         </tr>
                     </thead>
 
@@ -103,7 +104,7 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-4 text-sm font-medium text-right whitespace-nowrap">
+                                <td class="px-4 py-4 text-sm font-medium text-center whitespace-nowrap w-24">
                                     <div class="flex justify-center relative">
                                         <x-common.table-dropdown>
                                             <x-slot name="button">
@@ -128,11 +129,11 @@
                                                 <form action="{{ route('incidents.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit"
-                                                        onclick="return confirm('Yakin ingin menonaktifkan Data Jenis Kejadian ini?')"
-                                                        class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
-                                                        Non Aktifkan
-                                                    </button>
+                                                        <button type="submit"
+                                                            onclick="return confirm('Yakin ingin menonaktifkan Data Jenis Kejadian ini?')"
+                                                            class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300">
+                                                            Non Aktifkan
+                                                        </button>
                                                     @endcanedit
                                                 </form>
                                             </x-slot>

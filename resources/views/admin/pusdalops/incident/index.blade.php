@@ -1,51 +1,29 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="Data Kejadian" />
-    
+
     <div class="space-y-6">
-        <!-- Header Section -->
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-2xl font-semibold text-gray-800 dark:text-white/90">
-                    Data Kejadian
-                </h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Pencatatan dan pemantauan kejadian bencana.
-                </p>
-            </div>
-            @canedit
-            <a href="{{ route('incident_reports.create') }}"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M10 4.16669V15.8334M4.16667 10H15.8333" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Tambah Kejadian
-            </a>
-            @endcanedit
-        </div>
-
         <!-- Banner Card Pusdalops -->
-        <div class="relative w-full overflow-hidden rounded-2xl bg-[#3056D3] p-8 shadow-sm">
-            <!-- Ornaments -->
-            <div class="absolute -right-16 -top-24 h-96 w-96 rounded-full bg-white opacity-10"></div>
-            <div class="absolute -bottom-24 right-24 h-80 w-80 rounded-full bg-white opacity-10"></div>
+        <div class="rounded-2xl p-6 md:p-8 relative overflow-hidden bg-navy-900 border border-navy-700 shadow-lg"
+            style="background-color: #0b1f3f;">
 
-            <div class="relative z-10">
-                <div class="mb-4 flex items-center gap-3">
-                    <span class="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                        <span class="mr-2 h-2 w-2 rounded-full bg-green-400"></span>
-                        AKTIF 24 JAM
-                    </span>
-                    <span class="text-sm font-medium text-white/90">BPBD Kabupaten Jember</span>
-                </div>
-
-                <h2 class="mb-3 text-3xl font-bold text-white sm:text-4xl">Pusdalop PB Jember</h2>
-                <p class="mb-0 max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
-                    Pusat komando komunikasi, pemantauan wilayah tanggap darurat bencana 24/7 di Kabupaten Jember.
-                </p>
+            <!-- Badge Header -->
+            <div class="relative z-10 mb-2">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-400" style="color: #f59e0b;">
+                    SISTEM INFORMASI PUSDALOPS
+                </span>
             </div>
+
+            <!-- Title -->
+            <h2 class="relative z-10 font-extrabold leading-tight mb-3 text-2xl md:text-3xl tracking-tight">
+                <span class="block text-white">Pusat Pengendalian dan</span>
+                <span class="block text-brand-400" style="color: #f59e0b;">Operasi Penanggulangan Bencana</span>
+            </h2>
+
+            <!-- Subtitle -->
+            <p class="relative z-10 max-w-2xl text-sm leading-relaxed text-white/75">
+                Pemantauan wilayah dan pelaporan kejadian bencana BPBD Kabupaten Jember 24/7.
+            </p>
         </div>
 
         <!-- 4 Kartu Metrik Kejadian -->
@@ -154,14 +132,33 @@
                         Data kejadian bencana yang telah dicatat.
                     </p>
                 </div>
-                <form method="GET" action="{{ route('incident_reports.index') }}" class="w-full sm:w-auto">
-                    <div class="relative">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kejadian..."
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 sm:w-64" />
-                    </div>
-                </form>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <form method="GET" action="{{ route('incident_reports.index') }}" class="flex w-full items-center gap-2 sm:w-auto">
+                        <div class="relative flex-1 sm:w-64">
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kejadian..."
+                                class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+                        </div>
+                        <button type="submit"
+                            class="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-800 px-4 text-sm font-medium text-white hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            Cari
+                        </button>
+                    </form>
+                    @canedit
+                    <a href="{{ route('incident_reports.create') }}"
+                        class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 transition-colors whitespace-nowrap">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 4.16669V15.8334M4.16667 10H15.8333" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Tambah Kejadian
+                    </a>
+                    @endcanedit
+                </div>
             </div>
-            
+
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px]">
                     <thead>

@@ -221,8 +221,7 @@ class IncidentReportController extends Controller
             'longitude.between' => 'Longitude harus berada antara -180 sampai 180.',
         ]);
 
-        // $validated['user_id'] = Auth::user();
-        $validated['user_id'] = 1;
+        $validated['user_id'] = Auth::id() ?? 1;
 
         IncidentReport::create($validated);
 

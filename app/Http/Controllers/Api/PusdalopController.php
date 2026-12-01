@@ -42,10 +42,11 @@ class PusdalopController extends Controller
                     ->orderBy('name')
                     ->get(),
 
-                'statuses' => DB::table('incident_statuses')
-                    ->select('id', 'name')
-                    ->orderBy('id')
-                    ->get(),
+                'validation_statuses' => [
+                    ['value' => 'pending',  'label' => 'Belum Tervalidasi'],
+                    ['value' => 'approved', 'label' => 'Tervalidasi'],
+                    ['value' => 'rejected', 'label' => 'Ditolak'],
+                ],
 
                 'infrastructures' => DB::table('infrastructures')
                     ->select('id', 'name', 'category')
@@ -63,7 +64,6 @@ class PusdalopController extends Controller
             ->leftJoin('type_of_spots as s', 's.id', '=', 'ir.spot_id')
             ->leftJoin('sub_districts as sd', 'sd.id', '=', 'ir.subdistrict_id')
             ->leftJoin('villages as v', 'v.id', '=', 'ir.village_id')
-            ->leftJoin('incident_statuses as st', 'st.id', '=', 'ir.status_id')
             ->select(
                 'ir.id',
                 'ir.date',
@@ -79,21 +79,26 @@ class PusdalopController extends Controller
                 'ir.latitude',
                 'ir.longitude',
                 'ir.desc',
-                'ir.status_id',
+                'ir.validation_status',
+                'ir.validation_note',
+                'ir.validated_at',
                 'e.name as event_name',
                 'i.name as incident_name',
                 's.name as spot_name',
                 'sd.name as subdistrict_name',
                 'v.name as village_name',
-                'st.name as status_name'
+                DB::raw("CASE ir.validation_status
+                    WHEN 'approved' THEN 'Tervalidasi'
+                    WHEN 'rejected' THEN 'Ditolak'
+                    ELSE 'Belum Tervalidasi' END as status_name")
             );
 
         if ($request->filled('subdistrict_id')) {
             $query->where('ir.subdistrict_id', $request->subdistrict_id);
         }
 
-        if ($request->filled('status_id')) {
-            $query->where('ir.status_id', $request->status_id);
+        if ($request->filled('validation_status')) {
+            $query->where('ir.validation_status', $request->validation_status);
         }
 
         if ($request->filled('date')) {
@@ -130,7 +135,10 @@ class PusdalopController extends Controller
                 's.name as spot_name',
                 'sd.name as subdistrict_name',
                 'v.name as village_name',
-                'st.name as status_name'
+                DB::raw("CASE ir.validation_status
+                    WHEN 'approved' THEN 'Tervalidasi'
+                    WHEN 'rejected' THEN 'Ditolak'
+                    ELSE 'Belum Tervalidasi' END as status_name")
             )
             ->where('ir.id', $id)
             ->first();
@@ -176,13 +184,8 @@ class PusdalopController extends Controller
             });
 
         $report->handling_histories = DB::table('handling_histories as hh')
-            ->leftJoin('incident_statuses as st', 'st.id', '=', 'hh.status_id')
             ->leftJoin('users as u', 'u.id', '=', 'hh.user_id')
-            ->select(
-                'hh.*',
-                'st.name as status_name',
-                'u.name as user_name'
-            )
+            ->select('hh.*', 'u.name as user_name')
             ->where('hh.incident_reports_id', $id)
             ->orderByDesc('hh.date')
             ->orderByDesc('hh.id')
@@ -320,7 +323,7 @@ class PusdalopController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Laporan utama berhasil dibuat',
+                'message' => 'Laporan berhasil dibuat dan menunggu validasi',
                 'data' => [
                     'id' => $reportId,
                 ],
@@ -345,6 +348,23 @@ class PusdalopController extends Controller
             ->where('id', $id)
             ->exists();
     }
+
+    private function laporanApproved($id): bool
+    {
+        return DB::table('incident_reports')
+            ->where('id', $id)
+            ->where('validation_status', 'approved')
+            ->exists();
+    }
+
+    private function belumTervalidasi()
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Laporan belum divalidasi kepala bidang, detail belum bisa diisi.',
+        ], 403);
+    }
+
     private function saveSingleImpact(string $table, $reportId, array $data): void
     {
         $exists = DB::table($table)
@@ -371,6 +391,10 @@ class PusdalopController extends Controller
                 'success' => false,
                 'message' => 'Laporan tidak ditemukan',
             ], 404);
+        }
+
+        if (!$this->laporanApproved($id)) {
+            return $this->belumTervalidasi();
         }
 
         $validator = Validator::make($request->all(), [
@@ -828,61 +852,50 @@ class PusdalopController extends Controller
         }
     }
     public function storePenanganan(Request $request, $id)
-    {
-        if (!$this->laporanExists($id)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Laporan tidak ditemukan',
-            ], 404);
-        }
-
-        $userId = $request->user()?->id;
-
-        if (!$userId) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User belum terautentikasi',
-            ], 401);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'status_id' => 'required|exists:incident_statuses,id',
-            'date' => 'required|date',
-            'action' => 'required|string|max:150',
-            'desc' => 'nullable|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data penanganan tidak valid',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        DB::transaction(function () use ($request, $id, $userId) {
-            DB::table('handling_histories')->insert([
-                'incident_reports_id' => $id,
-                'user_id' => $userId,
-                'status_id' => $request->status_id,
-                'date' => $request->date,
-                'action' => $request->action,
-                'desc' => $request->desc,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            DB::table('incident_reports')
-                ->where('id', $id)
-                ->update([
-                    'status_id' => $request->status_id,
-                    'updated_at' => now(),
-                ]);
-        });
-
+{
+    if (!$this->laporanExists($id)) {
         return response()->json([
-            'success' => true,
-            'message' => 'Riwayat penanganan berhasil disimpan',
-        ], 201);
+            'success' => false,
+            'message' => 'Laporan tidak ditemukan',
+        ], 404);
     }
+
+    $userId = $request->user()?->id;
+
+    if (!$userId) {
+        return response()->json([
+            'success' => false,
+            'message' => 'User belum terautentikasi',
+        ], 401);
+    }
+
+    $validator = Validator::make($request->all(), [
+        'date' => 'required|date',
+        'action' => 'required|string|max:150',
+        'desc' => 'nullable|string',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Data penanganan tidak valid',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
+
+    DB::table('handling_histories')->insert([
+        'incident_reports_id' => $id,
+        'user_id' => $userId,
+        'date' => $request->date,
+        'action' => $request->action,
+        'desc' => $request->desc,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Riwayat penanganan berhasil disimpan',
+    ], 201);
+}
 }

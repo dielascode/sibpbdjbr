@@ -1,71 +1,32 @@
 {{--
-  Disaster Risk Section — 9 expanding panels.
-  Banjir (index 2) is the default active panel.
-  Panel data is defined inline for static prototype use.
-  Replace with @foreach($disasters as ...) once DB integration is ready.
+  Disaster Risk Section — expanding panels.
+  Data dinamis dari tabel mitigations (kelola lewat admin Panduan Bencana):
+    name → judul, lead → deskripsi, photo → gambar, slug → link ke halaman Informasi.
+  Urutan panel mengikuti "Urutan di Sidebar" di admin.
 --}}
 
 @php
-$disasters = [
-    [
-        'id'    => 'banjir',
-        'title' => 'Banjir',
-        'desc'  => 'Banjir adalah bencana paling sering terjadi di Jember. Waspadai luapan sungai dan hujan lebat, terutama di daerah dataran rendah dan sekitar DAS Bedadung.',
-        'img'   => 'https://images.unsplash.com/photo-1741081038901-f258dd2f5a1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
+$disasters = \App\Models\Mitigation::orderBy('sort_order')->orderBy('id')->get()
+    ->map(fn ($m) => [
+        'id'    => $m->slug,
+        'title' => $m->name,
+        'desc'  => $m->lead
+            ? \Illuminate\Support\Str::limit($m->lead, 200)
+            : 'Panduan mitigasi '.$m->name.' akan segera hadir.',
+        'img'   => ($m->photo && is_file(public_path('assets/informasi/'.$m->photo)))
+            ? asset('assets/informasi/'.$m->photo)
+            : null,
+        'url'   => route('public.informasi', ['slug' => $m->slug]),
+    ])
+    ->values()
+    ->all();
 
-    [
-        'id'    => 'abrasi',
-        'title' => 'Abrasi',
-        'desc'  => 'Abrasi pantai terjadi akibat erosi gelombang laut yang mengikis garis pantai. Waspadai wilayah pesisir selatan Jember yang rentan terhadap perubahan garis pantai dan kerusakan ekosistem.',
-        'img'   => 'https://images.unsplash.com/photo-1663002422178-369db7cc8509?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'angin',
-        'title' => 'Angin Kencang',
-        'desc'  => 'Angin kencang dan puting beliung dapat terjadi pada masa transisi musim. Pantau peringatan cuaca BMKG secara berkala melalui InaTEWS.',
-        'img'   => 'https://images.unsplash.com/photo-1505672678657-cc7037095e60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'erupsi',
-        'title' => 'Erupsi Gunung Api',
-        'desc'  => 'Kabupaten Jember berada di sekitar jalur gunungapi aktif. Waspadai abu vulkanik dan aliran lahar yang dapat membahayakan warga dan lahan pertanian di sekitarnya.',
-        'img'   => 'https://images.unsplash.com/photo-1687226012369-36ec24bec4c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'gempa',
-        'title' => 'Gempa Bumi',
-        'desc'  => 'Jember terletak di zona seismik aktif. Kenali titik kumpul terdekat dan perkuat struktur bangunan sesuai standar tahan gempa SNI.',
-        'img'   => 'https://images.unsplash.com/photo-1581059686229-de26e6ae5dc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'kebakaran',
-        'title' => 'Kebakaran',
-        'desc'  => 'Kebakaran permukiman dapat terjadi akibat korsleting listrik maupun kelalaian. Kenali jalur evakuasi terdekat dan simpan nomor pemadam kebakaran.',
-        'img'   => 'https://images.unsplash.com/photo-1634468413956-831adf9d5a06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'karhutla',
-        'title' => 'Karhutla',
-        'desc'  => 'Kebakaran hutan dan lahan rentan terjadi saat musim kemarau panjang. Karhutla menyebabkan kabut asap yang berdampak pada kesehatan dan visibilitas.',
-        'img'   => 'https://images.unsplash.com/photo-1615092296061-e2ccfeb2f3d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'kekeringan',
-        'title' => 'Kekeringan',
-        'desc'  => 'Kekeringan terjadi saat musim kemarau berkepanjangan, mengancam ketersediaan air bersih dan hasil pertanian. Lakukan konservasi air dan cadangan pangan sejak dini.',
-        'img'   => 'https://images.unsplash.com/photo-1645112420345-dab28e11887a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-    [
-        'id'    => 'longsor',
-        'title' => 'Tanah Longsor',
-        'desc'  => 'Lereng pegunungan Jember rentan terhadap longsor saat musim hujan intensitas tinggi. Hindari area lereng curam dan ikuti jalur evakuasi resmi.',
-        'img'   => 'https://images.unsplash.com/photo-1558448495-5ef3fce92344?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080',
-    ],
-];
-$defaultActive = 0; 
+// Panel yang terbuka di awal: Banjir jika ada, selain itu panel pertama
+$defaultActive = collect($disasters)->search(fn ($x) => $x['id'] === 'banjir');
+$defaultActive = $defaultActive === false ? 0 : $defaultActive;
 @endphp
 
+@if (count($disasters))
 <section class="ps-disaster" aria-labelledby="ps-disaster-title">
     <div class="ps-container">
 
@@ -79,7 +40,7 @@ $defaultActive = 0;
             </p>
         </div>
 
-        {{-- Desktop: 9 expanding panels --}}
+        {{-- Desktop: expanding panels --}}
         <div class="ps-disaster-panels" id="ps-disaster-panels" role="tablist" aria-label="Kategori bencana">
             @foreach($disasters as $i => $d)
             <button
@@ -90,7 +51,9 @@ $defaultActive = 0;
                 aria-label="Lihat informasi {{ $d['title'] }}"
                 aria-expanded="{{ $i === $defaultActive ? 'true' : 'false' }}"
             >
-                <img class="ps-panel-bg" src="{{ $d['img'] }}" alt="{{ $d['title'] }}" loading="lazy">
+                @if ($d['img'])
+                    <img class="ps-panel-bg" src="{{ $d['img'] }}" alt="{{ $d['title'] }}" loading="lazy">
+                @endif
                 <div class="ps-panel-overlay" aria-hidden="true"></div>
 
                 {{-- Collapsed label (hidden when active via CSS) --}}
@@ -102,7 +65,7 @@ $defaultActive = 0;
                 <div class="ps-panel-content" role="tabpanel" id="ps-panel-content-{{ $i }}">
                     <span class="ps-panel-tag">{{ $d['title'] }}</span>
                     <p class="ps-panel-desc">{{ $d['desc'] }}</p>
-                    <a href="#" class="ps-panel-link">
+                    <a href="{{ $d['url'] }}" class="ps-panel-link">
                         Pelajari Lebih Lanjut
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -122,7 +85,9 @@ $defaultActive = 0;
                      tabindex="0"
                      role="button"
                      aria-label="{{ $d['title'] }}">
-                    <img src="{{ $d['img'] }}" alt="{{ $d['title'] }}" loading="lazy">
+                    @if ($d['img'])
+                        <img src="{{ $d['img'] }}" alt="{{ $d['title'] }}" loading="lazy">
+                    @endif
                     <div class="ps-disaster-mobile-overlay" aria-hidden="true"></div>
                     <div class="ps-disaster-mobile-body">
                         <span class="ps-disaster-mobile-tag">{{ $d['title'] }}</span>
@@ -147,3 +112,4 @@ $defaultActive = 0;
 
     </div>
 </section>
+@endif

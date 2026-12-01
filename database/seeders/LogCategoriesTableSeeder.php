@@ -14,19 +14,19 @@ class LogCategoriesTableSeeder extends Seeder
      */
     public function run(): void
 {
-    $storages = [
-        'Makanan Cepat Saji',
-        'Minuman',
-        'Pakaian',
-        'Obat',
-        'Medkit',
-        'Camp Tools'
-    ];
+    // $storages = [
+    //     'Makanan Cepat Saji',
+    //     'Minuman',
+    //     'Pakaian',
+    //     'Obat',
+    //     'Medkit',
+    //     'Camp Tools'
+    // ];
 
-    foreach ($storages as $storage) {
-        DB::table('log_categories')->insert([
-            'name' => $storage,
-        ]);
-    }
+    // foreach ($storages as $storage) {
+    //     DB::table('log_categories')->insert([
+    //         'name' => $storage,
+    //     ]);
+    // }
 }
 }

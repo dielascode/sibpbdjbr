@@ -129,8 +129,8 @@
             </a>
 
             <button type="submit"
-                class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                Update Data
+                class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600 transition">
+                Simpan Perubahan
             </button>
         </div>
     </form>

@@ -50,10 +50,6 @@ return new class extends Migration
 
             $table->text('desc')->nullable();
 
-            $table->foreignId('status_id')
-                ->constrained('incident_statuses')
-                ->restrictOnDelete();
-
             $table->timestamps();
         });
     }
