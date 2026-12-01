@@ -149,8 +149,8 @@ class PrabencanaController extends Controller
                 // Belum terdapat kolom kontak
                 'kontak' => '-',
 
-                // Status kegiatan
-                'status' => $d->status ?? '-',
+                // Kencana tidak memiliki kolom status
+                'status' => '-',
 
                 'tanggal' => $d->created_at,
                 'url' => route('kencana.index'),

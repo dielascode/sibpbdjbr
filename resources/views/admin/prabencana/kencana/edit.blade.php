@@ -59,26 +59,6 @@
                     @enderror
                 </div>
 
-                {{-- Status --}}
-                <div>
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Status <span class="text-red-500">*</span>
-                    </label>
-                    <select name="status" required
-                        class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                        <option value="Perencanaan"
-                            {{ old('status', $kencana->status) == 'Perencanaan' ? 'selected' : '' }}>Perencanaan</option>
-                        <option value="Sedang Berjalan"
-                            {{ old('status', $kencana->status) == 'Sedang Berjalan' ? 'selected' : '' }}>Sedang Berjalan
-                        </option>
-                        <option value="Selesai" {{ old('status', $kencana->status) == 'Selesai' ? 'selected' : '' }}>
-                            Selesai</option>
-                    </select>
-                    @error('status')
-                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 {{-- Description --}}
                 <div class="col-span-1 md:col-span-2">
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">

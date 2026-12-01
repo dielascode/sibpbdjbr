@@ -151,7 +151,6 @@ class PrabencanaController extends Controller
             ->leftJoin('sub_districts as sd', 'sd.id', '=', 'k.subdistrict_id')
             ->select('k.*', 'sd.name as subdistrict_name');
         if ($request->filled('subdistrict_id')) $query->where('k.subdistrict_id', $request->subdistrict_id);
-        if ($request->filled('status')) $query->where('k.status', $request->status);
         if ($request->filled('search')) $query->where('k.activity_name', 'like', '%' . $request->search . '%');
         $rows = $query->orderByDesc('k.id')->paginate(max(1, min($request->integer('per_page', 15), 100)));
         return $this->success('Daftar Kencana berhasil diambil.', $rows);
@@ -170,7 +169,6 @@ class PrabencanaController extends Controller
             'subdistrict_id' => 'required|integer|exists:sub_districts,id',
             'activity_name' => 'required|string|max:200',
             'desc' => 'required|string',
-            'status' => 'required|string|max:30',
         ]);
         if ($validator->fails()) return $this->validationError($validator);
         $now = now();
@@ -178,7 +176,6 @@ class PrabencanaController extends Controller
             'subdistrict_id' => $request->subdistrict_id,
             'activity_name' => $request->activity_name,
             'desc' => $request->desc,
-            'status' => $request->status,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -192,10 +189,9 @@ class PrabencanaController extends Controller
             'subdistrict_id' => 'sometimes|required|integer|exists:sub_districts,id',
             'activity_name' => 'sometimes|required|string|max:200',
             'desc' => 'sometimes|required|string',
-            'status' => 'sometimes|required|string|max:30',
         ]);
         if ($validator->fails()) return $this->validationError($validator);
-        $data = $request->only(['subdistrict_id', 'activity_name', 'desc', 'status']);
+        $data = $request->only(['subdistrict_id', 'activity_name', 'desc']);
         $data['updated_at'] = now();
         DB::table('kencanas')->where('id', $id)->update($data);
         return $this->success('Data Kencana berhasil diperbarui.', $this->kencanaRecord($id));
