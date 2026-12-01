@@ -26,7 +26,7 @@
                 </div>
                 <div>
                     <label for="name" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Nama Jenis Lokasi
+                        Jenis Bencana Per Titik
                     </label>
                     <input type="text" name="name" id="name" value="{{ old('name') }}" maxlength="100" required
                         placeholder="Contoh: Permukiman"
