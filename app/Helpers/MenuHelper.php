@@ -92,6 +92,7 @@ class MenuHelper
                 'subItems' => [
                     ['name' => 'Berita', 'path' => route('News.index')],
                     ['name' => 'Edukasi', 'path' => route('edukasi.index')],
+                    ['name' => 'Mitigasi', 'path' => route('mitigations.index')],
                     ['name' => 'Call Center', 'path' => route('call_centers.index')],
                     [
                         'name' => 'Master Data',
