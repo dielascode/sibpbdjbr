@@ -22,14 +22,10 @@
         @endforeach
     </ul>
     <p class="dt-credit">Data bersumber dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika).</p>
-    <div class="dt-mode">
+    <div class="dt-status">
         <div>
-            <strong>Status integrasi</strong>
-            <p data-dt-modetext></p>
-        </div>
-        <div class="dt-seg" role="group" aria-label="Mode data">
-            <button type="button" data-mode="simulation">Simulasi UI</button>
-            <button type="button" data-mode="api">API Laravel</button>
+            <strong>Integrasi data</strong>
+            <p data-dt-status></p>
         </div>
     </div>
 </section>

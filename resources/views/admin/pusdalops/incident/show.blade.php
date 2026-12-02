@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 @section('content')
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -114,6 +114,478 @@
 @endif
 </x-common.component-card>
     </div>
+
+    {{-- PENUGASAN TIM TRC --}}
+    <div class="mt-6">
+        <x-common.component-card title="Penugasan Tim TRC">
+
+            @php
+                $trcAssignment = $incident->trcAssignments->first();
+            @endphp
+
+            @if ($trcAssignment)
+                <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/20">
+                    <p class="font-semibold text-green-800 dark:text-green-300">
+                        Laporan sudah memiliki penugasan TRC
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Nomor Penugasan:
+                        <strong>{{ $trcAssignment->assignment_number }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Status:
+                        <strong>{{ ucfirst($trcAssignment->status) }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Prioritas:
+                        <strong>{{ ucfirst($trcAssignment->priority) }}</strong>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                        Dibuat oleh:
+                        {{ $trcAssignment->assignedBy?->name ?? '-' }}
+                    </p>
+                </div>
+
+                <h3 class="mb-3 font-semibold text-gray-800 dark:text-white">
+                    Anggota Tim
+                </h3>
+
+                <div class="space-y-2">
+                    @foreach ($trcAssignment->members as $member)
+                        <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                            <p class="font-medium text-gray-800 dark:text-white">
+                                {{ $member->user?->name ?? 'Pengguna tidak ditemukan' }}
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ $member->member_role === 'leader' ? 'Ketua Tim' : 'Anggota Tim' }}
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ $member->user?->phone_number ?? '-' }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+
+                @if ($trcAssignment->instructions)
+                    <div class="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Instruksi Penugasan
+                        </p>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                            {{ $trcAssignment->instructions }}
+                        </p>
+                    </div>
+                @endif
+
+                                {{-- LAPORAN AKHIR TRC --}}
+                <div class="mt-6 border-t border-gray-200 pt-5 dark:border-gray-700">
+                    <h3 class="mb-4 font-semibold text-gray-800 dark:text-white">
+                        Laporan Akhir TRC
+                    </h3>
+
+                    @if ($trcAssignment->finalReport)
+                        @php
+                            $finalReport = $trcAssignment->finalReport;
+
+                            $reportStatusLabels = [
+                                'draft' => 'Draft',
+                                'submitted' => 'Menunggu Verifikasi',
+                                'revision' => 'Perlu Revisi',
+                                'approved' => 'Disetujui',
+                            ];
+                        @endphp
+
+                        <div class="mb-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-medium text-gray-800 dark:text-white">
+                                    Status:
+                                    {{ $reportStatusLabels[$finalReport->status] ?? ucfirst($finalReport->status) }}
+                                </p>
+
+                                <span class="text-sm text-gray-500 dark:text-gray-400">
+                                    Revisi ke-{{ $finalReport->revision ?? 0 }}
+                                </span>
+                            </div>
+
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                Dikirim oleh:
+                                {{ $finalReport->createdBy?->name ?? '-' }}
+                            </p>
+
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                Waktu pengiriman:
+                                {{ $finalReport->submitted_at?->format('d F Y H:i') ?? '-' }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            @foreach ([
+                                'Ringkasan' => 'summary',
+                                'Kondisi Akhir' => 'final_condition',
+                                'Hasil Penanganan' => 'handling_result',
+                                'Dampak Tersisa' => 'remaining_impact',
+                                'Rekomendasi' => 'recommendation',
+                                'Catatan Serah Terima' => 'handover_note',
+                            ] as $label => $field)
+                                @if ($finalReport->$field)
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                            {{ $label }}
+                                        </p>
+                                        <p class="mt-1 whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">
+                                            {{ $finalReport->$field }}
+                                        </p>
+                                    </div>
+                                @endif
+                            @endforeach
+
+
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                Checklist Laporan
+                            </p>
+
+                            @php
+                                $checklistLabels = [
+                                    'Penanganan selesai',
+                                    'Dokumentasi tersedia',
+                                    'Peralatan sudah diperiksa',
+                                    'Informasi sudah disampaikan kepada Pusdalops',
+                                    'Serah terima sudah dilakukan',
+                                ];
+
+                                $checklistStatusLabels = [
+                                    'ya' => 'Ya',
+                                    'belum' => 'Belum',
+                                    'tr' => 'Tidak Relevan',
+                                ];
+                            @endphp
+
+                            @if (is_array($finalReport->checklist) && count($finalReport->checklist))
+                                <div class="mt-2 space-y-2">
+                                    @foreach ($finalReport->checklist as $index => $value)
+                                        <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                                {{ $checklistLabels[$index] ?? 'Pemeriksaan ' . ($index + 1) }}
+                                            </p>
+
+                                            <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white">
+                                                Hasil:
+                                                {{ $checklistStatusLabels[$value] ?? strtoupper($value) }}
+                                            </p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Tidak ada data checklist.
+                                </p>
+                            @endif
+                        </div>
+
+
+                            <div>
+                                <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    Dokumentasi Foto
+                                </p>
+
+                                @if (is_array($finalReport->attachments) && count($finalReport->attachments))
+                                    <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        @foreach ($finalReport->attachments as $attachment)
+                                            @php
+                                                $photoUrl = null;
+
+                                                if (!empty($attachment['path'])) {
+                                                    $photoUrl = asset('storage/' . ltrim($attachment['path'], '/'));
+                                                } else {
+                                                    $photoUrl = $attachment['url'] ?? null;
+                                                }
+                                            @endphp
+
+                                            @if ($photoUrl)
+                                                <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                    <a href="{{ $photoUrl }}" target="_blank" rel="noopener noreferrer">
+                                                        <img
+                                                            src="{{ $photoUrl }}"
+                                                            alt="{{ $attachment['caption'] ?? 'Dokumentasi TRC' }}"
+                                                            class="h-48 w-full rounded-lg object-cover"
+                                                        >
+                                                    </a>
+
+                                                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $attachment['caption'] ?? 'Dokumentasi TRC' }}
+                                                    </p>
+
+                                                    @if (!empty($attachment['at']))
+                                                        <p class="mt-1 text-xs text-gray-500">
+                                                            {{ $attachment['at'] }}
+                                                        </p>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Belum ada dokumentasi foto.
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if ($finalReport->reviewed_at)
+                                <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+                                    <p class="font-semibold text-gray-700 dark:text-gray-300">
+                                        Informasi Pemeriksaan
+                                    </p>
+                                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                                        Diperiksa oleh:
+                                        {{ $finalReport->reviewedBy?->name ?? '-' }}
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                                        Waktu pemeriksaan:
+                                        {{ $finalReport->reviewed_at->format('d F Y H:i') }}
+                                    </p>
+                                    <p class="mt-2 whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">
+                                        Catatan:
+                                        {{ $finalReport->review_note ?: '-' }}
+                                    </p>
+                                </div>
+                            @endif
+                            {{-- AKSI VERIFIKASI LAPORAN AKHIR TRC --}}
+                            @if (
+                                auth()->user()->role === 'kepala_pusdalop' &&
+                                $finalReport->status === 'submitted'
+                            )
+                                
+                                <div class="mt-5 border-t border-gray-200 pt-5 dark:border-gray-700">
+                                    <h4 class="mb-1 text-base font-semibold text-gray-800 dark:text-white">
+                                        Verifikasi Laporan Akhir
+                                    </h4>
+
+                                    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                                        Periksa laporan akhir TRC sebelum menentukan hasil verifikasi.
+                                    </p>
+
+                                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+                                        {{-- SETUJUI LAPORAN --}}
+                                        <div class="flex flex-col justify-between rounded-xl border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-900/10">
+                                            <div>
+                                                <div class="mb-2 flex items-center gap-2">
+                                                    <span class="text-lg text-green-600">Γ£ô</span>
+                                                    <h5 class="font-semibold text-green-800 dark:text-green-300">
+                                                        Setujui Laporan
+                                                    </h5>
+                                                </div>
+
+                                                <p class="mb-4 text-sm text-green-700 dark:text-green-400">
+                                                    Laporan sudah sesuai dan dapat diterima. Setelah disetujui,
+                                                    penugasan TRC akan ditandai selesai.
+                                                </p>
+                                            </div>
+
+                                            <form
+                                                action="{{ route('incident_reports.trc-final-report.approve', [$incident->id, $trcAssignment->id]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Apakah Anda yakin menyetujui laporan akhir TRC ini?')"
+                                            >
+                                                @csrf
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-full rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                                                >
+                                                    Setujui Laporan
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        {{-- TOLAK / KEMBALIKAN REVISI --}}
+                                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-900/10">
+                                            <div class="mb-2 flex items-center gap-2">
+                                                <span class="text-lg text-red-600">!</span>
+                                                <h5 class="font-semibold text-red-800 dark:text-red-300">
+                                                    Tolak / Kembalikan untuk Revisi
+                                                </h5>
+                                            </div>
+
+                                            <p class="mb-3 text-sm text-red-700 dark:text-red-400">
+                                                Jika laporan belum sesuai, tuliskan alasan dan bagian yang harus diperbaiki oleh tim TRC.
+                                            </p>
+
+                                            <form
+                                                action="{{ route('incident_reports.trc-final-report.revision', [$incident->id, $trcAssignment->id]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Kembalikan laporan ini kepada tim TRC untuk diperbaiki?')"
+                                                class="space-y-3"
+                                            >
+                                                @csrf
+
+                                                <textarea
+                                                    name="review_note"
+                                                    rows="4"
+                                                    required
+                                                    minlength="5"
+                                                    maxlength="2000"
+                                                    class="w-full rounded-lg border border-red-200 bg-white p-3 text-sm text-gray-800 placeholder-gray-400 focus:border-red-500 focus:ring-red-500 dark:border-red-800 dark:bg-gray-800 dark:text-white"
+                                                    placeholder="Contoh: Dokumentasi foto belum lengkap. Mohon lengkapi dokumentasi penanganan..."
+                                                ></textarea>
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                                                >
+                                                    Tolak / Kembalikan untuk Revisi
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            @endif
+                        </div>
+                    @else
+                        <p class="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                            Tim TRC belum mengirim laporan akhir.
+                        </p>
+                    @endif
+                </div>
+
+            @elseif ($incident->validation_status !== 'approved')
+                <div class="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-300">
+                    Penugasan TRC hanya dapat dibuat setelah laporan disetujui.
+                </div>
+
+            @elseif (auth()->user()->role === 'admin_pusdalop')
+                <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+                    Belum ada penugasan TRC untuk laporan kejadian ini.
+                    Silakan tentukan ketua dan anggota tim.
+                </p>
+
+                @if ($errors->has('trc_assignment'))
+                    <div class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                        {{ $errors->first('trc_assignment') }}
+                    </div>
+                @endif
+
+                <form method="POST"
+                    action="{{ route('incident_reports.trc-assignments.store', $incident->id) }}">
+                    @csrf
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Ketua Tim TRC
+                        </label>
+
+                        <select name="leader_id" required
+                            class="w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <option value="">-- Pilih Ketua Tim --</option>
+
+                            @foreach ($trcUsers as $user)
+                                <option value="{{ $user->id }}"
+                                    {{ old('leader_id') == $user->id ? 'selected' : '' }}>
+                                    {{ $user->name }}
+                                    {{ $user->position ? ' - '.$user->position : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('leader_id')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Anggota Tim TRC
+                        </label>
+
+                        <div class="space-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                            @forelse ($trcUsers as $user)
+                                <label class="flex items-center gap-3">
+                                    <input type="checkbox"
+                                        name="member_ids[]"
+                                        value="{{ $user->id }}"
+                                        {{ in_array($user->id, old('member_ids', [])) ? 'checked' : '' }}
+                                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ $user->name }}
+                                        {{ $user->position ? ' - '.$user->position : '' }}
+                                    </span>
+                                </label>
+                            @empty
+                                <p class="text-sm text-gray-500">
+                                    Belum ada akun TRC aktif.
+                                </p>
+                            @endforelse
+                        </div>
+
+                        <p class="mt-1 text-xs text-gray-500">
+                            Pilih anggota tambahan. Ketua tim otomatis dimasukkan sebagai anggota penugasan.
+                        </p>
+
+                        @error('member_ids')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        @error('member_ids.*')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Prioritas Penugasan
+                        </label>
+
+                        <select name="priority" required
+                            class="w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <option value="low" {{ old('priority') === 'low' ? 'selected' : '' }}>
+                                Rendah
+                            </option>
+                            <option value="medium" {{ old('priority', 'medium') === 'medium' ? 'selected' : '' }}>
+                                Sedang
+                            </option>
+                            <option value="high" {{ old('priority') === 'high' ? 'selected' : '' }}>
+                                Tinggi
+                            </option>
+                            <option value="urgent" {{ old('priority') === 'urgent' ? 'selected' : '' }}>
+                                Darurat
+                            </option>
+                        </select>
+
+                        @error('priority')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Instruksi Penugasan
+                        </label>
+
+                        <textarea name="instructions" rows="4" maxlength="2000"
+                            class="w-full rounded-lg border border-gray-300 p-3 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            placeholder="Tuliskan instruksi atau arahan untuk tim TRC...">{{ old('instructions') }}</textarea>
+
+                        @error('instructions')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit"
+                        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                        Buat Penugasan TRC
+                    </button>
+                </form>
+
+            @endif
+
+        </x-common.component-card>
+    </div>
+
 
     <div class="mt-6">
         <x-common.component-card title="Lokasi Kejadian">
@@ -592,9 +1064,9 @@
                 <div class="space-y-3">
                     @foreach ($incident->incidentDocs as $doc)
                         <div
-                            class="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-                            <div>
-                                <p class="text-sm font-medium text-gray-800 dark:text-white">
+                            class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-gray-800 dark:text-white">
                                     {{ basename($doc->file_path) }}
                                 </p>
                                 <p class="mt-1 text-xs text-gray-500">
@@ -602,15 +1074,27 @@
                                     {{ $doc->user?->name ?? '-' }}
                                 </p>
                             </div>
-                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
-                                class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                                Lihat
-                            </a>
-                            @candetail($incident)
-                                <a href="{{ route('incident_docs.edit', $doc->id) }}" class="ml-2 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
-                                    Edit
+                            <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">
+                                    Lihat
                                 </a>
-                            @endcandetail
+                                @candetail($incident)
+                                    <a href="{{ route('incident_docs.edit', $doc->id) }}"
+                                        class="inline-flex items-center justify-center rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600">
+                                        Edit
+                                    </a>
+                                    <form action="{{ route('incident_docs.destroy', $doc->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @endcandetail
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -641,39 +1125,87 @@
                     @endcanedetail
                 @endif --}}
             </div>
-            @if ($incident->handlingHistories->count())
-                <div class="space-y-5">
-                    @foreach ($incident->handlingHistories->sortByDesc('date') as $history)
-                        <div class="border-l-2 border-brand-500 pl-5">
-                            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                                <p class="font-medium text-gray-800 dark:text-white">
-                                    {{ $history->action }}
+           
+                @php
+                    $handlingItems = collect();
+
+                    // Riwayat penanganan yang dicatat melalui web Pusdalops.
+                    foreach ($incident->handlingHistories as $history) {
+                        $handlingItems->push([
+                            'date' => $history->date,
+                            'sort_at' => \Carbon\Carbon::parse($history->date),
+                            'action' => $history->action,
+                            'description' => $history->desc,
+                            'user_name' => $history->user?->name ?? '-',
+                            'source' => 'Pusdalops',
+                        ]);
+                    }
+
+                    // Riwayat aktivitas yang berasal dari aplikasi mobile TRC.
+                    $statusLabels = [
+                        'new' => 'Tugas Baru',
+                        'accepted' => 'Tugas Diterima',
+                        'departed' => 'Menuju Lokasi',
+                        'arrived' => 'Tiba di Lokasi',
+                        'handling' => 'Asesmen dan Penanganan',
+                        'final_report_submitted' => 'Laporan Akhir Diajukan',
+                        'pending_verification' => 'Menunggu Verifikasi',
+                        'completed' => 'Selesai',
+                    ];
+
+                    foreach ($incident->trcAssignments as $assignment) {
+                        foreach ($assignment->statusHistories as $history) {
+                            $statusName = $statusLabels[$history->new_status]
+                                ?? ucfirst(str_replace('_', ' ', $history->new_status));
+
+                            $handlingItems->push([
+                                'date' => $history->created_at,
+                                'sort_at' => $history->created_at,
+                                'action' => 'Status TRC: ' . $statusName,
+                                'description' => $history->note ?: 'Status penugasan TRC diperbarui.',
+                                'user_name' => $history->changedBy?->name ?? '-',
+                                'source' => 'TRC',
+                            ]);
+                        }
+                    }
+
+                    // Gabungkan dan urutkan berdasarkan waktu terbaru.
+                    $handlingItems = $handlingItems->sortByDesc('sort_at');
+                @endphp
+
+                @if ($handlingItems->isNotEmpty())
+                    <div class="space-y-5">
+                        @foreach ($handlingItems as $item)
+                            <div class="border-l-2 border-brand-500 pl-5">
+                                <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                    <p class="font-medium text-gray-800 dark:text-white">
+                                        {{ $item['action'] }}
+                                    </p>
+
+                                    <span class="text-sm text-gray-500">
+                                        {{ \Carbon\Carbon::parse($item['date'])->format('d F Y H:i') }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                                    {{ $item['description'] ?: '-' }}
                                 </p>
-                                <span class="text-sm text-gray-500">
-                                    {{ \Carbon\Carbon::parse($history->date)->format('d F Y') }}
-                                </span>
+
+                                <p class="mt-2 text-xs text-gray-400">
+                                    Dicatat oleh: {{ $item['user_name'] }}
+                                    <span class="ml-2 rounded bg-gray-100 px-2 py-1 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                        {{ $item['source'] }}
+                                    </span>
+                                </p>
                             </div>
-                            <p class="mt-1 text-sm text-gray-500">
-                                Status:
-                                <span class="font-medium">
-                                    {{ $history->status?->name ?? '-' }}
-                                </span>
-                            </p>
-                            <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                                {{ $history->desc ?: '-' }}
-                            </p>
-                            <p class="mt-2 text-xs text-gray-400">
-                                Dicatat oleh:
-                                {{ $history->user?->name ?? '-' }}
-                            </p>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <p class="text-sm text-gray-500">
-                    Belum ada riwayat penanganan.
-                </p>
-            @endif
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-sm text-gray-500">
+                        Belum ada riwayat penanganan.
+                    </p>
+                @endif
+
         </x-common.component-card>
     </div>
     @push('styles')

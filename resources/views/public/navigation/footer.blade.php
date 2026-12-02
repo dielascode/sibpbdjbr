@@ -53,6 +53,7 @@
                     <li><a href="{{ route('public.profil') }}">Profil</a></li>
                     <li><a href="{{ route('public.informasi') }}">Informasi</a></li>
                     <li><a href="{{ route('berita.index') }}">Berita</a></li>
+                    <li><a href="{{ route('public.data') }}">Data</a></li>
                     <li><a href="#pusdalops" class="js-kontak">Kontak</a></li>
                 </ul>
             </div>

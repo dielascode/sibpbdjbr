@@ -4,6 +4,5 @@
         <h2 id="h-prakiraan">Prakiraan Cuaca</h2>
         <p>Informasi kondisi cuaca berdasarkan prakiraan BMKG untuk wilayah Kabupaten Jember.</p>
     </header>
-    <p class="dt-simline" data-dt-sim hidden>SIMULASI UI — BUKAN DATA AKTUAL BMKG</p>
     <div data-dt-forecast><div class="dt-skel" style="height:300px" aria-busy="true"></div></div>
 </section>

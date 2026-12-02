@@ -15,6 +15,7 @@ class MenuHelper
             ['name' => 'Data Barang', 'path' => route('stocks.index')],
             ['name' => 'Penerimaan Barang', 'path' => route('receipts.index')],
             ['name' => 'Pengeluaran Barang', 'path' => route('expenses.index')],
+            ['name' => 'Permintaan TRC', 'path' => route('logistic.trc-requests.index')],
             [
                 'name' => 'Master Data',
                 'subItems' => [
@@ -73,7 +74,7 @@ class MenuHelper
                         'subItems' => [
                             ['name' => 'Kategori Kejadian', 'path' => route('events.index')],
                             ['name' => 'Jenis Kejadian', 'path' => route('incidents.index')],
-                            ['name' => 'Titik Kejadian', 'path' => route('spots.index')],
+                            ['name' => 'Titik Bencana', 'path' => route('spots.index')],
                             ['name' => 'Infrastruktur', 'path' => route('infrastructures.index')],
                         ],
                     ],

@@ -8,7 +8,7 @@
         <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Data Jenis Kejadian 
+                    Data Jenis Kejadian
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                     Kelola data Jenis Kejadian sistem SIBPBD.
@@ -125,17 +125,25 @@
                                                     class="flex w-full px-3 py-2 font-medium text-start text-gray-500 rounded-lg text-theme-xs hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                                     Edit
                                                 </a>
-                                                
+
                                                 <form action="{{ route('incidents.destroy', $item->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
+                                                    @if ($item->is_active)
                                                         <button type="submit"
                                                             onclick="return confirm('Yakin ingin menonaktifkan Data Jenis Kejadian ini?')"
                                                             class="flex w-full px-3 py-2 font-medium text-start text-red-500 rounded-lg text-theme-xs hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300">
                                                             Non Aktifkan
                                                         </button>
-                                                    @endcanedit
+                                                    @else
+                                                        <button type="submit"
+                                                            onclick="return confirm('Yakin ingin mengaktifkan Data Jenis Kejadian ini?')"
+                                                            class="flex w-full px-3 py-2 font-medium text-start text-green-600 rounded-lg text-theme-xs hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-500/10 dark:hover:text-green-300">
+                                                            Aktifkan
+                                                        </button>
+                                                    @endif
                                                 </form>
+                                                @endcanedit
                                             </x-slot>
                                         </x-common.table-dropdown>
                                     </div>

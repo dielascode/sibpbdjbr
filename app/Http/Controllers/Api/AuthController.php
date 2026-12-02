@@ -21,9 +21,13 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            if (
+            ! $user ||
+            ! Hash::check($data['password'], $user->password) ||
+            ! $user->is_active
+        ) {
             throw ValidationException::withMessages([
-                'email' => ['Email atau password salah.'],
+                'email' => ['Email atau password salah, atau akun tidak aktif.'],
             ]);
         }
 
@@ -32,6 +36,42 @@ class AuthController extends Controller
             'user'  => $this->userData($user),
         ]);
     }
+
+
+    public function loginTrc(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+            'device_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        // Hanya akun TRC yang aktif yang boleh login
+        if (
+            ! $user ||
+            $user->role !== 'trc' ||
+            ! $user->is_active ||
+            ! Hash::check($data['password'], $user->password)
+        ) {
+            throw ValidationException::withMessages([
+                'email' => [
+                    'Email atau password salah, atau akun bukan petugas TRC yang aktif.'
+                ],
+            ]);
+        }
+
+        $token = $user->createToken(
+            $data['device_name'] ?? 'trc-mobile'
+        )->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user' => $this->userData($user),
+        ]);
+    }
+
 
     public function me(Request $request): JsonResponse
     {

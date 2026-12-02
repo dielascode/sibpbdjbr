@@ -554,8 +554,12 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
 
     Route::middleware('role:admin_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
+        Route::post(
+            'incident_reports/{incidentReport}/trc-assignments',
+            [\App\Http\Controllers\TrcAssignmentController::class, 'store']
+        )->name('incident_reports.trc-assignments.store');
         Route::resource('incident_docs', IncidentDocsController::class)
-            ->only(['edit', 'update'])
+            ->only(['edit', 'update', 'destroy'])
             ->parameters(['incident_docs' => 'incidentDoc']);
 
         Route::prefix('incident_reports/{incidentReport}')->middleware('incident.approved')->group(function () {
@@ -565,6 +569,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             Route::post('/infrastructure_impacts', [InfrastructureImpactController::class, 'store'])->name('incident_reports.infrastructure_impacts.store');
             Route::get('/infrastructure_impacts/edit', [InfrastructureImpactController::class, 'edit'])->name('incident_reports.infrastructure_impacts.edit');
             Route::put('/infrastructure_impacts', [InfrastructureImpactController::class, 'update'])->name('incident_reports.infrastructure_impacts.update');
+            Route::delete('/infrastructure_impacts/{infrastructureImpact}', [InfrastructureImpactController::class, 'destroy'])->name('incident_reports.infrastructure_impacts.destroy');
             Route::get('/victims/create', [VictimController::class, 'create'])->name('incident_reports.victims.create');
             Route::post('/victims', [VictimController::class, 'store'])->name('incident_reports.victims.store');
             Route::get('/victims/{id}/edit', [VictimController::class, 'edit'])->name('incident_reports.victims.edit');
@@ -581,6 +586,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             Route::post('/other-impact', [OtherImpactController::class, 'store'])->name('other_impacts.store');
             Route::get('/other-impact/{otherImpact}/edit', [OtherImpactController::class, 'edit'])->name('other_impacts.edit');
             Route::put('/other-impact/{otherImpact}', [OtherImpactController::class, 'update'])->name('other_impacts.update');
+            Route::delete('/other-impact/{otherImpact}', [OtherImpactController::class, 'destroy'])->name('other_impacts.destroy');
         });
 
     });
@@ -588,6 +594,7 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
     // ===== KEJADIAN: baca saja =====
     Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->only(['index', 'show']);
+        Route::get('/incident_docs/{incidentDoc}', [IncidentDocsController::class, 'show'])->name('incident_docs.show');
     });
 
     // ===== VALIDASI LAPORAN =====
@@ -601,6 +608,16 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
             ->name('validations.approve');
         Route::post('/validasi-laporan/{incidentReport}/reject', [IncidentValidationController::class, 'reject'])
             ->name('validations.reject');
+        // Verifikasi laporan akhir TRC
+        Route::post(
+            '/incident_reports/{incidentReport}/trc-assignments/{assignment}/final-report/approve',
+            [IncidentReportController::class, 'approveTrcFinalReport']
+        )->name('incident_reports.trc-final-report.approve');
+
+        Route::post(
+            '/incident_reports/{incidentReport}/trc-assignments/{assignment}/final-report/revision',
+            [IncidentReportController::class, 'requestTrcFinalReportRevision']
+        )->name('incident_reports.trc-final-report.revision');
     });
 
     // ===== LOGISTIK =====
@@ -658,6 +675,28 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
         Route::post('expenses/{expense}/reject', [ExpenseHistoryController::class, 'reject'])
             ->middleware('role:super_admin,kepala_logistik')
             ->name('expenses.reject');
+        
+        // Permintaan Logistik TRC
+        Route::get('/logistic-trc-requests', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'index'
+        ])->name('logistic.trc-requests.index');
+
+        Route::patch('/logistic-trc-requests/{id}/review', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'review'
+        ])->name('logistic.trc-requests.review');
+
+        Route::patch('/logistic-trc-requests/{id}/prepare', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'prepare'
+        ])->name('logistic.trc-requests.prepare');
+
+        Route::post('/logistic-trc-requests/{id}/distribute', [
+            \App\Http\Controllers\TrcResourceRequestController::class,
+            'distribute'
+        ])->name('logistic.trc-requests.distribute');
+
         // ===== LOGISTIK =====
 
         // Dashboard Logistik beserta statistik dan aktivitas terbaru
@@ -839,6 +878,10 @@ Route::get('/berita', [PublicNewsController::class, 'index'])
     
 Route::get('/berita/{slug}', [PublicNewsController::class, 'show'])
     ->name('berita.show');
+
+Route::get('/data', function () {
+    return view('public.data');
+})->name('public.data');
 
 Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])
     ->name('pusdalops.export.index');

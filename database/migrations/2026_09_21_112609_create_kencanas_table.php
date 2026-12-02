@@ -19,7 +19,6 @@ return new class extends Migration
 
             $table->string('activity_name', 200);
             $table->text('desc');
-            $table->string('status', 30);
 
             $table->timestamps();
         });
