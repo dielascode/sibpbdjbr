@@ -364,11 +364,18 @@ class IncidentReportController extends Controller
 
         $report = $assignment->finalReport;
 
-        abort_unless(
-            $report && $report->status === 'submitted',
-            422,
-            'Laporan akhir belum tersedia atau sudah diproses.'
-        );
+            abort_unless(
+                $report && $report->status === 'submitted',
+                422,
+                'Laporan akhir belum tersedia atau sudah diproses.'
+            );
+
+            // Batasi permintaan revisi hanya satu kali.
+            abort_if(
+                (int) $report->revision >= 1,
+                422,
+                'Anda hanya bisa melakukan satu kali perbaikan untuk final laporan ini'
+            );
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($assignment, $report, $validated) {
             $userId = Auth::id();

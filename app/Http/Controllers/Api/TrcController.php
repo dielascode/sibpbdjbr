@@ -42,6 +42,13 @@ class TrcController extends Controller
                 'incidentReport.spot',
                 'incidentReport.subdistrict',
                 'incidentReport.village',
+                'incidentReport.user',
+                'incidentReport.houseImpact',
+                'incidentReport.populationImpact',
+                'incidentReport.victim',
+                'incidentReport.infrastructureImpacts.infrastructure',
+                'incidentReport.otherImpacts',
+                'incidentReport.incidentDocs.user',
 
                 'members.user' => function ($query) {
                     $query->select(
@@ -580,6 +587,16 @@ class TrcController extends Controller
         $existingReport = \App\Models\TrcFinalReport::query()
             ->where('assignment_id', $assignment->id)
             ->first();
+        // Batasi pengiriman revisi laporan akhir hanya satu kali.
+        if (
+            $existingReport &&
+            $existingReport->status === 'revision' &&
+            (int) $existingReport->revision >= 1
+        ) {
+            return response()->json([
+                'message' => 'Anda hanya bisa melakukan satu kali perbaikan untuk final laporan ini',
+            ], 422);
+        }
 
         if (
             $existingReport &&
@@ -664,6 +681,7 @@ class TrcController extends Controller
                 ]);
 
                 return $finalReport;
+                
             });
 
 
