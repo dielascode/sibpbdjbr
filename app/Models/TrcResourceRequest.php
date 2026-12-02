@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Item;
 
 class TrcResourceRequest extends Model
 {
@@ -23,6 +24,7 @@ class TrcResourceRequest extends Model
         'receipt_note',
         'category',
         'item_name',
+        'item_id',
         'quantity',
         'unit',
         'priority',
@@ -66,5 +68,9 @@ class TrcResourceRequest extends Model
     public function reviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(Item::class, 'item_id');
     }
 }

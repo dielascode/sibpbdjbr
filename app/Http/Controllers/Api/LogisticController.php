@@ -1095,4 +1095,50 @@ class LogisticController extends Controller
             'data' => $expense,
         ], 201);
     }
+        public function searchAvailableTrcItems(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+
+        // Hitung stok dari batch yang masih berlaku.
+        $availableStocks = DB::table('batch_stocks')
+            ->select(
+                'item_id',
+                DB::raw('SUM(qty_avb) as available_qty')
+            )
+            ->where('qty_avb', '>', 0)
+            ->where(function ($query) {
+                $query->whereNull('date_exp')
+                    ->orWhereDate('date_exp', '>=', now()->toDateString());
+            })
+            ->groupBy('item_id');
+
+        $items = DB::table('items')
+            ->joinSub($availableStocks, 'available_stocks', function ($join) {
+                $join->on('items.id', '=', 'available_stocks.item_id');
+            })
+            ->leftJoin('category_items', 'items.category_id', '=', 'category_items.id')
+            ->leftJoin('units', 'items.unit_id', '=', 'units.id')
+            ->where('items.is_active', true)
+            ->where('available_stocks.available_qty', '>', 0)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('items.name', 'like', '%' . $search . '%');
+            })
+            ->select(
+                'items.id',
+                'items.item_code',
+                'items.name',
+                'category_items.name as category',
+                'units.name as unit',
+                'available_stocks.available_qty'
+            )
+            ->orderBy('items.name')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar barang tersedia berhasil diambil.',
+            'data' => $items,
+        ]);
+    }
 }

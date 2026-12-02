@@ -343,6 +343,7 @@ class TrcController extends Controller
         $data = $request->validate([
             'category' => ['required', 'string', 'max:50'],
             'item_name' => ['required', 'string', 'max:255'],
+            'item_id' => ['nullable', 'integer', 'exists:items,id'],
             'quantity' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:50'],
             'priority' => ['required', 'in:Tinggi,Sedang,Rendah'],
@@ -359,6 +360,37 @@ class TrcController extends Controller
                 'max:10240',
             ],
         ]);
+        $selectedItem = null;
+
+        if (!empty($data['item_id'])) {
+            $selectedItem = \App\Models\Item::with(['category', 'unit'])
+                ->where('is_active', true)
+                ->findOrFail($data['item_id']);
+
+            $availableStock = DB::table('batch_stocks')
+                ->where('item_id', $selectedItem->id)
+                ->where('qty_avb', '>', 0)
+                ->where(function ($query) {
+                    $query->whereNull('date_exp')
+                        ->orWhereDate('date_exp', '>=', now()->toDateString());
+                })
+                ->sum('qty_avb');
+
+            if ((float) $data['quantity'] > (float) $availableStock) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'quantity' => [
+                        'Jumlah pengajuan melebihi stok tersedia. Stok saat ini: '
+                        . $availableStock . ' '
+                        . ($selectedItem->unit?->name ?? ''),
+                    ],
+                ]);
+            }
+
+            // Snapshot kategori dan satuan dari master Logistik.
+            $data['category'] = $selectedItem->category?->name ?? $data['category'];
+            $data['item_name'] = $selectedItem->name;
+            $data['unit'] = $selectedItem->unit?->name ?? $data['unit'];
+        }
 
         // Baca metadata foto yang dikirim bersama multipart/form-data.
         $photoMetadata = [];
@@ -419,6 +451,7 @@ class TrcController extends Controller
                     'status' => 'submitted',
                     'category' => $data['category'],
                     'item_name' => $data['item_name'],
+                    'item_id' => $data['item_id'] ?? null,
                     'quantity' => $data['quantity'],
                     'unit' => $data['unit'],
                     'priority' => $data['priority'],
@@ -437,7 +470,12 @@ class TrcController extends Controller
                 ]);
             });
 
-            $resourceRequest->load('requestedBy:id,name,role');
+            $resourceRequest->load([
+                'requestedBy:id,name,role',
+                'item:id,item_code,name,category_id,unit_id',
+                'item.category:id,name',
+                'item.unit:id,name',
+            ]);
 
             return response()->json([
                 'message' => 'Pengajuan kebutuhan berhasil dikirim.',

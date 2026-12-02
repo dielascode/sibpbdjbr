@@ -192,6 +192,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 LogisticController::class,
                 'distributeTrcResourceRequest',
             ])->name('permintaan-trc.distribution');
+            Route::get('/barang-tersedia', [LogisticController::class, 'searchAvailableTrcItems']);
         });
 
         Route::prefix('prabencana')->controller(PrabencanaController::class)->group(function () {
