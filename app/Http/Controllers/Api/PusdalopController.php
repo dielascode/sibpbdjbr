@@ -390,6 +390,141 @@ class PusdalopController extends Controller
         }
     }
 
+    // Memperbarui informasi utama kejadian
+    public function update(Request $request, $id)
+    {
+        // Pastikan laporan tersedia
+        $report = DB::table('incident_reports')
+            ->where('id', $id)
+            ->first();
+
+        if (!$report) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laporan tidak ditemukan',
+            ], 404);
+        }
+
+        // Validasi seluruh field informasi kejadian
+        $validator = Validator::make($request->all(), [
+            'date' => 'required|date',
+
+            'event_id' => 'required|integer|exists:type_of_events,id',
+            'incident_id' => 'required|integer|exists:type_of_incidents,id',
+            'spot_id' => 'required|integer|exists:type_of_spots,id',
+
+            'subdistrict_id' => 'required|integer|exists:sub_districts,id',
+            'village_id' => 'required|integer|exists:villages,id',
+
+            'hamlet' => 'nullable|string|max:100',
+            'street' => 'nullable|string|max:150',
+            'rt' => 'nullable|string|max:3',
+            'rw' => 'nullable|string|max:3',
+
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+
+            'desc' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data laporan tidak valid',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $data = $validator->validated();
+
+        // Pastikan jenis bencana sesuai jenis kejadian
+        $incidentIsValid = DB::table('type_of_incidents')
+            ->where('id', $data['incident_id'])
+            ->where('event_id', $data['event_id'])
+            ->where('is_active', 1)
+            ->exists();
+
+        if (!$incidentIsValid) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Jenis bencana tidak sesuai dengan jenis kejadian',
+            ], 422);
+        }
+
+        // Pastikan jenis lokasi sesuai jenis bencana
+        $spotIsValid = DB::table('type_of_spots')
+            ->where('id', $data['spot_id'])
+            ->where('incident_id', $data['incident_id'])
+            ->exists();
+
+        if (!$spotIsValid) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Jenis lokasi tidak sesuai dengan jenis bencana',
+            ], 422);
+        }
+
+        // Pastikan desa sesuai kecamatan
+        $villageIsValid = DB::table('villages')
+            ->where('id', $data['village_id'])
+            ->where('subdistrict_id', $data['subdistrict_id'])
+            ->exists();
+
+        if (!$villageIsValid) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Desa tidak sesuai dengan kecamatan',
+            ], 422);
+        }
+
+        try {
+            DB::transaction(function () use ($id, $data) {
+                DB::table('incident_reports')
+                    ->where('id', $id)
+                    ->update([
+                        'date' => $data['date'],
+
+                        'event_id' => $data['event_id'],
+                        'incident_id' => $data['incident_id'],
+                        'spot_id' => $data['spot_id'],
+
+                        'subdistrict_id' => $data['subdistrict_id'],
+                        'village_id' => $data['village_id'],
+
+                        'hamlet' => $data['hamlet'] ?? null,
+                        'street' => $data['street'] ?? null,
+                        'rt' => $data['rt'] ?? null,
+                        'rw' => $data['rw'] ?? null,
+
+                        'latitude' => $data['latitude'] ?? null,
+                        'longitude' => $data['longitude'] ?? null,
+
+                        'desc' => $data['desc'] ?? null,
+
+                        'updated_at' => now(),
+                    ]);
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Informasi kejadian berhasil diperbarui',
+                'data' => [
+                    'id' => (int) $id,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memperbarui informasi kejadian',
+                'error' => config('app.debug')
+                    ? $e->getMessage()
+                    : null,
+            ], 500);
+        }
+    }
+
 
     private function laporanExists($id): bool
     {

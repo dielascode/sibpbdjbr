@@ -8,14 +8,14 @@ use App\Http\Controllers\Api\PrabencanaController;
 use App\Http\Controllers\Api\PublicController;
 
 Route::prefix('v1')->name('api.')->group(function () {
-    
+
     Route::prefix('public')->name('public.')->controller(PublicController::class)
         ->middleware('throttle:60,1')
         ->group(function () {
-        Route::get('/home', 'home')->name('home');
-        Route::get('/news', 'news')->name('news.index');
-        Route::get('/news/{id}', 'showNews')->whereNumber('id')->name('news.show');
-    });
+            Route::get('/home', 'home')->name('home');
+            Route::get('/news', 'news')->name('news.index');
+            Route::get('/news/{id}', 'showNews')->whereNumber('id')->name('news.show');
+        });
 
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')
@@ -37,6 +37,10 @@ Route::prefix('v1')->name('api.')->group(function () {
                 Route::get('/laporan', 'index');
                 Route::post('/laporan', 'store');
                 Route::get('/laporan/{id}', 'show');
+                Route::put(
+                    '/pusdalop/laporan/{id}',
+                    [PusdalopController::class, 'update']
+                );
 
                 Route::put('/laporan/{id}/dampak-rumah', 'saveDampakRumah');
 
@@ -78,6 +82,12 @@ Route::prefix('v1')->name('api.')->group(function () {
 
                 Route::post('/laporan/{id}/penanganan', 'storePenanganan');
             });
+
+
+
+
+
+
 
         Route::prefix('logistik')->name('logistik.')->group(function () {
             Route::get('/sumber', [LogisticController::class, 'indexSumber']);
