@@ -7,7 +7,6 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryItemController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DestanaController;
-use App\Http\Controllers\EducationController;
 use App\Http\Controllers\ExpenseHistoryController;
 use App\Http\Controllers\ExpenseHistoryDetailController;
 use App\Http\Controllers\HouseImpactController;
@@ -530,7 +529,6 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
         Route::resource('mitigations', MitigationController::class)->except(['show']);
-        Route::resource('edukasi', EducationController::class)->except(['show']);
         Route::resource('call_centers', CallCenterController::class)->except(['show']);
         Route::resource('events', TypeOfEventController::class)->except(['show']);
         Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
@@ -543,13 +541,6 @@ Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController
 Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportController::class, 'process'])
     ->name('pusdalops.incident_reports.export.process');
     
-        Route::get('/edukasi/categories', [EducationController::class, 'categoryIndex'])->name('edukasi.categories.index');
-        Route::get('/edukasi/categories/create', [EducationController::class, 'categoryCreate'])->name('edukasi.categories.create');
-        Route::post('/edukasi/categories', [EducationController::class, 'categoryStore'])->name('edukasi.categories.store');
-        Route::get('/edukasi/categories/{id}/edit', [EducationController::class, 'categoryEdit'])->name('edukasi.categories.edit');
-        Route::put('/edukasi/categories/{id}', [EducationController::class, 'categoryUpdate'])->name('edukasi.categories.update');
-        Route::delete('/edukasi/categories/{id}', [EducationController::class, 'categoryDestroy'])->name('edukasi.categories.destroy');
-
     });
 
     Route::middleware('role:admin_pusdalop')->group(function () {

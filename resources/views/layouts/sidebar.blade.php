@@ -17,7 +17,7 @@
 
     $ownerKeywords = [
         'admin_praben' => ['prabencana', 'kencana', 'destana', 'spab', 'pestana'],
-        'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news', 'edukasi'],
+        'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news'],
         'admin_logistik' => ['logistik', 'logistic', 'barang', 'penerimaan', 'pengeluaran', 'stok', 'gudang'],
         'super_admin' => ['pengguna', 'user', 'tools', 'manajemen'],
     ];
