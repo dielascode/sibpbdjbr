@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DestanaController;
 use App\Http\Controllers\ExpenseHistoryController;
 use App\Http\Controllers\ExpenseHistoryDetailController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HouseImpactController;
 use App\Http\Controllers\IncidentDocsController;
 use App\Http\Controllers\IncidentReportController;
@@ -530,6 +531,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
         Route::resource('mitigations', MitigationController::class)->except(['show']);
         Route::resource('call_centers', CallCenterController::class)->except(['show']);
+        Route::resource('faqs', FaqController::class)->except(['show']);
         Route::resource('events', TypeOfEventController::class)->except(['show']);
         Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
