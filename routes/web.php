@@ -680,10 +680,6 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             'index',
         ])->name('logistic.trc-requests.index');
 
-        Route::patch('/logistic-trc-requests/{id}/review', [
-            TrcResourceRequestController::class,
-            'review',
-        ])->name('logistic.trc-requests.review');
 
         Route::patch('/logistic-trc-requests/{id}/prepare', [
             TrcResourceRequestController::class,

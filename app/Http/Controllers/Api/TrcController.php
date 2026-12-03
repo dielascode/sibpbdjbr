@@ -42,6 +42,13 @@ class TrcController extends Controller
                 'incidentReport.spot',
                 'incidentReport.subdistrict',
                 'incidentReport.village',
+                'incidentReport.user',
+                'incidentReport.houseImpact',
+                'incidentReport.populationImpact',
+                'incidentReport.victim',
+                'incidentReport.infrastructureImpacts.infrastructure',
+                'incidentReport.otherImpacts',
+                'incidentReport.incidentDocs.user',
 
                 'members.user' => function ($query) {
                     $query->select(
@@ -341,9 +348,18 @@ class TrcController extends Controller
 
         // Validasi data pengajuan dan dokumentasi.
         $data = $request->validate([
-            'category' => ['required', 'string', 'max:50'],
+            'category' => [
+                'required',
+                'string',
+                'in:Logistik,Peralatan',
+            ],
+
             'item_name' => ['required', 'string', 'max:255'],
-            'item_id' => ['nullable', 'integer', 'exists:items,id'],
+            'item_id' => [
+                'required',
+                'integer',
+                'exists:items,id',
+            ],
             'quantity' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:50'],
             'priority' => ['required', 'in:Tinggi,Sedang,Rendah'],
@@ -366,6 +382,13 @@ class TrcController extends Controller
             $selectedItem = \App\Models\Item::with(['category', 'unit'])
                 ->where('is_active', true)
                 ->findOrFail($data['item_id']);
+            if ($selectedItem->category?->trc_category !== $data['category']) {
+                throw ValidationException::withMessages([
+                    'item_id' => [
+                        'Barang yang dipilih tidak sesuai dengan kelompok permintaan TRC.',
+                    ],
+                ]);
+            }
 
             $availableStock = DB::table('batch_stocks')
                 ->where('item_id', $selectedItem->id)
@@ -387,7 +410,6 @@ class TrcController extends Controller
             }
 
             // Snapshot kategori dan satuan dari master Logistik.
-            $data['category'] = $selectedItem->category?->name ?? $data['category'];
             $data['item_name'] = $selectedItem->name;
             $data['unit'] = $selectedItem->unit?->name ?? $data['unit'];
         }
@@ -580,6 +602,16 @@ class TrcController extends Controller
         $existingReport = \App\Models\TrcFinalReport::query()
             ->where('assignment_id', $assignment->id)
             ->first();
+        // Batasi pengiriman revisi laporan akhir hanya satu kali.
+        if (
+            $existingReport &&
+            $existingReport->status === 'revision' &&
+            (int) $existingReport->revision >= 1
+        ) {
+            return response()->json([
+                'message' => 'Anda hanya bisa melakukan satu kali perbaikan untuk final laporan ini',
+            ], 422);
+        }
 
         if (
             $existingReport &&
@@ -664,6 +696,7 @@ class TrcController extends Controller
                 ]);
 
                 return $finalReport;
+                
             });
 
 
@@ -694,8 +727,8 @@ class TrcController extends Controller
         $validated = $request->validate([
             'received_quantity' => [
                 'required',
-                'numeric',
-                'gt:0',
+                'integer',
+                'min:1',
             ],
             'receipt_note' => [
                 'nullable',
@@ -724,12 +757,13 @@ class TrcController extends Controller
             }
 
             $receivedQuantity = (float) $validated['received_quantity'];
-            $preparedQuantity = (float) $resourceRequest->prepared_quantity;
+            $distributedQuantity = (float) $resourceRequest->prepared_quantity;
 
-            if (abs($receivedQuantity - $preparedQuantity) > 0.00001) {
+            if ($receivedQuantity > $distributedQuantity) {
                 throw ValidationException::withMessages([
                     'received_quantity' => [
-                        'Jumlah diterima harus sama dengan jumlah barang yang didistribusikan. Hubungi Logistik jika terdapat selisih.',
+                        'Jumlah diterima tidak boleh melebihi jumlah barang yang didistribusikan, yaitu '
+                            . $distributedQuantity . '.',
                     ],
                 ]);
             }

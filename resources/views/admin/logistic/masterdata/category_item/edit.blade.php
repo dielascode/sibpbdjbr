@@ -28,6 +28,30 @@
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-blue-800" />
             </div>
 
+            <div>
+                <label for="trc_category" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Kelompok TRC
+                </label>
+
+                <select name="trc_category" id="trc_category" required
+                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-3 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800">
+                    <option value="">-- Pilih Kelompok TRC --</option>
+                    <option value="Logistik"
+                        {{ old('trc_category', $categoryItem->trc_category) === 'Logistik' ? 'selected' : '' }}>
+                        Logistik
+                    </option>
+                    <option value="Peralatan"
+                        {{ old('trc_category', $categoryItem->trc_category) === 'Peralatan' ? 'selected' : '' }}>
+                        Peralatan
+                    </option>
+                </select>
+
+                <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    Menentukan kelompok barang yang akan ditampilkan pada pengajuan kebutuhan TRC.
+                </p>
+            </div>
+
+
             <div class="flex items-center gap-3 pt-2">
                 <button type="submit"
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-blue-600">
