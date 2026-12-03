@@ -122,8 +122,14 @@ class CategoryItemController extends Controller
                 'regex:/^[\pL\pN\s]+$/u',
                 'unique:category_items,name,' . $categoryItemId,
             ],
+            'trc_category' => [
+                'required',
+                'in:Logistik,Peralatan',
+            ],
         ], [
             'name.regex' => 'Nama kategori hanya boleh berisi huruf, angka, dan spasi (tanpa simbol).',
+            'trc_category.required' => 'Kelompok TRC wajib dipilih.',
+            'trc_category.in' => 'Kelompok TRC hanya boleh Logistik atau Peralatan.',
         ]);
     }
 }

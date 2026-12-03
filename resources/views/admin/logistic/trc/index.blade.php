@@ -106,7 +106,7 @@
                             ];
 
                             $statusLabels = [
-                                'submitted' => 'Menunggu Persetujuan',
+                                'submitted' => 'Menunggu Diproses Logistik',
                                 'approved' => 'Disetujui',
                                 'rejected' => 'Ditolak',
                                 'prepared' => 'Disiapkan',
@@ -166,49 +166,8 @@
 
                             <td class="px-5 py-4">
 
-                                @if(auth()->user()->role === 'kepala_logistik'
-                                    && $requestItem->status === 'submitted')
-
-                                    <form
-                                        action="{{ route('logistic.trc-requests.review', $requestItem->id) }}"
-                                        method="POST"
-                                        class="w-full space-y-2"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <textarea
-                                            name="review_note"
-                                            rows="2"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                            placeholder="Catatan persetujuan atau penolakan"
-                                        ></textarea>
-
-                                        <div class="flex flex-wrap gap-2">
-                                            <button
-                                                type="submit"
-                                                name="decision"
-                                                value="approved"
-                                                class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700"
-                                                onclick="return confirm('Setujui permintaan ini?')"
-                                            >
-                                                Setujui
-                                            </button>
-
-                                            <button
-                                                type="submit"
-                                                name="decision"
-                                                value="rejected"
-                                                class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
-                                                onclick="return confirm('Tolak permintaan ini?')"
-                                            >
-                                                Tolak
-                                            </button>
-                                        </div>
-                                    </form>
-
-                                @elseif(in_array(auth()->user()->role, ['admin_logistik', 'super_admin'])
-                                    && $requestItem->status === 'approved')
+                                @if(in_array(auth()->user()->role, ['admin_logistik', 'super_admin'])
+                                    && in_array($requestItem->status, ['submitted', 'approved']))
 
                                     <form
                                         action="{{ route('logistic.trc-requests.prepare', $requestItem->id) }}"
@@ -227,7 +186,9 @@
                                             name="prepared_quantity"
                                             min="1"
                                             step="1"
-                                            max="{{ $requestItem->approved_quantity }}"
+                                            max="{{ $requestItem->status === 'submitted'
+                                            ? $requestItem->quantity
+                                            : $requestItem->approved_quantity }}"
                                             required
                                             placeholder="Jumlah barang"
                                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"

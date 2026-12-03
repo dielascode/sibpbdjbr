@@ -836,6 +836,7 @@ class LogisticController extends Controller
             'data' => $resourceRequest,
         ]);
     }
+    
     public function prepareTrcResourceRequest(Request $request, $id)
     {
         abort_unless(
@@ -856,27 +857,37 @@ class LogisticController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($resourceRequest->status !== 'approved') {
-                abort(422, 'Hanya permintaan yang disetujui yang dapat disiapkan.');
+            // Pengajuan baru langsung dapat disiapkan.
+            // Status approved tetap didukung untuk data lama.
+            if (!in_array($resourceRequest->status, [
+                'submitted',
+                'approved',
+            ], true)) {
+                abort(422, 'Permintaan tidak dapat disiapkan karena statusnya tidak sesuai.');
             }
 
-            if (
-                $validated['prepared_quantity'] >
-                (float) $resourceRequest->approved_quantity
-            ) {
+            $maximumQuantity = $resourceRequest->status === 'submitted'
+                ? (float) $resourceRequest->quantity
+                : (float) $resourceRequest->approved_quantity;
+
+            if ($validated['prepared_quantity'] > $maximumQuantity) {
                 throw ValidationException::withMessages([
                     'prepared_quantity' => [
-                        'Jumlah yang disiapkan tidak boleh melebihi jumlah yang disetujui.',
+                        'Jumlah yang disiapkan tidak boleh melebihi jumlah permintaan.',
                     ],
                 ]);
             }
 
-            $resourceRequest->prepared_quantity =
-                $validated['prepared_quantity'];
+            // Untuk pengajuan baru, jumlah permintaan menjadi batas persiapan.
+            if ($resourceRequest->status === 'submitted') {
+                $resourceRequest->approved_quantity = $resourceRequest->quantity;
+            }
 
+            $resourceRequest->prepared_quantity = $validated['prepared_quantity'];
             $resourceRequest->status = 'prepared';
 
             $logs = $resourceRequest->status_logs ?? [];
+
             $logs[] = [
                 'status' => 'prepared',
                 'note' => 'Barang telah disiapkan oleh Admin Logistik.',
@@ -896,6 +907,7 @@ class LogisticController extends Controller
             'data' => $resourceRequest,
         ]);
     }
+
     public function distributeTrcResourceRequest(Request $request, $id)
     {
         abort_unless(
@@ -1149,9 +1161,16 @@ class LogisticController extends Controller
             'data' => $expense,
         ], 201);
     }
+    
     public function searchAvailableTrcItems(Request $request)
     {
-        $search = trim((string) $request->query('q', ''));
+        $validated = $request->validate([
+            'category' => 'required|in:Logistik,Peralatan',
+            'q' => 'nullable|string|max:255',
+        ]);
+
+        $category = $validated['category'];
+        $search = trim($validated['q'] ?? '');
 
         // Hitung stok dari batch yang masih berlaku.
         $availableStocks = DB::table('batch_stocks')
@@ -1170,18 +1189,23 @@ class LogisticController extends Controller
             ->joinSub($availableStocks, 'available_stocks', function ($join) {
                 $join->on('items.id', '=', 'available_stocks.item_id');
             })
-            ->leftJoin('category_items', 'items.category_id', '=', 'category_items.id')
+            ->join('category_items', 'items.category_id', '=', 'category_items.id')
             ->leftJoin('units', 'items.unit_id', '=', 'units.id')
             ->where('items.is_active', true)
+            ->where('category_items.trc_category', $category)
             ->where('available_stocks.available_qty', '>', 0)
             ->when($search !== '', function ($query) use ($search) {
-                $query->where('items.name', 'like', '%' . $search . '%');
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('items.name', 'like', '%' . $search . '%')
+                        ->orWhere('items.item_code', 'like', '%' . $search . '%');
+                });
             })
             ->select(
                 'items.id',
                 'items.item_code',
                 'items.name',
                 'category_items.name as category',
+                'category_items.trc_category',
                 'units.name as unit',
                 'available_stocks.available_qty'
             )
@@ -1195,4 +1219,5 @@ class LogisticController extends Controller
             'data' => $items,
         ]);
     }
+
 }

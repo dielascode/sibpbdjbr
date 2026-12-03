@@ -190,10 +190,6 @@ Route::prefix('v1')->name('api.')->group(function () {
                 'indexTrcResourceRequests',
             ])->name('permintaan-trc.index');
 
-            Route::patch('/permintaan-trc/{id}/review', [
-                LogisticController::class,
-                'reviewTrcResourceRequest',
-            ])->name('permintaan-trc.review');
             Route::patch('/permintaan-trc/{id}/preparation', [
                 LogisticController::class,
                 'prepareTrcResourceRequest',

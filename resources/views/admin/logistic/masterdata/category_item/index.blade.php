@@ -87,6 +87,7 @@
                     <tr>
                         <th class="w-16 px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">No</th>
                         <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama Kategori</th>
+                        <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kelompok TRC</th>
                         <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tanggal Dibuat</th>
                         <th class="px-4 py-3.5 text-start text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status Penggunaan</th>
                         <th class="w-32 px-4 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Aksi</th>
@@ -122,6 +123,22 @@
                                 <span class="text-xs text-gray-500 dark:text-gray-400">
                                     {{ $categoryItem->created_at?->format('d-m-Y H:i') ?? '-' }}
                                 </span>
+                            </td>
+                            {{-- Kelompok TRC --}}
+                            <td class="whitespace-nowrap px-4 py-4">
+                                @if($categoryItem->trc_category === 'Logistik')
+                                    <span class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                                        Logistik
+                                    </span>
+                                @elseif($categoryItem->trc_category === 'Peralatan')
+                                    <span class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+                                        Peralatan
+                                    </span>
+                                @else
+                                    <span class="text-xs text-gray-400">
+                                        Belum dipetakan
+                                    </span>
+                                @endif
                             </td>
 
                             {{-- Status Penggunaan --}}
@@ -189,7 +206,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-20 text-center">
+                            <td colspan="6" class="px-4 py-20 text-center">
                                 <div class="mx-auto flex max-w-sm flex-col items-center">
                                     <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500">
                                         <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
