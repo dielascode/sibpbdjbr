@@ -406,7 +406,7 @@
                 @if ($spab->dokumen_spab)
                     <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
                         Dokumen saat ini:
-                        <a href="{{ asset('storage/' . $spab->dokumen_spab) }}"
+                        <a href="{{ route('spab.document', [$spab->id, basename($spab->dokumen_spab)]) }}"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="text-blue-600 hover:underline dark:text-blue-400">

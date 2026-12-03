@@ -7,6 +7,7 @@ use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DestanaController extends Controller
 {
@@ -155,6 +156,27 @@ class DestanaController extends Controller
         return redirect()
             ->route('destana.index')
             ->with('success', 'Data Destana berhasil diperbarui.');
+    }
+
+    /**
+     * Menampilkan file SK Destana secara aman.
+     */
+    public function sk(Destana $destana): BinaryFileResponse
+    {
+        abort_if(blank($destana->file_sk), 404);
+
+        $path = ltrim(preg_replace('#^(?:public/|storage/)#', '', (string) $destana->file_sk), '/');
+
+        foreach (['public', 'local'] as $diskName) {
+            $disk = Storage::disk($diskName);
+            if ($disk->exists($path)) {
+                return response()->file($disk->path($path), [
+                    'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+                ]);
+            }
+        }
+
+        abort(404);
     }
 
     /**

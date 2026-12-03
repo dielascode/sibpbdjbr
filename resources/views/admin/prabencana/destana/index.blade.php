@@ -132,7 +132,7 @@
 <!-- SK -->
 <td class="whitespace-nowrap px-4 py-4">
     @if ($item->file_sk)
-        <a href="{{ asset('storage/' . $item->file_sk) }}" target="_blank" rel="noopener noreferrer"
+        <a href="{{ route('destana.sk', [$item->id, basename($item->file_sk)]) }}" target="_blank" rel="noopener noreferrer"
             class="group inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-1.5 text-xs font-medium text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white">
             <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
