@@ -62,8 +62,8 @@
     <div class="md:col-span-2">
         <label class="{{ $label }}">Gambar Berita</label>
         @if ($n?->cover())
-+            <img src="{{ asset($n->cover()) }}" class="mb-2 h-32 rounded-lg object-cover" alt="Gambar berita">
-         @endif
+            <img src="{{ asset($n->cover()) }}" class="mb-2 h-32 rounded-lg object-cover" alt="Gambar berita">
+        @endif
         <input type="file" name="image" accept="image/*" class="{{ $file }}" @required(! $n)>
         <p class="{{ $hint }}">Format: JPG, JPEG, PNG, WEBP. Maksimal 4 MB. {{ $n ? 'Kosongkan jika tidak ingin mengganti gambar.' : 'Wajib diisi.' }}</p>
     </div>
