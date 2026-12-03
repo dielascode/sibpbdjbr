@@ -1,82 +1,33 @@
-<section class="ps-public-services" aria-labelledby="ps-ps-title">
+<section class="ps-wx" aria-labelledby="ps-wx-title" data-ps-wx
+         data-endpoint="{{ url('/api/v1/public/weather/forecast?adm4=35.09.21.1002') }}">
     <div class="ps-container">
+        <div class="ps-wx__stage">
+            <div class="ps-wx__text">
+                <span class="ps-wx__eyebrow">Weather Monitoring</span>
+                <h2 class="ps-wx__title" id="ps-wx-title">Prakiraan Cuaca</h2>
+                <p class="ps-wx__desc">Pantau prakiraan cuaca BMKG untuk membantu meningkatkan kewaspadaan terhadap perubahan kondisi cuaca.</p>
+                <span class="ps-wx__loc">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                    Sumbersari, Kecamatan Sumbersari, Kabupaten Jember
+                </span>
+                <div><a href="{{ url('/data#prakiraan-cuaca') }}" class="ps-cta-link" style="background:#f59e0b;color:#0b132b">Lihat Informasi Cuaca
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+            </div>
 
-        <div class="ps-section-header ps-reveal">
-            <span class="ps-section-eyebrow">Akses Layanan</span>
-            <h2 class="ps-section-title" id="ps-ps-title">Layanan Publik &amp; Administrasi</h2>
-            <div class="ps-section-underline"></div>
+            <div class="ps-wx__scene">
+                <canvas class="ps-wx__canvas" data-wx-canvas aria-hidden="true" hidden></canvas>
+                <div class="ps-wx__now" aria-live="polite" data-wx-now><div class="ps-wx__cond">Memuat prakiraan…</div></div>
+            </div>
         </div>
 
-        <div class="ps-ps-grid">
-
-            {{-- Permohonan Bantuan --}}
-            <div class="ps-ps-card ps-reveal" data-delay="0">
-                <div class="ps-ps-icon">
-                    <img src="{{ asset('assets/ca622.svg') }}" alt="" aria-hidden="true" width="20" height="20">
-                </div>
-                <h3 class="ps-ps-card-title">Permohonan Bantuan</h3>
-                <p class="ps-ps-card-desc">
-                    Layanan pengajuan bantuan logistik, air bersih, maupun evakuasi kedaruratan untuk komunitas dan desa terdampak.
-                </p>
-                <a href="#" class="ps-ps-card-link">
-                    Ajukan Layanan
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-
-            {{-- Pendaftaran Relawan --}}
-            <div class="ps-ps-card ps-reveal" data-delay="80">
-                <div class="ps-ps-icon">
-                    <img src="{{ asset('assets/9e21f.svg') }}" alt="" aria-hidden="true" width="20" height="20">
-                </div>
-                <h3 class="ps-ps-card-title">Pendaftaran Relawan</h3>
-                <p class="ps-ps-card-desc">
-                    Mari bergabung dalam barisan relawan kemanusiaan terdaftar untuk membantu respons tanggap darurat dan pemulihan.
-                </p>
-                <a href="#" class="ps-ps-card-link">
-                    Ajukan Layanan
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-
-            {{-- Pelatihan Mitigasi --}}
-            <div class="ps-ps-card ps-reveal" data-delay="160">
-                <div class="ps-ps-icon">
-                    <img src="{{ asset('assets/bdd04.svg') }}" alt="" aria-hidden="true" width="20" height="20">
-                </div>
-                <h3 class="ps-ps-card-title">Pelatihan Mitigasi</h3>
-                <p class="ps-ps-card-desc">
-                    Pengajuan program sosialisasi dan simulasi bencana untuk sekolah, instansi, kantor swasta, maupun kelompok masyarakat.
-                </p>
-                <a href="#" class="ps-ps-card-link">
-                    Ajukan Layanan
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-
-            {{-- Download Dokumen --}}
-            <div class="ps-ps-card ps-reveal" data-delay="240">
-                <div class="ps-ps-icon">
-                    <img src="{{ asset('assets/43a3f.svg') }}" alt="" aria-hidden="true" width="20" height="20">
-                </div>
-                <h3 class="ps-ps-card-title">Download Dokumen</h3>
-                <p class="ps-ps-card-desc">
-                    Unduh panduan kesiapsiagaan bencana, SOP tanggap darurat, dan rencana kontinjensi resmi Kabupaten Jember.
-                </p>
-                <a href="#" class="ps-ps-card-link">
-                    Ajukan Layanan
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-
+        <div class="ps-wx__metrics" role="list">
+            <div class="ps-wx__metric" role="listitem"><small>Kelembapan</small><strong data-wx="hu">—</strong></div>
+            <div class="ps-wx__metric" role="listitem"><small>Kecepatan angin</small><strong data-wx="ws">—</strong></div>
+            <div class="ps-wx__metric" role="listitem"><small>Arah angin</small><strong data-wx="wd">—</strong></div>
+            <div class="ps-wx__metric" role="listitem"><small>Tutupan awan</small><strong data-wx="tcc">—</strong></div>
+            <div class="ps-wx__metric" role="listitem"><small>Waktu prakiraan</small><div class="ps-wx__slots" data-wx-slots style="margin-top:2px"></div></div>
+            <div class="ps-wx__metric" role="listitem"><small>Sumber</small><strong>BMKG</strong></div>
         </div>
+        <p class="ps-wx__note" data-wx-note>Memuat data prakiraan cuaca dari BMKG…</p>
     </div>
 </section>

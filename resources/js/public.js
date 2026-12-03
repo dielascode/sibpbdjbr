@@ -398,6 +398,172 @@ import { redirectBrowserBackHome } from './components/redirect-browser-back-home
 /* Halaman Data — mengambil data BMKG melalui API Laravel. */
 import { createWeatherScene, classifyWeather, iconSvg, isNightHour } from './weather-engine.js';
 
+/* Preview cuaca Beranda — selalu menampilkan prakiraan Kelurahan Sumbersari. */
+var weatherPreview = document.querySelector('[data-ps-wx]');
+if (weatherPreview) {
+  var weatherNow = weatherPreview.querySelector('[data-wx-now]');
+  var weatherCanvas = weatherPreview.querySelector('[data-wx-canvas]');
+  var weatherSlots = weatherPreview.querySelector('[data-wx-slots]');
+  var weatherNote = weatherPreview.querySelector('[data-wx-note]');
+  var weatherScene = null;
+  var weatherDirections = {
+    N: 'Utara', NNE: 'Utara Timur Laut', NE: 'Timur Laut', ENE: 'Timur Timur Laut',
+    E: 'Timur', ESE: 'Timur Tenggara', SE: 'Tenggara', SSE: 'Selatan Tenggara',
+    S: 'Selatan', SSW: 'Selatan Barat Daya', SW: 'Barat Daya', WSW: 'Barat Barat Daya',
+    W: 'Barat', WNW: 'Barat Barat Laut', NW: 'Barat Laut', NNW: 'Utara Barat Laut'
+  };
+
+  function parseWeatherDate(value) {
+    var match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!match) return null;
+    var date = new Date(match[1] + '-' + match[2] + '-' + match[3] + 'T' + match[4] + ':' + match[5] + ':00+07:00');
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatWeatherDate(date, includeDate) {
+    var options = includeDate
+      ? { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+      : { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    return new Intl.DateTimeFormat('id-ID', options).format(date);
+  }
+
+  function weatherNumber(value) {
+    if (value === null || typeof value === 'undefined' || value === '') return null;
+    var number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function renderWeatherSlot(slot, date) {
+    var condition = typeof slot.weather_desc === 'string' && slot.weather_desc.trim()
+      ? slot.weather_desc.trim()
+      : 'Kondisi cuaca tidak dicantumkan';
+    var temperature = weatherNumber(slot.t);
+    var conditionType = classifyWeather(condition, temperature);
+    var isNight = Number.isFinite(date.getTime()) && isNightHour((date.getUTCHours() + 7) % 24);
+    weatherNow.replaceChildren();
+
+    var temperatureElement = document.createElement('div');
+    temperatureElement.className = 'ps-wx__temp';
+    temperatureElement.textContent = temperature !== null ? String(Math.round(temperature)) : '—';
+    var temperatureUnit = document.createElement('sup');
+    temperatureUnit.textContent = '°C';
+    temperatureElement.appendChild(temperatureUnit);
+
+    var conditionElement = document.createElement('div');
+    conditionElement.className = 'ps-wx__cond';
+    conditionElement.innerHTML = iconSvg(conditionType);
+    var conditionText = document.createElement('span');
+    conditionText.textContent = condition;
+    conditionElement.appendChild(conditionText);
+
+    weatherNow.append(temperatureElement, conditionElement);
+    var humidity = weatherNumber(slot.hu);
+    var windSpeed = weatherNumber(slot.ws);
+    var cloudCover = weatherNumber(slot.tcc);
+    weatherPreview.querySelector('[data-wx="hu"]').textContent = humidity !== null ? humidity + '%' : '—';
+    weatherPreview.querySelector('[data-wx="ws"]').textContent = windSpeed !== null ? windSpeed + ' km/jam' : '—';
+    weatherPreview.querySelector('[data-wx="wd"]').textContent = weatherDirections[slot.wd] || slot.wd || '—';
+    weatherPreview.querySelector('[data-wx="tcc"]').textContent = cloudCover !== null ? cloudCover + '%' : '—';
+
+    if (!weatherScene) {
+      weatherCanvas.hidden = false;
+      weatherScene = createWeatherScene(weatherCanvas, { lite: true });
+    }
+    weatherScene.set(conditionType, { night: isNight });
+  }
+
+  function renderWeatherSlots(slots, selectedIndex) {
+    weatherSlots.replaceChildren();
+    slots.forEach(function (slot, index) {
+      var date = parseWeatherDate(slot.local_datetime);
+      if (!date) return;
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ps-wx__slot';
+      button.dataset.wxSlot = String(index);
+      button.setAttribute('aria-pressed', index === selectedIndex ? 'true' : 'false');
+      button.setAttribute('aria-label', 'Prakiraan pukul ' + formatWeatherDate(date, false) + ' WIB');
+      button.textContent = formatWeatherDate(date, false);
+      weatherSlots.appendChild(button);
+    });
+
+    weatherSlots.onclick = function (event) {
+      var button = event.target.closest('[data-wx-slot]');
+      if (!button || !weatherSlots.contains(button)) return;
+      var index = Number(button.dataset.wxSlot);
+      if (!Number.isInteger(index) || !slots[index]) return;
+
+      weatherSlots.querySelectorAll('[data-wx-slot]').forEach(function (item) {
+        item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+      });
+      renderWeatherSlot(slots[index], parseWeatherDate(slots[index].local_datetime));
+    };
+  }
+
+  function loadWeatherPreview() {
+    fetch(weatherPreview.dataset.endpoint, { headers: { Accept: 'application/json' } })
+      .then(function (response) {
+        if (!response.ok || (response.headers.get('content-type') || '').indexOf('json') < 0) {
+          throw new Error('Endpoint prakiraan cuaca tidak dapat diakses.');
+        }
+        return response.json();
+      })
+      .then(function (payload) {
+        var days = Array.isArray(payload.cuaca) ? payload.cuaca : [];
+        var now = Date.now();
+        var latestPast = null;
+        var earliestFuture = null;
+
+        days.forEach(function (day, dayIndex) {
+          if (!Array.isArray(day)) return;
+          day.forEach(function (slot, slotIndex) {
+            var date = parseWeatherDate(slot.local_datetime);
+            if (!date) return;
+            var candidate = { dayIndex: dayIndex, slotIndex: slotIndex, timestamp: date.getTime() };
+            if (candidate.timestamp <= now && (!latestPast || candidate.timestamp > latestPast.timestamp)) {
+              latestPast = candidate;
+            }
+            if (candidate.timestamp > now && (!earliestFuture || candidate.timestamp < earliestFuture.timestamp)) {
+              earliestFuture = candidate;
+            }
+          });
+        });
+
+        var selected = latestPast || earliestFuture;
+        if (payload.status !== 'success' || !selected || !Array.isArray(days[selected.dayIndex])) {
+          throw new Error('BMKG belum menyediakan prakiraan untuk lokasi ini.');
+        }
+
+        var slots = days[selected.dayIndex].filter(function (slot) {
+          return parseWeatherDate(slot.local_datetime) !== null;
+        });
+        var selectedSlot = days[selected.dayIndex][selected.slotIndex];
+        var selectedIndex = slots.indexOf(selectedSlot);
+        if (selectedIndex < 0) throw new Error('Jadwal prakiraan BMKG tidak valid.');
+
+        renderWeatherSlot(selectedSlot, parseWeatherDate(selectedSlot.local_datetime));
+        renderWeatherSlots(slots, selectedIndex);
+
+        var analysisDate = parseWeatherDate(payload.analysis_date);
+        weatherNote.textContent = 'Prakiraan BMKG untuk Kelurahan Sumbersari, Kecamatan Sumbersari.'
+          + (analysisDate ? ' Analisis diperbarui ' + formatWeatherDate(analysisDate, true) + ' WIB.' : '');
+      })
+      .catch(function (error) {
+        console.error('Gagal memuat prakiraan BMKG untuk Sumbersari.', error);
+        if (weatherScene) {
+          weatherScene.destroy();
+          weatherScene = null;
+        }
+        weatherCanvas.hidden = true;
+        weatherNow.textContent = 'Prakiraan cuaca belum dapat dimuat. Silakan coba kembali beberapa saat lagi.';
+        weatherNote.textContent = 'Data prakiraan BMKG untuk Sumbersari, Kecamatan Sumbersari sedang tidak tersedia. Tidak ada data simulasi yang ditampilkan.';
+      });
+  }
+
+  loadWeatherPreview();
+}
+
 var root = document.querySelector('[data-dt]');
 if (root) {
   var cfg = JSON.parse(root.dataset.config || '{}');

@@ -93,6 +93,7 @@ class MenuHelper
                     ['name' => 'Berita', 'path' => route('News.index')],
                     ['name' => 'Mitigasi', 'path' => route('mitigations.index')],
                     ['name' => 'Call Center', 'path' => route('call_centers.index')],
+                    ['name' => 'FAQ', 'path' => route('faqs.index')],
                     [
                         'name' => 'Master Data',
                         'subItems' => [

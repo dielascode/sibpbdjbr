@@ -66,7 +66,7 @@ class CategoryController extends Controller
         Category::create($validated);
 
         return redirect()
-            ->route('categories')
+            ->route('categories.index')
             ->with('success', 'Kategori berita berhasil ditambahkan.');
     }
 
@@ -122,17 +122,23 @@ class CategoryController extends Controller
         $category->update($validated);
 
         return redirect()
-            ->route('categories_news.index')
+            ->route('categories.index')
             ->with('success', 'Kategori berita berhasil diperbarui.');
     }
 
     // Menghapus kategori
     public function destroy(Category $category)
     {
+        if ($category->news()->exists()) {
+            return redirect()
+                ->route('categories.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh berita.');
+        }
+
         $category->delete();
 
         return redirect()
-            ->route('categories_news.index')
+            ->route('categories.index')
             ->with('success', 'Kategori berita berhasil dihapus.');
     }
 }

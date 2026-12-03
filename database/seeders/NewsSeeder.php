@@ -13,12 +13,13 @@ class NewsSeeder extends Seeder
     public function run(): void
     {
         $userId = User::query()->value('id');
-        $categoryId = Category::query()->value('id');
-
-        if (! $userId || ! $categoryId) {
-            $this->command?->warn('NewsSeeder dilewati: belum ada user atau kategori.');
+        if (! $userId) {
+            $this->command?->warn('NewsSeeder dilewati: belum ada user.');
             return;
         }
+
+        $categoryId = Category::query()->value('id')
+            ?? Category::create(['name' => 'Umum'])->id;
 
         $items = [
             ['Belajar Tanggap Bencana Sejak di Bangku Sekolah', '2026-10-20', ['#0f766e', '#134e4a'],
