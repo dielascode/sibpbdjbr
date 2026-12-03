@@ -1,33 +1,13 @@
 @php
-    // Data untuk pucuk pimpinan (Root)
-    $kepalaBadan = [
-        'jabatan' => 'Kepala Badan (KABAN)',
-        'nama'    => '[Nama Kaban BPBD Jember]'
-    ];
+    $headOfficial = $headOfficial ?? \App\Models\OrganizationStructure::active()
+        ->where('tier', \App\Models\OrganizationStructure::TIER_HEAD)
+        ->ordered()
+        ->first();
 
-    // Data untuk unit dan bidang di bawahnya
-    $units = [
-        [
-            'unit'       => 'Sekretariat',
-            'nama_resmi' => 'Sekretaris Badan',
-            'pejabat'    => '[Nama Sekretaris]'
-        ],
-        [
-            'unit'       => 'Bidang 1',
-            'nama_resmi' => 'Bidang Pencegahan & Kesiapsiagaan',
-            'pejabat'    => '[Nama Kabid 1]'
-        ],
-        [
-            'unit'       => 'Bidang 2',
-            'nama_resmi' => 'Bidang Kedaruratan & Logistik',
-            'pejabat'    => '[Nama Kabid 2]'
-        ],
-        [
-            'unit'       => 'Bidang 3',
-            'nama_resmi' => 'Bidang Rehabilitasi & Rekonstruksi',
-            'pejabat'    => '[Nama Kabid 3]'
-        ],
-    ];
+    $divisionOfficials = $divisionOfficials ?? \App\Models\OrganizationStructure::active()
+        ->where('tier', \App\Models\OrganizationStructure::TIER_DIVISION)
+        ->ordered()
+        ->get();
 @endphp
 
 <section id="struktur-organisasi" class="ps-profile-section">
@@ -48,28 +28,41 @@
         
         <div class="ps-profile-org-scroll" tabindex="0" role="region" aria-label="Bagan struktur organisasi, dapat digeser">
             <div class="ps-profile-tree" data-ps-orgchart-inner>
-                
-                {{-- Bagian Root (Kepala Badan) --}}
-                <div class="ps-profile-tree-root">
-                    <div class="ps-profile-node ps-profile-node--head">
-                        <strong>{{ $kepalaBadan['jabatan'] }}</strong>
-                        <span>{{ $kepalaBadan['nama'] }}</span>
-                    </div>
-                </div>
-                
-                {{-- Bagian Cabang (Bidang & Sekretariat) --}}
-                <div class="ps-profile-tree-row">
-                    @foreach ($units as $unit)
-                        <div class="ps-profile-tree-item">
-                            <div class="ps-profile-node">
-                                <strong>{{ $unit['unit'] }}</strong>
-                                <span>{{ $unit['nama_resmi'] }}</span>
-                                <span>{{ $unit['pejabat'] }}</span>
+                @if ($headOfficial || $divisionOfficials->isNotEmpty())
+                    {{-- Bagian Root (Kepala Badan) --}}
+                    @if ($headOfficial)
+                        <div class="ps-profile-tree-root">
+                            <div class="ps-profile-node ps-profile-node--head">
+                                <strong>{{ $headOfficial->unit_name }}</strong>
+                                <span>{{ $headOfficial->official_name }}</span>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-                
+                    @endif
+
+                    {{-- Bagian Cabang (Bidang & Sekretariat) --}}
+                    @if ($divisionOfficials->isNotEmpty())
+                        <div class="ps-profile-tree-row">
+                            @foreach ($divisionOfficials as $division)
+                                <div class="ps-profile-tree-item">
+                                    <div class="ps-profile-node">
+                                        <strong>{{ $division->unit_name }}</strong>
+                                        @if ($division->position_title)
+                                            <span>{{ $division->position_title }}</span>
+                                        @endif
+                                        <span>{{ $division->official_name }}</span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                @else
+                    <div class="ps-profile-tree-root">
+                        <div class="ps-profile-node">
+                            <strong>Belum ada data struktur organisasi</strong>
+                            <span>Data struktur organisasi yang aktif akan ditampilkan di sini.</span>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

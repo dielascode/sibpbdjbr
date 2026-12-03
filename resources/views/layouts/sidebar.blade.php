@@ -14,7 +14,7 @@
     $dashboardPath = route($dashboardRoute, [], false);
 
     $ownerKeywords = [
-        'admin_praben' => ['prabencana', 'kencana', 'destana', 'spab', 'pestana', 'mitigasi', 'faq'],
+        'admin_praben' => ['prabencana', 'kencana', 'destana', 'spab', 'pestana', 'mitigasi', 'faq', 'struktur organisasi'],
         'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news'],
         'admin_logistik' => ['logistik', 'logistic', 'barang', 'penerimaan', 'pengeluaran', 'stok', 'gudang'],
         'super_admin' => ['pengguna', 'user', 'tools', 'manajemen'],

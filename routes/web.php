@@ -21,6 +21,7 @@ use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\OtherImpactController;
 use App\Http\Controllers\PestanaController;
 use App\Http\Controllers\PopulationImpactController;
@@ -46,7 +47,6 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VictimController;
 use App\Http\Controllers\VillageController;
-use App\Models\ExpenseHistory;
 use App\Models\Item;
 use App\Models\ReceiptHistory;
 use App\Models\Storage;
@@ -530,6 +530,7 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::get('spab/{spab}/document/{filename?}', [SpabController::class, 'document'])->name('spab.document');
         Route::resource('mitigations', MitigationController::class)->except(['show']);
         Route::resource('faqs', FaqController::class)->except(['show']);
+        Route::resource('organization-structures', OrganizationStructureController::class)->except(['show']);
     });
 
     // ===== PUSDALOP =====
@@ -873,7 +874,7 @@ Route::get('/berita', [PublicNewsController::class, 'index'])
     ->name('berita.index');
 
 Route::get('/berita/{slug}', [PublicNewsController::class, 'show'])
-        ->name('berita.show');
+    ->name('berita.show');
 
 Route::get('/data', function () {
     return view('public.data');
@@ -883,7 +884,7 @@ Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])
     ->name('pusdalops.export.index');
 
 Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])
-        ->name('pusdalops.export.process');
+    ->name('pusdalops.export.process');
 
 Route::get('/get-subdistricts', [SubDistrictController::class, 'getSubDistrictsForAjax']);
 Route::get('/get-villages/{sub_district_id}', [VillageController::class, 'getVillagesForAjax']);

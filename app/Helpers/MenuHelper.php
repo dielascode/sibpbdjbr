@@ -56,6 +56,7 @@ class MenuHelper
                         'subItems' => [
                             ['name' => 'FAQ', 'path' => route('faqs.index')],
                             ['name' => 'Mitigasi', 'path' => route('mitigations.index')],
+                            ['name' => 'Struktur Organisasi', 'path' => route('organization-structures.index')],
                         ],
                     ],
                 ],
