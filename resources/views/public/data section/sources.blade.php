@@ -1,6 +1,6 @@
 <section id="sumber-data" class="dt-section dt-section--last" aria-labelledby="h-src">
     <header class="dt-head">
-        <div class="dt-kicker"><b>05</b><i></i><span>Transparansi</span></div>
+        <div class="dt-kicker"><b>04</b><i></i><span>Transparansi</span></div>
         <h2 id="h-src">Sumber Data dan Pembaruan</h2>
         <p>Setiap kelompok data memiliki waktu pembaruan dan waktu pengambilan tersendiri.</p>
     </header>
@@ -22,10 +22,5 @@
         @endforeach
     </ul>
     <p class="dt-credit">Data bersumber dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika).</p>
-    <div class="dt-status">
-        <div>
-            <strong>Integrasi data</strong>
-            <p data-dt-status></p>
-        </div>
     </div>
 </section>

@@ -1,7 +1,4 @@
-/* Weather atmosphere engine — BPBD Jember.
- * Framework-agnostic, zero dependencies. Satu <canvas> dengan transisi halus antar kondisi.
- * Dipakai oleh React (src) dan Laravel export (resources/js/weather-engine.js) — file ini identik.
- */
+
 
 /* ---------- Konfigurasi ---------- */
 // Ambang efek panas (heat haze). Cerah TIDAK otomatis panas: efek hanya aktif bila suhu >= thresholdC

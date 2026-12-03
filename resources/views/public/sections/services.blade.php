@@ -26,12 +26,6 @@
                     <p class="ps-service-card-desc">
                         Program pelatihan, simulasi, dan edukasi masyarakat dalam menghadapi ancaman bencana secara mandiri.
                     </p>
-                    <a href="#" class="ps-service-card-link">
-                        Lihat Selengkapnya
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
                 </div>
             </div>
 
@@ -52,12 +46,6 @@
                     <p class="ps-service-card-desc">
                         Respons cepat, koordinasi tanggap darurat, dan pemulihan pasca-bencana yang terstruktur dan terpadu.
                     </p>
-                    <a href="#" class="ps-service-card-link">
-                        Lihat Selengkapnya
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
                 </div>
             </div>
 
@@ -78,12 +66,6 @@
                     <p class="ps-service-card-desc">
                         Distribusi logistik kebutuhan dasar, air bersih, dan perlengkapan darurat bagi masyarakat terdampak.
                     </p>
-                    <a href="#" class="ps-service-card-link">
-                        Lihat Selengkapnya
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
                 </div>
             </div>
 

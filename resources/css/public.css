@@ -531,7 +531,7 @@ html {
 }
 
 .ps-institution-card {
-  background: var(--c-slate-50);
+  background: var(--c-slate-100);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 1.75rem 3rem;
@@ -2143,7 +2143,7 @@ html {
 /* Weather preview section */
 .ps-wx {
     padding: 6rem 0;
-    background: #fff;
+    background: var( --c-slate-50);
 }
 
 .ps-wx__stage {
@@ -2730,7 +2730,7 @@ html {
 }
 
 /* ══════════════════════════════════════════════════════════
-   Halaman                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       PROFIL (.ps-profile-*)
+   Halaman                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
    Hanya dipakai oleh pages/profil.blade.php
    ══════════════════════════════════════════════════════════ */
 
@@ -3663,7 +3663,7 @@ html {
   }
 
   .ps-reveal {
-    opacity: 1;
+    opacity: 0;
     transform: none;
     transition: none;
   }
@@ -3747,7 +3747,7 @@ html {
   }
 }
 
-/* ---------- Hero (satu kali, permanen) ---------- */
+/* ---------- Hero ---------- */
 .inf-hero {
   position: relative;
   isolation: isolate;
