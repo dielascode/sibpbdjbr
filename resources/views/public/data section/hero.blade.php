@@ -1,10 +1,8 @@
-{{-- Satu-satunya hero halaman Data. Atmosfer (canvas) dan isi berubah mengikuti kondisi prakiraan. --}}
 <header class="dt-hero">
     <canvas class="dt-hero__canvas" data-dt-canvas aria-hidden="true"></canvas>
     <div class="dt-hero__shade"></div>
     <div class="dt-container dt-hero__inner">
         <div class="dt-hero__copy">
-            <span class="dt-eyebrow">Pusat Data Meteorologi dan Geofisika</span>
             <h1><span>Memantau.</span><span>Memahami.</span><span>Mengantisipasi.</span></h1>
             <p>Pusat informasi cuaca dan geofisika untuk membantu masyarakat memahami kondisi alam, mengikuti perkembangan cuaca, dan meningkatkan kewaspadaan terhadap potensi ancaman.</p>
         </div>

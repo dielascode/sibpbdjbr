@@ -38,22 +38,8 @@
                 <div class="ps-reveal" data-delay="280">
                     <div class="ps-about-stats">
                         <div class="ps-about-stat">
-                            <div class="ps-about-stat-num">20+</div>
-                            <div class="ps-about-stat-label">Bencana teratasi</div>
-                        </div>
-                        <div class="ps-about-stat-divider" aria-hidden="true"></div>
-                        <div class="ps-about-stat">
-                            <div class="ps-about-stat-num">340</div>
-                            <div class="ps-about-stat-label">Relawan aktif</div>
-                        </div>
-                        <div class="ps-about-stat-divider" aria-hidden="true"></div>
-                        <div class="ps-about-stat">
-                            <div class="ps-about-stat-num">24/7</div>
-                            <div class="ps-about-stat-label">Siaga penuh</div>
-                        </div>
                     </div>
                 </div>
-
                 <div class="ps-reveal" data-delay="360">
                     <a href="#" class="ps-btn-orange">Selengkapnya</a>
                 </div>

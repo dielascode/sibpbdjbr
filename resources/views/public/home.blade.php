@@ -8,6 +8,8 @@
 
     @include('public.sections.institution-links')
 
+    @include('public.sections.public-services')
+
     @include('public.sections.about')
 
     @include('public.sections.services')
@@ -17,8 +19,6 @@
     @include('public.sections.news')
 
     @include('public.sections.statistics')
-
-    @include('public.sections.public-services')
 
     @include('public.sections.faq')
 

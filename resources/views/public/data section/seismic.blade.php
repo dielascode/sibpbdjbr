@@ -1,6 +1,6 @@
 <section id="gempabumi" class="dt-section" aria-labelledby="h-quake">
     <header class="dt-head">
-        <div class="dt-kicker"><b>04</b><i></i><span>Geofisika</span></div>
+        <div class="dt-kicker"><b>03</b><i></i><span>Geofisika</span></div>
         <h2 id="h-quake">Pantauan Gempabumi</h2>
         <p>Informasi kejadian gempabumi berdasarkan publikasi resmi BMKG.</p>
     </header>
