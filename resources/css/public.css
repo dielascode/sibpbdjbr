@@ -2114,102 +2114,301 @@ html {
 /* ══════════════════════════════════════════════════════════
    9. LAYANAN PUBLIK & ADMINISTRASI
    ══════════════════════════════════════════════════════════ */
-.ps-public-services {
-  padding: 6rem 0;
-  background: var(--c-slate-100);
+.ps-cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 26px;
+    background: #0b132b;
+    color: #fff !important;
+    font: 600 14px/1 "Geist", sans-serif;
+    letter-spacing: .02em;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: background .25s, gap .25s;
 }
 
-.ps-ps-grid {
-  display: grid;
-  gap: 1.25rem;
+.ps-cta-link:hover {
+    background: #1c2541;
+    gap: 18px;
 }
 
-@media (min-width: 640px) {
-  .ps-ps-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+.ps-cta-link svg {
+    width: 18px;
+    height: 18px;
+    color: #f59e0b;
 }
 
-@media (min-width: 1024px) {
-  .ps-ps-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+/* Weather preview section */
+.ps-wx {
+    padding: 6rem 0;
+    background: #fff;
 }
 
-.ps-ps-card {
-  background: var(--c-white);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  transition: transform .3s, box-shadow .3s;
+.ps-wx__stage {
+    display: grid;
+    background: #0b132b;
+    color: #fff;
+    overflow: hidden;
 }
 
-.ps-ps-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .09);
+.ps-wx__text {
+    padding: 2.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
 }
 
-.ps-ps-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  background: var(--c-navy-mid);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.25rem;
-  transition: background-color .3s;
-  flex-shrink: 0;
+.ps-wx__eyebrow {
+    font: 600 12px/1 "Geist", sans-serif;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #f59e0b;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
 }
 
-.ps-ps-card:hover .ps-ps-icon {
-  background-color: var(--c-amber);
+.ps-wx__eyebrow::before {
+    content: "";
+    width: 40px;
+    height: 2px;
+    background: #f59e0b;
 }
 
-.ps-ps-icon img {
-  width: 20px;
-  height: 20px;
+.ps-wx__title {
+    font: 800 clamp(2rem, 3.8vw, 3.1rem)/1.05 "Outfit", sans-serif;
+    letter-spacing: -.02em;
+    margin: 1.1rem 0 1rem;
 }
 
-.ps-ps-card-title {
-  font-family: var(--font-outfit);
-  font-weight: 700;
-  color: var(--c-text-body);
-  font-size: 1.0625rem;
-  margin: 0 0 .5rem;
+.ps-wx__desc {
+    font: 400 15px/1.75 "Geist", sans-serif;
+    color: #cbd5e1;
+    margin: 0 0 1.5rem;
+    max-width: 46ch;
 }
 
-.ps-ps-card-desc {
-  font-family: var(--font-geist);
-  color: var(--c-slate-600);
-  font-size: .84375rem;
-  line-height: 1.6;
-  flex: 1;
-  margin: 0 0 1.25rem;
+.ps-wx__loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 14px/1.4 "Geist", sans-serif;
+    color: #e2e8f0;
+    margin-bottom: 1.75rem;
 }
 
-.ps-ps-card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .375rem;
-  font-family: var(--font-geist);
-  font-weight: 600;
-  color: var(--c-amber-brown);
-  font-size: .8125rem;
-  transition: gap .2s;
+.ps-wx__loc svg {
+    width: 18px;
+    height: 18px;
+    color: #f59e0b;
+    flex: none;
 }
 
-.ps-ps-card-link:hover {
-  gap: .625rem;
-  color: var(--c-amber-brown);
+.ps-wx__scene {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
 }
 
-.ps-ps-card-link svg {
-  width: 14px;
-  height: 14px;
+.ps-wx__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.ps-wx__canvas[hidden] {
+    display: none;
+}
+
+.ps-wx__scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(11,19,43,.55) 0%,
+        rgba(11,19,43,0) 35%
+    );
+    pointer-events: none;
+}
+
+.ps-wx__now {
+    position: absolute;
+    left: 1.75rem;
+    right: 1.75rem;
+    bottom: 1.5rem;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    text-shadow: 0 2px 18px rgba(0,0,0,.35);
+}
+
+.ps-wx__temp {
+    font: 800 clamp(3.4rem, 7vw, 5.2rem)/.9 "Outfit", sans-serif;
+    letter-spacing: -.04em;
+}
+
+.ps-wx__temp sup {
+    font-size: .4em;
+    font-weight: 600;
+    vertical-align: top;
+    position: relative;
+    top: .25em;
+    margin-left: 4px;
+}
+
+.ps-wx__cond {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 600 16px/1.3 "Geist", sans-serif;
+}
+
+.ps-wx__cond svg {
+    width: 44px;
+    height: 44px;
+    stroke-width: 1.6;
+}
+
+.ps-wx__sim {
+    position: absolute;
+    top: 1rem;
+    left: 1.75rem;
+    z-index: 2;
+    font: 600 10px/1 "Geist", sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #0b132b;
+    background: #fbbf24;
+    padding: 6px 9px;
+    border-radius: 2px;
+}
+
+.ps-wx__slots {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+    flex-wrap: wrap;
+}
+
+.ps-wx__slot {
+    min-height: 40px;
+    padding: 0 14px;
+    font: 500 12.5px/1 "Geist", sans-serif;
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 2px;
+    background: none;
+    cursor: pointer;
+    transition: all .25s;
+}
+
+.ps-wx__slot:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,.55);
+}
+
+.ps-wx__slot[aria-pressed="true"] {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #0b132b;
+    font-weight: 600;
+}
+
+.ps-wx__metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid #e2e8f0;
+    margin-top: 0;
+}
+
+.ps-wx__metric {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ps-wx__metric small {
+    display: block;
+    font: 600 10.5px/1 "Geist", sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.ps-wx__metric strong {
+    font: 700 1.15rem/1.2 "Outfit", sans-serif;
+    color: #0b132b;
+}
+
+.ps-wx__metric:nth-child(odd) {
+    padding-right: 1rem;
+}
+
+.ps-wx__note {
+    margin: 1rem 0 0;
+    font: 400 12px/1.6 "Geist", sans-serif;
+    color: #64748b;
+}
+
+@media (min-width: 900px) {
+    .ps-wx__stage {
+        grid-template-columns: 5fr 7fr;
+        min-height: 440px;
+    }
+
+    .ps-wx__text {
+        padding: 3.5rem 3rem;
+    }
+
+    .ps-wx__scene {
+        min-height: 0;
+    }
+
+    .ps-wx__metrics {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .ps-wx__metric {
+        border-bottom: 0;
+        padding: 1.5rem 1rem 1.5rem 0;
+    }
+
+    .ps-wx__metric + .ps-wx__metric {
+        padding-left: 1.25rem;
+        border-left: 1px solid #e2e8f0;
+    }
+}
+
+.ps-wx__scene,
+.ps-wx__text {
+    animation: ps-wx-in .8s ease both;
+}
+
+@keyframes ps-wx-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ps-wx__scene,
+    .ps-wx__text {
+        animation: none;
+    }
 }
 
 /* ══════════════════════════════════════════════════════════
