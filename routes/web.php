@@ -528,14 +528,14 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('pestana', PestanaController::class)->only(['index']);
         Route::resource('spab', SpabController::class)->only(['index', 'show']);
         Route::get('spab/{spab}/document/{filename?}', [SpabController::class, 'document'])->name('spab.document');
+        Route::resource('mitigations', MitigationController::class)->except(['show']);
+        Route::resource('faqs', FaqController::class)->except(['show']);
     });
 
     // ===== PUSDALOP =====
     Route::middleware('role:super_admin,admin_pusdalop,kepala_pusdalop')->group(function () {
         Route::resource('News', NewsController::class)->except(['show']);
-        Route::resource('mitigations', MitigationController::class)->except(['show']);
         Route::resource('call_centers', CallCenterController::class)->except(['show']);
-        Route::resource('faqs', FaqController::class)->except(['show']);
         Route::resource('events', TypeOfEventController::class)->except(['show']);
         Route::resource('incidents', TypeOfIncidentController::class)->except(['show']);
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);

@@ -1,9 +1,7 @@
 @php
     use App\Helpers\MenuHelper;
 
-        $role = auth()->user()?->role;
-    $dashboardRoute = auth()->user()?->dashboardRoute() ?? 'admin.dashboard';
-    $dashboardPath = route($dashboardRoute, [], false);
+    $role = auth()->user()?->role;
 
     $dashboardRoute = match ($role) {
         'admin_praben' => 'prabencana.index',
@@ -16,7 +14,7 @@
     $dashboardPath = route($dashboardRoute, [], false);
 
     $ownerKeywords = [
-        'admin_praben' => ['prabencana', 'kencana', 'destana', 'spab', 'pestana'],
+        'admin_praben' => ['prabencana', 'kencana', 'destana', 'spab', 'pestana', 'mitigasi', 'faq'],
         'admin_pusdalop' => ['pusdalop', 'insiden', 'kejadian', 'call center', 'berita', 'news'],
         'admin_logistik' => ['logistik', 'logistic', 'barang', 'penerimaan', 'pengeluaran', 'stok', 'gudang'],
         'super_admin' => ['pengguna', 'user', 'tools', 'manajemen'],
@@ -105,11 +103,12 @@
                                         if (this.isActive(@js($child['path']))) {
                                             this.openSubmenus['{{ $groupIndex }}-{{ $itemIndex }}'] = true;
                                         }
-                                    @endif @endforeach
-            @endif
-            @endforeach
-            @endif
-            @endforeach
+                                    @endif
+                                @endforeach
+                            @endif
+                        @endforeach
+                    @endif
+                @endforeach
             @endforeach
         },
         toggleSubmenu(groupIndex, itemIndex) {
@@ -266,10 +265,11 @@
                                                 @foreach ($item['subItems'] as $subItem)
                                                     <li>
                                                         @if (isset($subItem['subItems']))
-                                                            {{-- Nested Submenu (Level 2, mis. Master Data) --}}
+                                                            {{-- Nested Submenu (Level 2, mis. Others di Prabencana & Master Data) --}}
                                                             <div x-data="{ open: false }" x-init="open = @js(array_column($subItem['subItems'], 'path')).some(path => isActive(path))">
                                                                 <button type="button" @click="open = !open"
-                                                                    class="menu-dropdown-item w-full">
+                                                                    class="menu-dropdown-item w-full"
+                                                                    :class="open ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'">
                                                                     <span>{{ __($subItem['name']) }}</span>
                                                                     <svg class="ltr:ml-auto rtl:mr-auto w-4 h-4 transition-transform"
                                                                         :class="{ 'rotate-180': open }"
