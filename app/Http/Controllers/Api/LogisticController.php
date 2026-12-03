@@ -19,6 +19,60 @@ use App\Models\TrcResourceRequest;
 
 class LogisticController extends Controller
 {
+
+    public function indexItems()
+    {
+        $items = Item::query()
+            ->with([
+                'category:id,name',
+                'unit:id,name',
+            ])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'item_code' => $item->item_code,
+                    'name' => $item->name,
+                    'category_id' => $item->category_id,
+                    'category_name' => $item->category?->name,
+                    'unit_id' => $item->unit_id,
+                    'unit_name' => $item->unit?->name,
+                    'is_active' => (bool) $item->is_active,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data barang berhasil diambil.',
+            'data' => $items,
+        ]);
+    }
+
+    public function detailItem($id)
+    {
+        $item = Item::with([
+            'category:id,name',
+            'unit:id,name',
+        ])->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail barang berhasil diambil.',
+            'data' => [
+                'id' => $item->id,
+                'item_code' => $item->item_code,
+                'name' => $item->name,
+                'category_id' => $item->category_id,
+                'category_name' => $item->category?->name,
+                'unit_id' => $item->unit_id,
+                'unit_name' => $item->unit?->name,
+                'is_active' => (bool) $item->is_active,
+            ],
+        ]);
+    }
+
     public function indexSumber()
     {
         $data = DB::table('sources')
@@ -36,7 +90,7 @@ class LogisticController extends Controller
     public function indexGudang()
     {
         $data = DB::table('storages')
-            ->select('id', 'name')
+            ->select('id', 'name', 'position')
             ->orderBy('name')
             ->get();
 
@@ -701,7 +755,7 @@ class LogisticController extends Controller
             ],
         ]);
     }
-        public function indexTrcResourceRequests(Request $request)
+    public function indexTrcResourceRequests(Request $request)
     {
         abort_unless(
             in_array(Auth::user()->role, [
@@ -782,7 +836,7 @@ class LogisticController extends Controller
             'data' => $resourceRequest,
         ]);
     }
-        public function prepareTrcResourceRequest(Request $request, $id)
+    public function prepareTrcResourceRequest(Request $request, $id)
     {
         abort_unless(
             in_array($request->user()->role, [
@@ -909,7 +963,7 @@ class LogisticController extends Controller
                 ]);
             }
 
-            
+
             $item = Item::with('unit')
                 ->where('is_active', true)
                 ->whereKey($validated['item_id'])
@@ -1095,7 +1149,7 @@ class LogisticController extends Controller
             'data' => $expense,
         ], 201);
     }
-        public function searchAvailableTrcItems(Request $request)
+    public function searchAvailableTrcItems(Request $request)
     {
         $search = trim((string) $request->query('q', ''));
 
