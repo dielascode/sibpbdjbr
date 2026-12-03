@@ -7,6 +7,7 @@ use App\Models\SubDistrict;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SPABController extends Controller
 {
@@ -562,6 +563,27 @@ class SPABController extends Controller
         return redirect()
             ->route('spab.index')
             ->with('success', 'Data SPAB berhasil diperbarui!');
+    }
+
+    /**
+     * Menampilkan dokumen PDF SPAB secara aman.
+     */
+    public function document(Spab $spab): BinaryFileResponse
+    {
+        abort_if(blank($spab->dokumen_spab), 404);
+
+        $path = ltrim(preg_replace('#^(?:public/|storage/)#', '', (string) $spab->dokumen_spab), '/');
+
+        foreach (['public', 'local'] as $diskName) {
+            $disk = Storage::disk($diskName);
+            if ($disk->exists($path)) {
+                return response()->file($disk->path($path), [
+                    'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+                ]);
+            }
+        }
+
+        abort(404);
     }
 
     /**

@@ -19,11 +19,15 @@ use App\Http\Controllers\InfrastructureImpactController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\KencanaController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OtherImpactController;
 use App\Http\Controllers\PestanaController;
 use App\Http\Controllers\PopulationImpactController;
 use App\Http\Controllers\PrabencanaController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicInformationController;
+use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\PusdalopsExportController;
 use App\Http\Controllers\PusdalopsIncidentReportExportController;
 use App\Http\Controllers\ReceiptHistoryController;
@@ -33,6 +37,8 @@ use App\Http\Controllers\SpabController;
 use App\Http\Controllers\StorageController;
 use App\Http\Controllers\SubDistrictController;
 use App\Http\Controllers\ToolsController;
+use App\Http\Controllers\TrcAssignmentController;
+use App\Http\Controllers\TrcResourceRequestController;
 use App\Http\Controllers\TypeOfEventController;
 use App\Http\Controllers\TypeOfIncidentController;
 use App\Http\Controllers\TypeOfSpotsController;
@@ -46,10 +52,6 @@ use App\Models\ReceiptHistory;
 use App\Models\Storage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MitigationController;
-use App\Http\Controllers\PublicInformationController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PublicNewsController;
 
 Route::get('/', function () {
     return view('admin.login');
@@ -521,9 +523,11 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
     Route::middleware('role:super_admin,admin_praben,kepala_prabencana')->group(function () {
         Route::get('/prabencana', [PrabencanaController::class, 'index'])->name('prabencana.index');
         Route::resource('destana', DestanaController::class)->only(['index']);
+        Route::get('destana/{destana}/sk/{filename?}', [DestanaController::class, 'sk'])->name('destana.sk');
         Route::resource('kencana', KencanaController::class)->only(['index']);
         Route::resource('pestana', PestanaController::class)->only(['index']);
         Route::resource('spab', SpabController::class)->only(['index', 'show']);
+        Route::get('spab/{spab}/document/{filename?}', [SpabController::class, 'document'])->name('spab.document');
     });
 
     // ===== PUSDALOP =====
@@ -537,19 +541,19 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
         Route::resource('spots', TypeOfSpotsController::class)->except(['show']);
         Route::resource('infrastructures', InfrastructureController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show'])->names('categories');
-// Ekspor Laporan Kejadian Pusdalops
-Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
-    ->name('pusdalops.incident_reports.export.index');
-Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportController::class, 'process'])
-    ->name('pusdalops.incident_reports.export.process');
-    
+        // Ekspor Laporan Kejadian Pusdalops
+        Route::get('/pusdalops/export-laporan', [PusdalopsIncidentReportExportController::class, 'index'])
+            ->name('pusdalops.incident_reports.export.index');
+        Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportController::class, 'process'])
+            ->name('pusdalops.incident_reports.export.process');
+
     });
 
     Route::middleware('role:admin_pusdalop')->group(function () {
         Route::resource('incident_reports', IncidentReportController::class)->except(['index', 'show']);
         Route::post(
             'incident_reports/{incidentReport}/trc-assignments',
-            [\App\Http\Controllers\TrcAssignmentController::class, 'store']
+            [TrcAssignmentController::class, 'store']
         )->name('incident_reports.trc-assignments.store');
         Route::resource('incident_docs', IncidentDocsController::class)
             ->only(['edit', 'update', 'destroy'])
@@ -668,26 +672,26 @@ Route::get('/pusdalops/export-laporan/cetak', [PusdalopsIncidentReportExportCont
         Route::post('expenses/{expense}/reject', [ExpenseHistoryController::class, 'reject'])
             ->middleware('role:super_admin,kepala_logistik')
             ->name('expenses.reject');
-        
+
         // Permintaan Logistik TRC
         Route::get('/logistic-trc-requests', [
-            \App\Http\Controllers\TrcResourceRequestController::class,
-            'index'
+            TrcResourceRequestController::class,
+            'index',
         ])->name('logistic.trc-requests.index');
 
         Route::patch('/logistic-trc-requests/{id}/review', [
-            \App\Http\Controllers\TrcResourceRequestController::class,
-            'review'
+            TrcResourceRequestController::class,
+            'review',
         ])->name('logistic.trc-requests.review');
 
         Route::patch('/logistic-trc-requests/{id}/prepare', [
-            \App\Http\Controllers\TrcResourceRequestController::class,
-            'prepare'
+            TrcResourceRequestController::class,
+            'prepare',
         ])->name('logistic.trc-requests.prepare');
 
         Route::post('/logistic-trc-requests/{id}/distribute', [
-            \App\Http\Controllers\TrcResourceRequestController::class,
-            'distribute'
+            TrcResourceRequestController::class,
+            'distribute',
         ])->name('logistic.trc-requests.distribute');
 
         // ===== LOGISTIK =====
@@ -787,7 +791,6 @@ Route::get('/calendar', function () {
     return view('pages.calender', ['title' => 'Calendar']);
 })->name('calendar');
 
-
 // Profile Pages
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
@@ -868,9 +871,9 @@ Route::get('/informasi/{slug?}', [PublicInformationController::class, 'show'])
 
 Route::get('/berita', [PublicNewsController::class, 'index'])
     ->name('berita.index');
-    
+
 Route::get('/berita/{slug}', [PublicNewsController::class, 'show'])
-    ->name('berita.show');
+        ->name('berita.show');
 
 Route::get('/data', function () {
     return view('public.data');
@@ -878,9 +881,9 @@ Route::get('/data', function () {
 
 Route::get('/pusdalops/export', [PusdalopsExportController::class, 'index'])
     ->name('pusdalops.export.index');
-    
+
 Route::post('/pusdalops/export', [PusdalopsExportController::class, 'process'])
-    ->name('pusdalops.export.process');
+        ->name('pusdalops.export.process');
 
 Route::get('/get-subdistricts', [SubDistrictController::class, 'getSubDistrictsForAjax']);
 Route::get('/get-villages/{sub_district_id}', [VillageController::class, 'getVillagesForAjax']);

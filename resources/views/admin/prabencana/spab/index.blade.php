@@ -137,7 +137,7 @@
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
                     <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Dokumen SPAB</h3>
                     @if ($spab->dokumen_spab)
-                        <a href="{{ asset('storage/' . $spab->dokumen_spab) }}" target="_blank" rel="noopener noreferrer"
+                        <a href="{{ route('spab.document', [$spab->id, basename($spab->dokumen_spab)]) }}" target="_blank" rel="noopener noreferrer"
                             class="mt-4 inline-flex items-center rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20">
                             Lihat / Unduh Dokumen PDF
                         </a>
