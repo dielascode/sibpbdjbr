@@ -41,30 +41,30 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
 
-                // API TRC
+        // API TRC
         Route::prefix('trc')->name('trc.')
-        ->controller(TrcController::class)
-        ->group(function () {
-            Route::get('/assignments', 'index')
-                ->name('assignments.index');
+            ->controller(TrcController::class)
+            ->group(function () {
+                Route::get('/assignments', 'index')
+                    ->name('assignments.index');
 
-            Route::get('/assignments/{id}', 'show')
-                ->name('assignments.show');
+                Route::get('/assignments/{id}', 'show')
+                    ->name('assignments.show');
 
-            Route::patch('/assignments/{id}/status', 'updateStatus')
-                ->name('assignments.update-status');
+                Route::patch('/assignments/{id}/status', 'updateStatus')
+                    ->name('assignments.update-status');
 
-            Route::post('/assignments/{id}/situation-reports', 'storeSituationReport')
-                ->name('assignments.situation-reports.store');
-            Route::post('/assignments/{id}/resource-requests', 'storeResourceRequest')
-                ->name('assignments.resource-requests.store');
-            Route::post('/assignments/{id}/final-report', 'storeFinalReport')
-                ->name('assignments.final-report.store');
-            Route::patch(
-                '/assignments/{assignmentId}/resource-requests/{requestId}/receipt',
-                'confirmResourceReceipt'
-            )->name('assignments.resource-requests.receipt');
-        });
+                Route::post('/assignments/{id}/situation-reports', 'storeSituationReport')
+                    ->name('assignments.situation-reports.store');
+                Route::post('/assignments/{id}/resource-requests', 'storeResourceRequest')
+                    ->name('assignments.resource-requests.store');
+                Route::post('/assignments/{id}/final-report', 'storeFinalReport')
+                    ->name('assignments.final-report.store');
+                Route::patch(
+                    '/assignments/{assignmentId}/resource-requests/{requestId}/receipt',
+                    'confirmResourceReceipt'
+                )->name('assignments.resource-requests.receipt');
+            });
 
 
         Route::prefix('pusdalop')->name('pusdalop.')
@@ -132,6 +132,17 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::get('/gudang', [LogisticController::class, 'indexGudang']);
             Route::get('/satuan', [LogisticController::class, 'indexSatuan']);
             Route::get('/laporan-insiden', [LogisticController::class, 'indexLaporanInsiden']);
+
+            Route::get('/items', [
+                LogisticController::class,
+                'indexItems'
+            ]);
+
+            Route::get('/items/{id}', [
+                LogisticController::class,
+                'detailItem'
+            ]);
+
             // BARANG MASUK
             Route::get(
                 '/barang-masuk',
