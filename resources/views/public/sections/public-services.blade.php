@@ -3,7 +3,6 @@
     <div class="ps-container">
         <div class="ps-wx__stage">
             <div class="ps-wx__text">
-                <span class="ps-wx__eyebrow">Weather Monitoring</span>
                 <h2 class="ps-wx__title" id="ps-wx-title">Prakiraan Cuaca</h2>
                 <p class="ps-wx__desc">Pantau prakiraan cuaca BMKG untuk membantu meningkatkan kewaspadaan terhadap perubahan kondisi cuaca.</p>
                 <span class="ps-wx__loc">
