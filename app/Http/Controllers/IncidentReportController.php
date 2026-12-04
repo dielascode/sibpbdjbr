@@ -15,6 +15,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use App\Models\User;
+use App\Models\TrcAssignment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class IncidentReportController extends Controller
 {
@@ -224,11 +227,70 @@ class IncidentReportController extends Controller
 
         $validated['user_id'] = Auth::id() ?? 1;
 
-        IncidentReport::create($validated);
+    $assignmentNumber = DB::transaction(function () use ($validated) {
+        // Simpan laporan kejadian.
+        $incidentReport = IncidentReport::create($validated);
 
-        return redirect()
-            ->route('incident_reports.index')
-            ->with('success', 'Data kejadian berhasil ditambahkan.');
+        // Ambil seluruh akun TRC yang aktif.
+        $trcUsers = User::query()
+            ->where('role', 'trc')
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+
+        // Penugasan tidak dapat dibuat tanpa petugas TRC aktif.
+        if ($trcUsers->isEmpty()) {
+            abort(422, 'Tidak ada petugas TRC aktif untuk menerima penugasan.');
+        }
+
+        // Buat nomor penugasan otomatis dan unik.
+        do {
+            $number = 'ST-TRC-'
+                . now()->format('YmdHis')
+                . '-'
+                . Str::upper(Str::random(4));
+        } while (
+            TrcAssignment::where('assignment_number', $number)->exists()
+        );
+
+        // Buat penugasan tanpa menunggu validasi laporan.
+        $assignment = TrcAssignment::create([
+            'assignment_number' => $number,
+            'incident_report_id' => $incidentReport->id,
+            'assigned_by' => Auth::id(),
+            'priority' => 'medium',
+            'instructions' => null,
+            'status' => 'new',
+            'assigned_at' => now(),
+        ]);
+
+        // Masukkan semua petugas TRC aktif sebagai anggota.
+        foreach ($trcUsers as $index => $trcUser) {
+            $assignment->members()->create([
+                'user_id' => $trcUser->id,
+                'member_role' => $index === 0 ? 'leader' : 'member',
+            ]);
+        }
+
+        // Catat riwayat pembuatan penugasan.
+        $assignment->statusHistories()->create([
+            'changed_by' => Auth::id(),
+            'previous_status' => null,
+            'new_status' => 'new',
+            'event_type' => 'assignment_created',
+            'note' => 'Penugasan TRC dibuat otomatis saat laporan kejadian ditambahkan.',
+        ]);
+
+        return $number;
+    });
+
+    return redirect()
+        ->route('incident_reports.index')
+        ->with(
+            'success',
+            'Data kejadian dan penugasan TRC berhasil ditambahkan. Nomor penugasan: '
+                . $assignmentNumber
+        );
     }
 
     public function update(Request $request, $id)
