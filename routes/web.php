@@ -47,13 +47,14 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VictimController;
 use App\Http\Controllers\VillageController;
+use App\Models\ExpenseHistory;
 use App\Models\Item;
 use App\Models\ReceiptHistory;
 use App\Models\Storage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/lhojinbosq', function () {
     return view('admin.login');
 });
 
@@ -489,10 +490,8 @@ Route::post('/logout', [AuthLoginController::class, 'logout'])
 
 Route::middleware('auth')->prefix('superadmin')->group(function () {
 
-    // Dashboard: semua role
-
     Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:super_admin,admin_pusdalop,admin_praben,admin_logistik,kepala_prabencana,kepala_pusdalop,kepala_logistik')
+        ->middleware('role:super_admin,admin_pusdalop,admin_praben,admin_gudang,admin_logistik,kepala_prabencana,kepala_pusdalop,kepala_logistik')
         ->name('admin.dashboard');
 
     // ===== SUPER ADMIN SAJA =====
@@ -680,7 +679,6 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             'index',
         ])->name('logistic.trc-requests.index');
 
-
         Route::patch('/logistic-trc-requests/{id}/prepare', [
             TrcResourceRequestController::class,
             'prepare',
@@ -690,98 +688,92 @@ Route::middleware('auth')->prefix('superadmin')->group(function () {
             TrcResourceRequestController::class,
             'distribute',
         ])->name('logistic.trc-requests.distribute');
-
-        // ===== LOGISTIK =====
-
-        // Dashboard Logistik beserta statistik dan aktivitas terbaru
-        Route::get('/logistic-dashboard', function () {
-
-            // Label status transaksi
-            $statusLabels = [
-                'draft' => 'Draf',
-                'pending' => 'Menunggu Validasi',
-                'approved' => 'Disetujui',
-                'rejected' => 'Ditolak',
-            ];
-
-            // Ambil aktivitas penerimaan barang
-            $receiptActivities = ReceiptHistory::with([
-                'user',
-                'source',
-                'storage',
-            ])
-                ->latest('created_at')
-                ->get()
-                ->map(function ($receipt) use ($statusLabels) {
-
-                    return [
-                        'activity' => 'Penerimaan Barang - '.$receipt->rec_number,
-                        'date' => $receipt->date
-                            ? $receipt->date->format('d-m-Y')
-                            : '-',
-                        'officer' => $receipt->user?->name ?? '-',
-                        'status' => $statusLabels[$receipt->status ?? ''] ?? 'Tercatat',
-                        'sort_date' => $receipt->created_at?->timestamp ?? 0,
-                    ];
-                });
-
-            // Ambil aktivitas pengeluaran barang
-            $expenseActivities = ExpenseHistory::with([
-                'user',
-                'incidentReport',
-            ])
-                ->latest('created_at')
-                ->get()
-                ->map(function ($expense) use ($statusLabels) {
-
-                    return [
-                        'activity' => 'Pengeluaran Barang - '.$expense->expen_number,
-                        'date' => $expense->date
-                            ? $expense->date->format('d-m-Y')
-                            : '-',
-                        'officer' => $expense->user?->name ?? '-',
-                        'status' => $statusLabels[$expense->status ?? ''] ?? 'Tercatat',
-                        'sort_date' => $expense->created_at?->timestamp ?? 0,
-                    ];
-                });
-
-            // Gabungkan penerimaan dan pengeluaran,
-            // kemudian urutkan berdasarkan aktivitas terbaru
-            $recentActivities = $receiptActivities
-                ->merge($expenseActivities)
-                ->sortByDesc('sort_date')
-                ->take(10)
-                ->values();
-
-            return view('admin.logistic.dashboard', [
-                'title' => 'Dashboard Logistik',
-
-                // Statistik dashboard
-                'totalItems' => Item::count(),
-                'totalReceipts' => ReceiptHistory::count(),
-                'totalExpenses' => ExpenseHistory::count(),
-                'totalStorages' => Storage::count(),
-
-                // Data untuk tabel aktivitas terbaru
-                'recentActivities' => $recentActivities,
-            ]);
-
-        })
-            ->middleware('role:super_admin,admin_logistik,kepala_logistik')
-            ->name('logistic.dashboard');
-
     });
+
+    // ===== LOGISTIK =====
+
+    // Dashboard Logistik beserta statistik dan aktivitas terbaru
+    Route::get('/logistic-dashboard', function () {
+
+        // Label status transaksi
+        $statusLabels = [
+            'draft' => 'Draf',
+            'pending' => 'Menunggu Validasi',
+            'approved' => 'Disetujui',
+            'rejected' => 'Ditolak',
+        ];
+
+        // Ambil aktivitas penerimaan barang
+        $receiptActivities = ReceiptHistory::with([
+            'user',
+            'source',
+            'storage',
+        ])
+            ->latest('created_at')
+            ->get()
+            ->map(function ($receipt) use ($statusLabels) {
+
+                return [
+                    'activity' => 'Penerimaan Barang - '.$receipt->rec_number,
+                    'date' => $receipt->date
+                        ? $receipt->date->format('d-m-Y')
+                        : '-',
+                    'officer' => $receipt->user?->name ?? '-',
+                    'status' => $statusLabels[$receipt->status ?? ''] ?? 'Tercatat',
+                    'sort_date' => $receipt->created_at?->timestamp ?? 0,
+                ];
+            });
+
+        // Ambil aktivitas pengeluaran barang
+        $expenseActivities = ExpenseHistory::with([
+            'user',
+            'incidentReport',
+        ])
+            ->latest('created_at')
+            ->get()
+            ->map(function ($expense) use ($statusLabels) {
+
+                return [
+                    'activity' => 'Pengeluaran Barang - '.$expense->expen_number,
+                    'date' => $expense->date
+                        ? $expense->date->format('d-m-Y')
+                        : '-',
+                    'officer' => $expense->user?->name ?? '-',
+                    'status' => $statusLabels[$expense->status ?? ''] ?? 'Tercatat',
+                    'sort_date' => $expense->created_at?->timestamp ?? 0,
+                ];
+            });
+
+        // Gabungkan penerimaan dan pengeluaran,
+        // kemudian urutkan berdasarkan aktivitas terbaru
+        $recentActivities = $receiptActivities
+            ->merge($expenseActivities)
+            ->sortByDesc('sort_date')
+            ->take(10)
+            ->values();
+
+        return view('admin.logistic.dashboard', [
+            'title' => 'Dashboard Logistik',
+
+            // Statistik dashboard
+            'totalItems' => Item::count(),
+            'totalReceipts' => ReceiptHistory::count(),
+            'totalExpenses' => ExpenseHistory::count(),
+            'totalStorages' => Storage::count(),
+
+            // Data untuk tabel aktivitas terbaru
+            'recentActivities' => $recentActivities,
+        ]);
+
+    })
+        ->middleware('role:super_admin,admin_gudang,admin_logistik,kepala_logistik')
+        ->name('logistic.dashboard');
 });
 
 // tampilan news
 
 // Locale Switch Route
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
-
-// dashboard pages
-Route::get('/dashboard', function () {
-    return view('pages.dashboard.ecommerce', ['title' => 'E-commerce Dashboard']);
-})->name('demo.dashboard');
 
 // calender pages
 Route::get('/calendar', function () {
@@ -825,11 +817,6 @@ Route::get('/bar-chart', function () {
     return view('pages.chart.bar-chart', ['title' => 'Bar Chart']);
 })->name('bar-chart');
 
-// authentication pages
-Route::get('/signup', function () {
-    return view('pages.auth.signup', ['title' => 'Sign Up']);
-})->name('signup');
-
 // ui elements pages
 Route::get('/alerts', function () {
     return view('pages.ui-elements.alerts', ['title' => 'Alerts']);
@@ -855,9 +842,13 @@ Route::get('/videos', function () {
     return view('pages.ui-elements.videos', ['title' => 'Videos']);
 })->name('videos');
 
-Route::get('/nyobak', function () {
+Route::get('/', function () {
     return view('public.home');
-})->name('public.nyobak');
+})->name('public.home');
+
+Route::get('/beranda', function () {
+    return redirect()->route('public.home');
+})->name('public.beranda');
 
 Route::get('/profil', function () {
     return view('public.profil');

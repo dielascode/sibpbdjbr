@@ -45,7 +45,7 @@ document.addEventListener('click', function (e) {
 });
 </script>
 
-<body class="public-site" data-back-home-url="{{ route('public.nyobak') }}">
+<body class="public-site" data-back-home-url="{{ route('public.home') }}">
 
     @include('public.navigation.navbar')
 

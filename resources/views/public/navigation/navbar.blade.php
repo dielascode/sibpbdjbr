@@ -3,7 +3,7 @@
         <div class="ps-navbar-inner">
 
             {{-- Brand --}}
-            <a href="{{ route('public.nyobak') }}" class="ps-brand" aria-label="BPBD Jember - Beranda">
+            <a href="{{ route('public.home') }}" class="ps-brand" aria-label="BPBD Jember - Beranda">
                 <img src="{{ asset('assets/ee611.png') }}" alt="Logo BPBD Jember" width="36" height="36">
                 <div>
                     <p class="ps-brand-name">BPBD JEMBER</p>
@@ -12,7 +12,7 @@
 
             {{-- Desktop links --}}
             <ul class="ps-nav-links" role="list">
-                <li><a href="{{ route('public.nyobak') }}" class="{{ request()->routeIs('public.nyobak') ? 'active' : '' }}" @if(request()->routeIs('public.nyobak')) aria-current="page" @endif>Beranda</a></li>
+                <li><a href="{{ route('public.home') }}" class="{{ request()->routeIs('public.home') ? 'active' : '' }}" @if(request()->routeIs('public.home')) aria-current="page" @endif>Beranda</a></li>
                 <li><a href="{{ route('public.profil') }}" class="{{ request()->routeIs('public.profil') ? 'active' : '' }}" @if(request()->routeIs('public.profil')) aria-current="page" @endif>Profil</a></li>
                 <li><a href="{{ route('public.informasi') }}" class="{{ request()->routeIs('public.informasi') ? 'active' : '' }}" @if(request()->routeIs('public.informasi')) aria-current="page" @endif>Informasi</a></li>
                 <li><a href="{{ route('berita.index') }}" class="{{ request()->routeIs('berita.*') ? 'active' : '' }}" @if(request()->routeIs('berita.*')) aria-current="page" @endif>Berita</a></li>
@@ -35,7 +35,7 @@
     {{-- Mobile menu --}}
     <div class="ps-mobile-menu" id="ps-mobile-menu" aria-hidden="true">
         <div class="ps-mobile-menu-inner">
-            <a href="{{ route('public.nyobak') }}" @if(request()->routeIs('public.nyobak')) aria-current="page" @endif>Beranda</a>
+            <a href="{{ route('public.home') }}" @if(request()->routeIs('public.home')) aria-current="page" @endif>Beranda</a>
             <a href="{{ route('public.profil') }}" @if(request()->routeIs('public.profil')) aria-current="page" @endif>Profil</a>
             <a href="{{ route('public.informasi') }}" @if(request()->routeIs('public.informasi')) aria-current="page" @endif>Informasi</a>
             <a href="{{ route('berita.index') }}" @if(request()->routeIs('berita.*')) aria-current="page" @endif>Berita</a>

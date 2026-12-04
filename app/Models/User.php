@@ -8,19 +8,19 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'nip', 'email', 'password', 'phone_number', 'role', 'position', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
     public function canAccessPanel(Panel $panel): bool
     {
@@ -55,6 +55,7 @@ class User extends Authenticatable implements FilamentUser
         return match ($this->role) {
             // Admin
             'admin_praben' => 'prabencana.index',
+            'admin_gudang' => 'logistic.dashboard',
             'admin_logistik' => 'logistic.dashboard',
             'admin_pusdalop' => 'incident_reports.index',
 
@@ -107,13 +108,13 @@ class User extends Authenticatable implements FilamentUser
 
     public function getAvatarUrlAttribute(): string
     {
-        if (!empty($this->avatar) && Storage::disk('public')->exists($this->avatar)) {
+        if (! empty($this->avatar) && Storage::disk('public')->exists($this->avatar)) {
             return Storage::url($this->avatar);
         }
 
         return asset('images/user/owner.png');
     }
-   
+
     // ==========================================
     // RELASI TRC
     // ==========================================
@@ -192,5 +193,4 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(TrcFinalReport::class, 'reviewed_by');
     }
-
 }

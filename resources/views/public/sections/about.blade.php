@@ -41,7 +41,7 @@
                     </div>
                 </div>
                 <div class="ps-reveal" data-delay="360">
-                    <a href="#" class="ps-btn-orange">Selengkapnya</a>
+                    <a href="{{ route('public.profil') }}" class="ps-btn-orange">Selengkapnya</a>
                 </div>
             </div>
 

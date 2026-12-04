@@ -49,7 +49,7 @@
             <div>
                 <p class="ps-footer-col-title">Menu Utama</p>
                 <ul class="ps-footer-links">
-                    <li><a href="{{ route('public.nyobak') }}">Beranda</a></li>
+                    <li><a href="{{ route('public.home') }}">Beranda</a></li>
                     <li><a href="{{ route('public.profil') }}">Profil</a></li>
                     <li><a href="{{ route('public.informasi') }}">Informasi</a></li>
                     <li><a href="{{ route('berita.index') }}">Berita</a></li>

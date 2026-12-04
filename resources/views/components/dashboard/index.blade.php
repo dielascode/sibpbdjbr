@@ -16,7 +16,7 @@
 
     {{-- Status Logistik --}}
     <div class="col-span-12 xl:col-span-5">
-        <x-dashboard.logistics-status />
+        <x-dashboard.logistic-status />
     </div>
 
     {{-- Statistik Kejadian --}}

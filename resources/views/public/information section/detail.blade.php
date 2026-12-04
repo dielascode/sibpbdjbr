@@ -6,7 +6,7 @@
 @endphp
 <div class="inf-content">
     <nav class="inf-crumbs" aria-label="Breadcrumb"><ol>
-        <li><a href="{{ route('public.nyobak') }}">Beranda</a></li>
+        <li><a href="{{ route('public.home') }}">Beranda</a></li>
         <li><a href="{{ route('public.informasi') }}">Informasi</a></li>
         <li><a href="{{ route('public.informasi') }}">Panduan Bencana</a></li>
         <li aria-current="page">{{ $d['name'] }}</li>
