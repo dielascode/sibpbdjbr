@@ -22,7 +22,7 @@
                 @foreach ($berita['isi'] as $paragraf)
                     <p>{{ $paragraf }}</p>
                 @endforeach
-                <a class="berita-back" href="/nyobak#berita">&lsaquo; Kembali ke beranda</a>
+                <a class="berita-back" href="/berita">&lsaquo; Kembali ke beranda</a>
             </div>
         </article>
 
