@@ -166,6 +166,18 @@ html {
   }
 }
 
+@keyframes heroZoomOut {
+  from {
+    transform: scale(1.08);
+    opacity: .6;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 @keyframes pulseDot {
 
   0%,
@@ -374,6 +386,7 @@ html {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  animation: heroZoomOut 1.8s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .ps-hero-overlay {
@@ -1875,12 +1888,10 @@ html {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.06);
-  transition: transform 6s ease-out;
 }
 
 .public-site .berita-hero__slide.active .berita-hero__img {
-  transform: scale(1);
+  animation: heroZoomOut 1.8s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .public-site .berita-hero__slide::after {
@@ -2026,6 +2037,14 @@ html {
   .public-site .berita-hero__img,
   .public-site .berita-hero__text {
     transition: none;
+  }
+
+  .public-site .berita-hero__img {
+    animation: none;
+  }
+
+  .public-site .berita-hero__slide.active .berita-hero__img {
+    animation: none;
   }
 }
 
@@ -2767,6 +2786,7 @@ html {
   height: 100%;
   object-fit: cover;
   object-position: 60% 78%;
+  animation: heroZoomOut 1.8s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .ps-profile-hero-shade {
@@ -3662,6 +3682,11 @@ html {
     animation: none;
   }
 
+  .ps-hero-bg img,
+  .ps-profile-hero-img {
+    animation: none;
+  }
+
   .ps-reveal {
     opacity: 0;
     transform: none;
@@ -3766,7 +3791,7 @@ html {
   height: 100%;
   object-fit: cover;
   z-index: -2;
-  animation: inf-kenburns 1.8s var(--inf-ease) both;
+  animation: heroZoomOut 1.8s var(--inf-ease) both;
 }
 
 .inf-hero::before {
@@ -5202,18 +5227,6 @@ a:hover>.inf-photo img,
   }
 }
 
-@keyframes inf-kenburns {
-  from {
-    transform: scale(1.08);
-    opacity: .6;
-  }
-
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 .inf-page :focus-visible {
   outline: 2px solid var(--inf-orange);
   outline-offset: 3px;
@@ -5362,6 +5375,7 @@ a:hover>.inf-photo img,
   height: 100%;
   z-index: -2;
   display: block;
+  animation: heroZoomOut 1.8s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .dt-hero__shade {

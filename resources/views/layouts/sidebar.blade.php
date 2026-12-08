@@ -143,16 +143,13 @@
         :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'justify-center' :
         'justify-between'">
 
-        <a href="{{ $dashboardPath }}" class="flex items-center">
+        <a href="{{ $dashboardPath }}" aria-label="SI-BPBD Kabupaten Jember" class="flex items-center gap-3">
+            <img src="{{ asset('images/logo/bpbd-jember.png') }}" alt="" aria-hidden="true"
+                class="h-10 w-10 shrink-0 object-contain">
+
             <div class="hidden [.sidebar-expanded_&]:block">
                 <span class="text-2xl font-bold text-white">
                     SI-<span class="text-brand-400">BPBD</span>
-                </span>
-            </div>
-
-            <div class="block [.sidebar-expanded_&]:hidden">
-                <span class="text-xl font-bold text-brand-400">
-                    SI
                 </span>
             </div>
         </a>

@@ -1,7 +1,9 @@
 <section class="ps-profile-hero">
     <img class="ps-profile-hero-img"
-         src="{{ asset('assets/profil-bpbd-hero.jpg') }}"
+         src="{{ asset('assets/profil-bpbd-hero-optimized.jpg') }}"
          alt="Bangunan bersejarah bergaya kolonial di Kota Jember"
+         width="1920" height="1080"
+         decoding="async"
          fetchpriority="high">
     <div class="ps-profile-hero-shade"></div>
     <div class="ps-container">

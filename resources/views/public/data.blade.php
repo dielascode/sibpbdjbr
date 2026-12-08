@@ -1,6 +1,6 @@
 @extends('public.layout')
 
-@section('title', 'Data — Pusat Data Meteorologi dan Geofisika — BPBD Kabupaten Jember')
+@section('title', 'SI-BPBD Kabupaten Jember - Data')
 
 @section('content')
 @php

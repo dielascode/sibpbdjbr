@@ -4,7 +4,7 @@
 
             {{-- Brand --}}
             <a href="{{ route('public.home') }}" class="ps-brand" aria-label="BPBD Jember - Beranda">
-                <img src="{{ asset('assets/ee611.png') }}" alt="Logo BPBD Jember" width="36" height="36">
+                <img src="{{ asset('images/logo/bpbd-jember.png') }}" alt="Logo BPBD Jember" width="36" height="36">
                 <div>
                     <p class="ps-brand-name">BPBD JEMBER</p>
                 </div>

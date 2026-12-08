@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#1e293b">
 
     <title>@yield('title', 'BPBD Kabupaten Jember — Portal Resmi')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo/bpbd-jember.png') }}">
 
     @vite(['resources/css/public.css', 'resources/js/public.js'])
 

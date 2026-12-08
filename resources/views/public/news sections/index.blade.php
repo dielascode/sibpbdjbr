@@ -1,6 +1,6 @@
 @extends('public.layout')
 
-@section('title', 'Berita — BPBD Kabupaten Jember')
+@section('title', 'SI-BPBD Kabupaten Jember - Berita')
 
 @section('content')
     @php
@@ -12,7 +12,10 @@
     <section class="berita-hero" data-interval="5000" aria-roledescription="carousel" aria-label="Berita utama">
         @foreach ($heroList as $i => $b)
             <article class="berita-hero__slide {{ $i === 0 ? 'active' : '' }}" aria-hidden="{{ $i === 0 ? 'false' : 'true' }}">
-                <img class="berita-hero__img" src="{{ asset($b['gambar']) }}" alt="" onerror="{{ $fallback }}">
+                <img class="berita-hero__img" src="{{ asset($b['gambar']) }}" alt=""
+                    loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
+                    fetchpriority="{{ $i === 0 ? 'high' : 'low' }}"
+                    decoding="async" onerror="{{ $fallback }}">
                 <div class="berita-hero__content">
                     <div class="ps-container">
                         <div class="berita-hero__text">

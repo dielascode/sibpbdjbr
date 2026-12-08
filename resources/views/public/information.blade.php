@@ -27,13 +27,14 @@
     }
 @endphp
 
-@section('title', ($d ? $d['name'].' — ' : '').'Informasi Kebencanaan — BPBD Kabupaten Jember')
+@section('title', ($d ? $d['name'].' — ' : '').'SI-BPBD Kabupaten Jember - Informasi')
 
 @section('content')
 <div class="inf-page" data-inf>
     <header class="inf-hero">
         @if ($assetExists('hero.jpg'))
-            <img class="inf-hero__img" src="{{ $dir }}/hero.jpg" alt="">
+            <img class="inf-hero__img" src="{{ $dir }}/hero.jpg" alt="" width="1536" height="864"
+                fetchpriority="high" decoding="async">
         @endif
         <div class="inf-container inf-hero__inner">
             <h1 data-a="2"><span>Kenali Risiko.</span><span>Pahami Ancaman.</span><span>Siapkan Diri.</span></h1>

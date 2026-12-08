@@ -1,6 +1,6 @@
 @extends('public.layout')
 
-@section('title', 'BPBD Kabupaten Jember — Beranda')
+@section('title', 'SI-BPBD Kabupaten Jember — Beranda')
 
 @section('content')
 

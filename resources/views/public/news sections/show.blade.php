@@ -1,6 +1,6 @@
 @extends('public.layout')
 
-@section('title', $berita['judul'] . ' — BPBD Kabupaten Jember')
+@section('title', 'SI-BPBD Kabupaten Jember - Berita')
 
 @section('content')
     <header class="berita-detail-hero">

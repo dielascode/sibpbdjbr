@@ -373,7 +373,7 @@
 
                 <div class="brand-logo">
                     <img
-                        src="{{ asset('images/logo_menu-login/images-removebg-preview.png') }}"
+                        src="{{ asset('images/logo/bpbd-jember.png') }}"
                         alt="Logo BPBD Kabupaten Jember"
                         class="h-10 w-10 object-contain"
                     >
@@ -563,7 +563,7 @@
         <div class="login-right-content">
             <div class="right-icon">
                 <img
-                    src="{{ asset('images/logo_menu-login/images-removebg-preview.png') }}"
+                    src="{{ asset('images/logo/bpbd-jember.png') }}"
                     alt="Logo BPBD Kabupaten Jember"
                     class="h-16 w-16 object-contain"
                 >

@@ -6,7 +6,7 @@
             {{-- Brand column --}}
             <div>
                 <div class="ps-footer-brand">
-                    <img src="{{ asset('assets/ee611.png') }}" alt="Logo BPBD Jember" width="44" height="44">
+                    <img src="{{ asset('images/logo/bpbd-jember.png') }}" alt="Logo BPBD Jember" width="44" height="44">
                     <div>
                         <p class="ps-footer-brand-name">BPBD JEMBER</p>
                         <p class="ps-footer-brand-sub"></p>

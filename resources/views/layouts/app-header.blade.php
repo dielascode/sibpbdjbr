@@ -50,8 +50,8 @@
 
             <!-- Logo (mobile only) -->
             <a href="/" class="xl:hidden">
-                <img class="dark:hidden" src="/images/logo/logo.svg" alt="Logo" />
-                <img class="hidden dark:block" src="/images/logo/logo-dark.svg" alt="Logo" />
+                <img src="{{ asset('images/logo/bpbd-jember.png') }}" alt="Logo BPBD Kabupaten Jember"
+                    class="h-10 w-10 object-contain" />
             </a>
 
             <!-- Application Menu Toggle (mobile only) -->

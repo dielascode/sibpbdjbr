@@ -2,7 +2,8 @@
 
     {{-- Background image + overlays --}}
     <div class="ps-hero-bg" aria-hidden="true">
-        <img src="{{ asset('assets/921b8.png') }}" alt="" width="1920" height="1080">
+        <img src="{{ asset('assets/home-hero.jpg') }}" alt="" width="1920" height="1280"
+            fetchpriority="high" loading="eager" decoding="async">
         <div class="ps-hero-overlay"></div>
         <div class="ps-hero-overlay-side"></div>
     </div>
